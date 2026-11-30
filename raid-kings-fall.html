@@ -119,6 +119,8 @@
     background:var(--panel); border-left:3px solid var(--text-dimmer);
     font-size:15px; color:var(--text-dim); line-height:1.55;
   }
+  .raid-lowman-note{ border-left-color:var(--accent); }
+  .raid-lowman-note a{ color:var(--accent-text); }
   .encounter-master-label, .raid-master-note-label{
     font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.08em;
     color:var(--text); text-transform:uppercase; display:block; margin-bottom:4px;
@@ -230,6 +232,7 @@
 <div id="encounter-subnav"><a href="#encounter-relics-opening-the-gate">Relics &amp; Opening the Gate</a> <a href="#encounter-annihilator-totems">Annihilator Totems</a> <a href="#encounter-the-warpriest">The Warpriest</a> <a href="#encounter-golgoroth">Golgoroth</a> <a href="#encounter-daughters-of-oryx">Daughters of Oryx</a> <a href="#encounter-oryx-the-taken-king">Oryx, The Taken King</a></div></div> <section id="content">Overview
 <p>King's Fall reintroduces a lot of ideas from Destiny's original raids: statues, totems, and boss fights that hinge on trading a single buff back and forth between a handful of players. Nothing here is subtle: if a role isn't being covered, you'll know almost immediately.</p>
 <strong>Master Difficulty</strong> Master raises enemies well above the raid's Normal Power level — expect a Power deficit unless you're specifically geared for it — and every hit lands harder across the board. Several encounters also add Champions (Barrier, Overload, or Unstoppable) that don't appear on Normal; check the callout under an affected encounter below for which ones and where.
+<strong>Going low-man?</strong> The Lowman Discord's community low-man guides for King's Fall are on <a href="https://d2lowman.report/guides?raid=kf">d2lowman.report</a> . See anyone's low-man clears in our <a href="report.html">Raid &amp; Dungeon Report</a> .
 <h2>Encounters</h2>
 <div id="encounters-body"><div id="encounter-relics-opening-the-gate">1
 <h3>Relics &amp; Opening the Gate</h3>
@@ -440,11 +443,23 @@ Armor Sets From This Raid
       '</div>'
     : '';
 
+  // Low-man: the Lowman Discord's community guides on d2lowman.report (their
+  // key per raid), credited and linked rather than copied (HANDOFF item 140).
+  const LOWMAN_GUIDE = { "last-wish": "lw", "garden-of-salvation": "gos", "deep-stone-crypt": "dsc", "vault-of-glass": "vog", "vow-of-the-disciple": "vow", "kings-fall": "kf",
+    "root-of-nightmares": "ron", "crotas-end": "crota", "salvations-edge": "edge", "the-desert-perpetual": "tdp", "pantheon": "pantheon" };
+  const lowmanKey = LOWMAN_GUIDE[raid.slug];
+  const raidLowmanNoteHtml = lowmanKey
+    ? '<div class="raid-master-note raid-lowman-note"><span class="raid-master-note-label">Going low-man?</span>' +
+        "The Lowman Discord's community low-man guides for " + raid.name + ' are on <a href="https://d2lowman.report/guides?raid=' + lowmanKey + '" target="_blank" rel="noopener">d2lowman.report<span class="sr-only"> (opens in a new tab)</span></a>. ' +
+        'See anyone\'s low-man clears in our <a href="report.html">Raid &amp; Dungeon Report</a>.' +
+      '</div>'
+    : '';
+
   content.innerHTML =
     '<div class="block panel-card">' +
       '<div class="block-label">Overview</div>' +
       (raid.summary ? '<p>' + raid.summary + '</p>' : '<div class="block-empty">Overview coming soon.</div>') +
-      raidMasterNoteHtml +
+      raidMasterNoteHtml + raidLowmanNoteHtml +
     '</div>' +
     '<div class="block-label-row encounters-head"><h2 class="block-label">Encounters</h2>' + difficultyToggleHtml + '</div>' +
     '<div id="encounters-body">' + buildEncountersHtml(currentEncounters()) + '</div>' +

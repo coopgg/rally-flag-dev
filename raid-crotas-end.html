@@ -119,6 +119,8 @@
     background:var(--panel); border-left:3px solid var(--text-dimmer);
     font-size:15px; color:var(--text-dim); line-height:1.55;
   }
+  .raid-lowman-note{ border-left-color:var(--accent); }
+  .raid-lowman-note a{ color:var(--accent-text); }
   .encounter-master-label, .raid-master-note-label{
     font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.08em;
     color:var(--text); text-transform:uppercase; display:block; margin-bottom:4px;
@@ -230,6 +232,7 @@
 <div id="encounter-subnav"><a href="#encounter-descend-into-the-hellmouth">Descend into the Hellmouth</a> <a href="#encounter-traverse-the-abyss">Traverse the Abyss</a> <a href="#encounter-the-bridge">The Bridge</a> <a href="#encounter-the-thrallway">The Thrallway</a> <a href="#encounter-ir-yut-the-deathsinger">Ir Yut, the Deathsinger</a> <a href="#encounter-crota-son-of-oryx">Crota, Son of Oryx</a></div></div> <section id="content">Overview
 <p>Crota's End is built entirely around one shared item, the Chalice of Light. Whoever holds it slowly charges up, and handing it off gives the new holder a buff called Enlightened, which lets you do whatever the current encounter needs: light lanterns, pick up Hive swords, cross bridges, or damage the final boss. The whole raid is really just different ways of passing that buff around your team at the right moment.</p>
 <strong>Master Difficulty</strong> Master raises enemies well above the raid's Normal Power level — expect a Power deficit unless you're specifically geared for it — and every hit lands harder across the board. Several encounters also add Champions (Barrier, Overload, or Unstoppable) that don't appear on Normal; check the callout under an affected encounter below for which ones and where.
+<strong>Going low-man?</strong> The Lowman Discord's community low-man guides for Crota's End are on <a href="https://d2lowman.report/guides?raid=crota">d2lowman.report</a> . See anyone's low-man clears in our <a href="report.html">Raid &amp; Dungeon Report</a> .
 <h2>Encounters</h2>
 <div id="encounters-body"><div id="encounter-descend-into-the-hellmouth">1
 <h3>Descend into the Hellmouth</h3>
@@ -445,11 +448,23 @@ Armor Sets From This Raid
       '</div>'
     : '';
 
+  // Low-man: the Lowman Discord's community guides on d2lowman.report (their
+  // key per raid), credited and linked rather than copied (HANDOFF item 140).
+  const LOWMAN_GUIDE = { "last-wish": "lw", "garden-of-salvation": "gos", "deep-stone-crypt": "dsc", "vault-of-glass": "vog", "vow-of-the-disciple": "vow", "kings-fall": "kf",
+    "root-of-nightmares": "ron", "crotas-end": "crota", "salvations-edge": "edge", "the-desert-perpetual": "tdp", "pantheon": "pantheon" };
+  const lowmanKey = LOWMAN_GUIDE[raid.slug];
+  const raidLowmanNoteHtml = lowmanKey
+    ? '<div class="raid-master-note raid-lowman-note"><span class="raid-master-note-label">Going low-man?</span>' +
+        "The Lowman Discord's community low-man guides for " + raid.name + ' are on <a href="https://d2lowman.report/guides?raid=' + lowmanKey + '" target="_blank" rel="noopener">d2lowman.report<span class="sr-only"> (opens in a new tab)</span></a>. ' +
+        'See anyone\'s low-man clears in our <a href="report.html">Raid &amp; Dungeon Report</a>.' +
+      '</div>'
+    : '';
+
   content.innerHTML =
     '<div class="block panel-card">' +
       '<div class="block-label">Overview</div>' +
       (raid.summary ? '<p>' + raid.summary + '</p>' : '<div class="block-empty">Overview coming soon.</div>') +
-      raidMasterNoteHtml +
+      raidMasterNoteHtml + raidLowmanNoteHtml +
     '</div>' +
     '<div class="block-label-row encounters-head"><h2 class="block-label">Encounters</h2>' + difficultyToggleHtml + '</div>' +
     '<div id="encounters-body">' + buildEncountersHtml(currentEncounters()) + '</div>' +

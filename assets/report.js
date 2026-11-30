@@ -268,7 +268,10 @@
       const shown = set ? BADGE_ORDER.filter(b => set.has(b) && !beaten(b) && !(b === "Flawless" && SIZES.some(x => set.has(x + " Flawless"))) && !(b === "Feats" && set.has("All Feats"))) : [];
       // Worded as each site does: raid.report "Flawless Trio", dungeon.report "Solo Flawless".
       const word = b => el.dataset.kind === "raid" ? b.replace(/^(Solo|Duo|Trio|Quad) Flawless$/, "Flawless $1") : b;
-      el.innerHTML = shown.map(b => '<span class="rr-badge' + (/flawless/i.test(b) ? " gold" : "") + '">' + word(b) + "</span>").join("");
+      const counts = (found.counts && found.counts.get(el.dataset.badges)) || new Map();
+      // "Trio ×12": the number of runs, when more than one (read out as "12 clears").
+      const count = b => { const k = counts.get(b) || 0; return k > 1 ? ' <span class="rr-badge-n" aria-hidden="true">×' + k + '</span><span class="sr-only"> (' + k + " clears)</span>" : ""; };
+      el.innerHTML = shown.map(b => '<span class="rr-badge' + (/flawless/i.test(b) ? " gold" : "") + '">' + word(b) + count(b) + "</span>").join("");
     });
     cancelAnimationFrame(evenJob); evenJob = requestAnimationFrame(evenBars); // one layout read per frame
   }
@@ -333,6 +336,10 @@
     const lists = await pool((account.characters || []).flatMap(c => [[c.characterId, 4], [c.characterId, 82]]), 4, ([c, mode]) => runHistory(type, id, c, mode));
     if (job !== loading) return;
     const found = new Map(), add = (slug, b) => { if (!found.has(slug)) found.set(slug, new Set()); found.get(slug).add(b); };
+    // How many runs earned each run-based badge ("Trio ×12", as d2lowman.report
+    // counts them); triumph-only badges have no count.
+    found.counts = new Map();
+    const tally = (slug, b) => { add(slug, b); const m = found.counts.get(slug) || found.counts.set(slug, new Map()).get(slug); m.set(b, (m.get(b) || 0) + 1); };
     const earned = await triumphBadges(type, id, add);
     if (job !== loading) return;
     const candidates = [], seen = new Set(), clears = [], firsts = {};
@@ -370,10 +377,10 @@
       try {
         const r = await runOf(c.id, !!c.feats);
         if (c.feats && c.feats.every(h => r.skulls.includes(h))) add(c.slug, "All Feats");
-        if (c.lowman && r.flawless) add(c.slug, "Flawless");
+        if (c.lowman && r.flawless) tally(c.slug, "Flawless");
         if (c.lowman && r.fresh && r.players >= 1 && r.players <= c.most){
           const size = ["Solo", "Duo", "Trio", "Quad"][r.players - 1];
-          add(c.slug, size + (r.flawless ? " Flawless" : ""));
+          tally(c.slug, size + (r.flawless ? " Flawless" : ""));
         }
       } catch (e){}
       done++;

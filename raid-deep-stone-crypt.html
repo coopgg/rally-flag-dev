@@ -119,6 +119,8 @@
     background:var(--panel); border-left:3px solid var(--text-dimmer);
     font-size:15px; color:var(--text-dim); line-height:1.55;
   }
+  .raid-lowman-note{ border-left-color:var(--accent); }
+  .raid-lowman-note a{ color:var(--accent-text); }
   .encounter-master-label, .raid-master-note-label{
     font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.08em;
     color:var(--text); text-transform:uppercase; display:block; margin-bottom:4px;
@@ -229,6 +231,7 @@
 <a href="guides.html">Overview</a> <a href="raids.html">Raids</a> <a href="dungeons.html">Dungeons</a> <a href="public-events.html">Public Events</a>
 <div id="encounter-subnav"><a href="#encounter-pike-sparrow">Pike &amp; Sparrow</a> <a href="#encounter-crypt-security">Crypt Security</a> <a href="#encounter-atraks-1-fallen-exo">Atraks-1, Fallen Exo</a> <a href="#encounter-descent">Descent</a> <a href="#encounter-taniks-reborn">Taniks, Reborn</a> <a href="#encounter-taniks-the-abomination">Taniks, the Abomination</a></div></div> <section id="content">Overview
 <p>Deep Stone Crypt introduced two buffs, Scanner and Operator, that show up again and again through the raid: Scanner lets you see something hidden that other players can't, and Operator lets you interact with terminals and free trapped teammates. Nearly every encounter comes down to the same loop: find the right target, tell someone else, and don't let the timers run out.</p>
+<strong>Going low-man?</strong> The Lowman Discord's community low-man guides for Deep Stone Crypt are on <a href="https://d2lowman.report/guides?raid=dsc">d2lowman.report</a> . See anyone's low-man clears in our <a href="report.html">Raid &amp; Dungeon Report</a> .
 <h2>Encounters</h2>
 <div id="encounters-body"><div id="encounter-pike-sparrow">1
 <h3>Pike &amp; Sparrow</h3>
@@ -433,11 +436,23 @@ Armor Sets From This Raid
       '</div>'
     : '';
 
+  // Low-man: the Lowman Discord's community guides on d2lowman.report (their
+  // key per raid), credited and linked rather than copied (HANDOFF item 140).
+  const LOWMAN_GUIDE = { "last-wish": "lw", "garden-of-salvation": "gos", "deep-stone-crypt": "dsc", "vault-of-glass": "vog", "vow-of-the-disciple": "vow", "kings-fall": "kf",
+    "root-of-nightmares": "ron", "crotas-end": "crota", "salvations-edge": "edge", "the-desert-perpetual": "tdp", "pantheon": "pantheon" };
+  const lowmanKey = LOWMAN_GUIDE[raid.slug];
+  const raidLowmanNoteHtml = lowmanKey
+    ? '<div class="raid-master-note raid-lowman-note"><span class="raid-master-note-label">Going low-man?</span>' +
+        "The Lowman Discord's community low-man guides for " + raid.name + ' are on <a href="https://d2lowman.report/guides?raid=' + lowmanKey + '" target="_blank" rel="noopener">d2lowman.report<span class="sr-only"> (opens in a new tab)</span></a>. ' +
+        'See anyone\'s low-man clears in our <a href="report.html">Raid &amp; Dungeon Report</a>.' +
+      '</div>'
+    : '';
+
   content.innerHTML =
     '<div class="block panel-card">' +
       '<div class="block-label">Overview</div>' +
       (raid.summary ? '<p>' + raid.summary + '</p>' : '<div class="block-empty">Overview coming soon.</div>') +
-      raidMasterNoteHtml +
+      raidMasterNoteHtml + raidLowmanNoteHtml +
     '</div>' +
     '<div class="block-label-row encounters-head"><h2 class="block-label">Encounters</h2>' + difficultyToggleHtml + '</div>' +
     '<div id="encounters-body">' + buildEncountersHtml(currentEncounters()) + '</div>' +
