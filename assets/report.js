@@ -140,7 +140,8 @@
           '<p class="rr-chars">' + chars.map(c => esc(CLASSES[c.classType] || "Guardian") + "\u00a0" + c.light).join(" · ") + (r.deleted ? " · " + r.deleted + " deleted" : "") + "</p>" +
           // The full records live on raid.report and dungeon.report (same platform/id paths).
           '<p class="rr-links">Full record on <a href="https://raid.report/' + PLATFORM(type) + "/" + id + '" target="_blank" rel="noopener">raid.report<span class="sr-only"> (opens in a new tab)</span></a> · ' +
-          '<a href="https://dungeon.report/' + PLATFORM(type) + "/" + id + '" target="_blank" rel="noopener">dungeon.report<span class="sr-only"> (opens in a new tab)</span></a>' +
+          '<a href="https://dungeon.report/' + PLATFORM(type) + "/" + id + '" target="_blank" rel="noopener">dungeon.report<span class="sr-only"> (opens in a new tab)</span></a> · ' +
+          '<a href="https://d2lowman.report/report/' + id + '" target="_blank" rel="noopener">d2lowman.report<span class="sr-only"> (opens in a new tab)</span></a>' +
           ' · <a href="seals.html?p=' + type + "-" + id + '">Their seals\u00a0→</a> · <a href="pvp.html?p=' + type + "-" + id + '">Their PvP\u00a0→</a></p></div>' +
         '<dl class="rr-totals"><div><dt>Raid clears</dt><dd>' + raids.clears.toLocaleString() + "</dd></div><div><dt>Dungeon clears</dt><dd>" + dungeons.clears.toLocaleString() + "</dd></div>" +
           "<div><dt>Time in both</dt><dd>" + fmtHours(raids.seconds + dungeons.seconds) + '</dd></div><div id="rr-sherpa-total" hidden><dt>Sherpas</dt><dd></dd></div></dl>' +
@@ -193,15 +194,21 @@
   // fireteam is three, so Trio is a raid badge only) and kept in IndexedDB,
   // since a finished run's report never changes.
   const STATS = "https://stats.bungie.net/Platform";
+  const LOWMAN_MOST = { "salvations-edge": 4 };
+  // Bungie's activityWasStartedFromBeginning is only meaningful from here on
+  // (last old-style report seen 2022-03-08, first real one 2022-06-03; the
+  // Season of the Haunted launch).
+  const FRESH_FLAG_FROM = Date.UTC(2022, 4, 24, 17);
   // Flawless, then low-man, then timing: raid.report's order ("Flawless Trio", "Duo", "Challenge Day One").
-  const BADGE_ORDER = ["All Feats", "Feats", "Solo Flawless", "Duo Flawless", "Trio Flawless", "Flawless", "Solo", "Duo", "Trio", "Challenge Day One", "Contest Day One", "Day One", "Challenge", "Contest", "Week One"];
+  const BADGE_ORDER = ["All Feats", "Feats", "Solo Flawless", "Duo Flawless", "Trio Flawless", "Quad Flawless", "Flawless", "Solo", "Duo", "Trio", "Quad", "Challenge Day One", "Contest Day One", "Day One", "Challenge", "Contest", "Week One"];
   function store(){
     return new Promise((resolve, reject) => {
       // Version 2: the "fresh" rule changed; 3: summaries keep the team (for
-      // sherpas). Each bump drops the saved run summaries. "first": a
+      // sherpas); 4: pre-2022 reports judged by their starting phase. Each
+      // bump drops the saved run summaries. "first": a
       // teammate's earliest clear of each raid/dungeon; "sherpa": a player's
       // last count.
-      const req = indexedDB.open("rallyflag-report", 3);
+      const req = indexedDB.open("rallyflag-report", 4);
       req.onupgradeneeded = () => {
         const d = req.result;
         if (d.objectStoreNames.contains("pgcr")) d.deleteObjectStore("pgcr");
@@ -220,9 +227,13 @@
     const hit = await cacheGet(id);
     if (hit && (!needSkulls || hit.skulls)) return hit;
     const r = await api("/Destiny2/Stats/PostGameCarnageReport/" + id + "/", null, STATS), entries = r.entries || [];
-    // Bungie's own flag when the report has it; the starting phase only for
-    // old reports without it (a checkpoint run can still say phase 0).
-    const fresh = typeof r.activityWasStartedFromBeginning === "boolean" ? r.activityWasStartedFromBeginning : r.startingPhaseIndex === 0;
+    // Started from the beginning? Bungie's flag, from when it began filling it
+    // in (mid-2022: earlier reports say false even for full runs, and a later
+    // checkpoint run can still say phase 0); before that, the starting phase,
+    // which then told them apart. Checked against d2lowman.report's verdict
+    // on 205 runs: every one agrees (HANDOFF item 139).
+    const flag = r.activityWasStartedFromBeginning;
+    const fresh = flag === true || ((typeof flag !== "boolean" || Date.parse(r.period) < FRESH_FLAG_FROM) && r.startingPhaseIndex === 0);
     const players = new Set(entries.map(e => e.player && e.player.destinyUserInfo && e.player.destinyUserInfo.membershipId)).size;
     const team = new Map();
     for (const e of entries){
@@ -251,12 +262,12 @@
       // cleanly: Solo hides Duo and Trio, Duo Flawless hides Trio Flawless and
       // Duo, but Trio Flawless stays next to a plain Duo. Plain Flawless hides
       // behind any low-man flawless.
-      const SIZES = ["Solo", "Duo", "Trio"], rank = b => [SIZES.indexOf(b.replace(" Flawless", "")), / Flawless$/.test(b)];
+      const SIZES = ["Solo", "Duo", "Trio", "Quad"], rank = b => [SIZES.indexOf(b.replace(" Flawless", "")), / Flawless$/.test(b)];
       const beaten = b => { const [n, f] = rank(b); return n >= 0 && [...set].some(o => { const [m, g] = rank(o); return o !== b && m >= 0 && m <= n && (g || !f); }); };
       // Timing badges: badges() adds at most one per card.
       const shown = set ? BADGE_ORDER.filter(b => set.has(b) && !beaten(b) && !(b === "Flawless" && SIZES.some(x => set.has(x + " Flawless"))) && !(b === "Feats" && set.has("All Feats"))) : [];
       // Worded as each site does: raid.report "Flawless Trio", dungeon.report "Solo Flawless".
-      const word = b => el.dataset.kind === "raid" ? b.replace(/^(Solo|Duo|Trio) Flawless$/, "Flawless $1") : b;
+      const word = b => el.dataset.kind === "raid" ? b.replace(/^(Solo|Duo|Trio|Quad) Flawless$/, "Flawless $1") : b;
       el.innerHTML = shown.map(b => '<span class="rr-badge' + (/flawless/i.test(b) ? " gold" : "") + '">' + word(b) + "</span>").join("");
     });
     cancelAnimationFrame(evenJob); evenJob = requestAnimationFrame(evenBars); // one layout read per frame
@@ -337,9 +348,15 @@
       const end = t + n("activityDurationSeconds") * 1000, f = firsts[slug] || (firsts[slug] = {}), h = d.referenceId;
       if (!f.any || end < f.any) f.any = end;
       if (!f[h] || end < f[h]) f[h] = end;
-      // Dungeons are three-player activities, so only solo and duo count as low-man there.
-      const most = m[1] === "dungeon" ? 2 : 3;
-      const lowman = n("deaths") === 0 || n("playerCount") <= most, feats = FEATS[slug] && FEATS[slug].hashes.includes(d.referenceId) ? FEATS[slug].skulls : null;
+      // Low-man ceiling: dungeons are three-player activities, so solo and duo;
+      // raids trio, except Salvation's Edge, which can't be fully cleared with
+      // fewer than four (d2lowman.report counts its quads as low-man).
+      const most = m[1] === "dungeon" ? 2 : LOWMAN_MOST[slug] || 3;
+      // The history's playerCount counts the report's entries, one per
+      // character: a player who switches characters mid-run counts twice
+      // (a trio can read 5), so allow two switches here; runOf() counts
+      // the actual players.
+      const lowman = n("deaths") === 0 || n("playerCount") <= most + 2, feats = FEATS[slug] && FEATS[slug].hashes.includes(d.referenceId) ? FEATS[slug].skulls : null;
       if (lowman || feats) candidates.push({ id: d.instanceId, slug, most, lowman, feats });
     }
     for (const slug in REL){ const b = timingBadge(REL[slug], firsts[slug] || {}, earned); if (b) add(slug, b); }
@@ -347,7 +364,7 @@
     const bySlug = {};
     for (const c of clears) (bySlug[c.slug] || (bySlug[c.slug] = [])).push(c);
     let done = 0;
-    progress("Checking " + candidates.length.toLocaleString() + " runs for solo, duo, trio, flawless and feats… 0%");
+    progress("Checking " + candidates.length.toLocaleString() + " runs for low-man, flawless and feats… 0%");
     await pool(candidates, 6, async c => {
       if (job !== loading) return;
       try {
@@ -355,7 +372,7 @@
         if (c.feats && c.feats.every(h => r.skulls.includes(h))) add(c.slug, "All Feats");
         if (c.lowman && r.flawless) add(c.slug, "Flawless");
         if (c.lowman && r.fresh && r.players >= 1 && r.players <= c.most){
-          const size = ["Solo", "Duo", "Trio"][r.players - 1];
+          const size = ["Solo", "Duo", "Trio", "Quad"][r.players - 1];
           add(c.slug, size + (r.flawless ? " Flawless" : ""));
         }
       } catch (e){}
@@ -380,7 +397,7 @@
       }
     });
     if (job !== loading) return;
-    progress("Badges from " + seen.size.toLocaleString() + " clears. Solo, duo, trio and flawless count only runs started from the beginning.");
+    progress("Badges from " + seen.size.toLocaleString() + " clears. Low-man (solo, duo, trio; quad in Salvation's Edge) and flawless count only runs started from the beginning.");
     sherpaPanel(type, id, clears, job);
   }
 

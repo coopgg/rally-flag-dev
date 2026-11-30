@@ -1621,7 +1621,11 @@ await section("Report", async () => {
     [C2 + ":82"]: [run("902", 1077850348, "2024-01-01T00:00:00Z", 2, 1, 2400), run("903", 1077850348, "2024-02-01T00:00:00Z", 3, 0), run("904", 1077850348, "2024-03-01T00:00:00Z", 1, 0), run("905", 1077850348, "2024-04-01T00:00:00Z", 6, 4)],
     [C1 + ":82"]: [run("906", 1077850348, "2024-05-01T00:00:00Z", 2, 0), run("907", 1077850348, "2024-06-01T00:00:00Z", 3, 2), run("909", EQ, "2025-12-13T23:00:00Z", 6, 2), run("910", SD, "2025-02-08T23:00:00Z", 6, 2),
       run("911", VH_CONTEST, "2024-10-12T13:00:00Z", 6, 2), run("912", DUALITY, "2022-05-28T16:00:00Z", 6, 2, 7200),
-      run("914", 2004855007, "2023-12-01T20:00:00Z", 3, 0, 3600, 0)] };
+      run("914", 2004855007, "2023-12-01T20:00:00Z", 3, 0, 3600, 0),
+      // d2lowman.report's rules (HANDOFF item 139): a four-player Salvation's Edge is a low-man (Quad); a 2021 Garden duo whose
+      // report says "not from the beginning" but phase 0 counts (Bungie only filled that flag in from mid-2022); a Crota trio whose
+      // report has five entries (two players switched characters) is a trio.
+      run("920", 940375169, "2025-03-01T20:00:00Z", 4, 1, 7200), run("921", 1042180643, "2021-09-05T02:00:00Z", 2, 1, 6700), run("922", 4179289725, "2023-09-29T13:00:00Z", 5, 2, 5900)] };
   const entry = (m, d) => ({ player: { destinyUserInfo: { membershipId: m, membershipType: 3 } }, values: { deaths: { basic: { value: d } }, completed: { basic: { value: 1 } } } });
   const PGCR = { 901: { activityWasStartedFromBeginning: true, entries: [entry(P, 0)] }, 902: { startingPhaseIndex: 0, entries: [entry(P, 1), entry("2", 0)] },
     903: { startingPhaseIndex: 0, entries: [entry(P, 0), entry("2", 0), entry("3", 0), entry("4", 0), entry("5", 0), entry("6", 0)] }, 904: { startingPhaseIndex: 2, entries: [entry(P, 0)] },
@@ -1630,8 +1634,11 @@ await section("Report", async () => {
     907: { startingPhaseIndex: 0, entries: [entry(P, 1), entry("8", 1), entry("9", 0)] },
     // Equilibrium with every feat on (dungeon.report's All Feats; its triumph above is unearned).
     912: { activityWasStartedFromBeginning: true, entries: [entry(P, 2)] }, 913: { activityWasStartedFromBeginning: false, entries: [entry(P, 2)] }, 915: { activityWasStartedFromBeginning: false, entries: [entry(P, 2)] },
+    920: { activityWasStartedFromBeginning: true, startingPhaseIndex: 0, entries: [entry(P, 1), entry("2", 0), entry("3", 0), entry("4", 0)] },
+    921: { activityWasStartedFromBeginning: false, startingPhaseIndex: 0, entries: [entry(P, 1), entry("2", 0)] },
+    922: { activityWasStartedFromBeginning: true, startingPhaseIndex: 0, entries: [entry(P, 1), entry("2", 0), entry("3", 0), entry("2", 1), entry("3", 0)] },
     909: { activityWasStartedFromBeginning: true, selectedSkullHashes: [525411852, 251257575, 2392637702, 991354116, 2673088233, 790421403], entries: [entry(P, 1)] } };
-  for (const id in PGCR) PGCR[id].period = { 901: "2021-05-23T20:00:00Z", 902: "2024-01-01T00:00:00Z", 903: "2024-02-01T00:00:00Z", 904: "2024-03-01T00:00:00Z", 906: "2024-05-01T00:00:00Z", 907: "2024-06-01T00:00:00Z" }[id];
+  for (const id in PGCR) PGCR[id].period = { 901: "2021-05-23T20:00:00Z", 902: "2024-01-01T00:00:00Z", 903: "2024-02-01T00:00:00Z", 904: "2024-03-01T00:00:00Z", 906: "2024-05-01T00:00:00Z", 907: "2024-06-01T00:00:00Z", 920: "2025-03-01T20:00:00Z", 921: "2021-09-05T02:00:00Z", 922: "2023-09-29T13:00:00Z" }[id];
   // Sherpas: teammates' own histories (one character each, "77" + their id). 2's first
   // Prophecy is 902 and 3's is 903 (both with this player); 4 and 9 cleared it earlier
   // elsewhere; 8's first is 907. So Prophecy: 3 sherpas.
@@ -1665,7 +1672,11 @@ await section("Report", async () => {
   check("report: dungeon runs link to dungeon.report", await p.locator('[data-fastest="prophecy"] a').getAttribute("href") === "https://dungeon.report/pgcr/902");
   check("report: badges: a clear after the first weekly reset gets no timing badge", await badgesOf("the-desert-perpetual") === "", await badgesOf("the-desert-perpetual"));
   check("report: badges: an earned solo flawless triumph shows Solo Flawless (and covers Duo and Flawless)", await badgesOf("prophecy") === "Solo Flawless", await badgesOf("prophecy"));
-  check("report: badges: carnage reports only for runs that could count", pgcrCalls.sort().join() === "901,902,903,904,906,909,912,913,915", pgcrCalls.join());
+  check("report: badges: a four-player Salvation's Edge from the start is Quad (d2lowman.report's low-man)", await badgesOf("salvations-edge") === "Quad", await badgesOf("salvations-edge"));
+  check("report: badges: a pre-2022 run at phase 0 counts as from the beginning (Bungie's flag came later): Duo", await badgesOf("garden-of-salvation") === "Duo", await badgesOf("garden-of-salvation"));
+  check("report: badges: players are counted, not report entries (a character switch is still a trio)", await badgesOf("crotas-end") === "Trio", await badgesOf("crotas-end"));
+  // (907, three entries in a dungeon, is fetched: two entries' margin for character switches; it earns nothing.)
+  check("report: badges: carnage reports only for runs that could count", pgcrCalls.sort().join() === "901,902,903,904,906,907,909,912,913,915,920,921,922", pgcrCalls.join());
   await p.click("#rr-sherpa-go");
   await p.waitForFunction(() => /sherpas? across/.test(document.getElementById("rr-sherpa").textContent), null, { timeout: 30000 }).catch(() => {});
   check("report: sherpas: a teammate's first clear with this player counts, earlier clears elsewhere don't", await p.textContent('[data-sherpas="prophecy"] dd') === "3" &&
@@ -1673,6 +1684,7 @@ await section("Report", async () => {
   check("report: raids with no guide are listed as retired", /Crown of Sorrow 1 clear · fastest 1h 30m/.test(await p.textContent(".rr-retired")));
   check("report: links to the same player's seals and PvP", await p.locator('.rr-links a[href="seals.html?p=3-4611686018400000999"]').count() === 1 && await p.locator('.rr-links a[href="pvp.html?p=3-4611686018400000999"]').count() === 1);
   check("report: links to the player's full record on raid.report and dungeon.report", await p.locator('.rr-links a[href="https://raid.report/pc/4611686018400000999"]').count() === 1 && await p.locator('.rr-links a[href="https://dungeon.report/pc/4611686018400000999"]').count() === 1);
+  check("report: links to the player's low-man record on d2lowman.report", await p.locator('.rr-links a[href="https://d2lowman.report/report/4611686018400000999"]').count() === 1);
   check("report: sherpas say they're Rally Flag's own count", /can differ slightly from raid\.report/.test(await p.textContent("#rr-sherpa")));
   check("report: the page says what Bungie's numbers count", /checkpoint/.test(await p.textContent(".rr-note")));
   let v = await axe(p); check("report: passes axe", !v.length, v.join(", "));
