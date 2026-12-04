@@ -15,9 +15,10 @@
    outside request blocked except Bungie's API (God Rolls' perk names), so
    the copy holds the site's own data and is the same on every run; a page
    whose Bungie data didn't load isn't written (and --check skips it with a
-   warning rather than failing while Bungie is down). The rendered <main>
-   is boiled down to
-   headings, paragraphs, lists, tables, links and images: no classes,
+   warning rather than failing while Bungie is down). Such a page marks
+   <main data-live-data="loading"> and sets it to "loaded" / "failed" when
+   its Bungie requests are done; the copy is taken only after "loaded".
+   The rendered <main> is boiled down to headings, paragraphs, lists, tables, links and images: no classes,
    styles, buttons or icons.
 
    Also writes faq.html's FAQPage structured data from its questions.
@@ -143,6 +144,18 @@ function faqSchema(html){
   for (const file of PAGES){
     const current = fs.readFileSync(path.join(ROOT, file), "utf8");
     await page.goto(ORIGIN + file, { waitUntil: "domcontentloaded" });
+    // A page with live Bungie data (God Rolls) says when it's done:
+    // <main data-live-data="loading"> becomes "loaded", or "failed" when some
+    // of Bungie's answers didn't arrive. Its pace is Bungie's, so a pause in
+    // the content isn't the end of it.
+    if (await page.evaluate(() => document.querySelector("main").hasAttribute("data-live-data"))){
+      const state = await page.waitForFunction(() => { const s = document.querySelector("main").dataset.liveData; return s !== "loading" && s; }, null, { timeout: 120000, polling: 250 })
+        .then(h => h.jsonValue(), () => "timeout");
+      if (state !== "loaded"){
+        console.log("skipped " + file + ": " + (state === "failed" ? "some of Bungie's API answers didn't arrive" : "Bungie's API didn't finish answering in 2 minutes") + ", so its copy wasn't " + (CHECK ? "checked" : "updated"));
+        continue;
+      }
+    }
     // Wait until the content stops changing (scripts done drawing).
     let last = -1;
     for (let i = 0; i < 40; i++){
