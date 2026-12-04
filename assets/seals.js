@@ -47,7 +47,7 @@
   const loadingSkeleton = t => { $("sl-out").innerHTML = window.rallyFlagSkeleton({ html: esc(t), art: false, cards: 6 }); };
 
   // ---------------- finding a player (as on the Raid & Dungeon Report) ----------------
-  const pick = list => list.find(m => m.crossSaveOverride && m.crossSaveOverride === m.membershipType) || list.find(m => !m.crossSaveOverride) || list[0];
+  const pick = list => window.rallyFlagPickMembershipNow(list), pickLive = list => window.rallyFlagPickMembership(list, api);
   let suggestJob = 0;
   async function suggest(text){
     const job = ++suggestJob, box = $("sl-suggest"), prefix = text.trim().replace(/#.*$/, "");
@@ -56,7 +56,7 @@
     try { found = ((await api("/User/Search/GlobalName/0/", { displayNamePrefix: prefix })).searchResults || []).filter(x => (x.destinyMemberships || []).length).slice(0, 8); } catch (e){}
     if (job !== suggestJob) return;
     box.innerHTML = found.map(x => { const m = pick(x.destinyMemberships), name = x.bungieGlobalDisplayName + "#" + String(x.bungieGlobalDisplayNameCode).padStart(4, "0");
-      return '<li><button type="button" class="sl-chip" data-p="' + m.membershipType + "-" + m.membershipId + '" data-name="' + esc(name) + '">' + esc(name) + "</button></li>"; }).join("");
+      return '<li><button type="button" class="sl-chip" data-p="' + m.membershipType + "-" + m.membershipId + '"' + window.rallyFlagMembershipChoice(x.destinyMemberships) + ' data-name="' + esc(name) + '">' + esc(name) + "</button></li>"; }).join("");
     box.hidden = !found.length;
   }
   async function submit(e){
@@ -66,7 +66,7 @@
     try {
       const list = await api("/Destiny2/SearchDestinyPlayerByBungieName/-1/", { displayName: m[1].trim(), displayNameCode: +m[2] });
       if (!list || !list.length) return status("No Destiny player called " + text + ". Check the name and the code.", true);
-      const p = pick(list); show(p.membershipType + "-" + p.membershipId, true);
+      const p = await pickLive(list); show(p.membershipType + "-" + p.membershipId, true);
     } catch (err){ status("The search didn't work (" + err.message + ").", true); }
   }
   async function mine(){
@@ -170,7 +170,7 @@
     $("sl-mine").addEventListener("click", mine);
     document.addEventListener("click", e => {
       const chip = e.target.closest(".sl-chip[data-p]");
-      if (chip){ $("sl-q").value = chip.dataset.name; return show(chip.dataset.p, true); }
+      if (chip){ $("sl-q").value = chip.dataset.name; return void window.rallyFlagPickChip(chip, api).then(p => show(p, true), err => status("The search didn't work (" + err.message + ").", true)); }
       const f = e.target.closest("[data-filter]");
       if (f && VIEW){ filter = f.dataset.filter; open = null; draw();
         // The filter rides along in the link (?p=…&f=done|all; in progress is the default).

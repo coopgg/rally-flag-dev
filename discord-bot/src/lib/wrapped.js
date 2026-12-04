@@ -37,7 +37,15 @@ async function findPlayer(text){
   if (!m) return null;
   const list = await api("/Destiny2/SearchDestinyPlayerByBungieName/-1/", { displayName: m[1].trim(), displayNameCode: +m[2] });
   if (!list || !list.length) return null;
-  const p = list.find(x => x.crossSaveOverride && x.crossSaveOverride === x.membershipType) || list[0];
+  // As the site's rallyFlagPickMembership (nav.js): cross save's primary, else the
+  // membership Destiny knows that was played last (a name can have an empty one too).
+  const live = list.filter(x => !x.crossSaveOverride || x.crossSaveOverride === x.membershipType), c = live.length ? live : list;
+  let p = c.find(x => x.crossSaveOverride && x.crossSaveOverride === x.membershipType) || c[0];
+  if (!p.crossSaveOverride && c.length > 1){
+    const last = await Promise.all(c.map(m => api("/Destiny2/" + m.membershipType + "/Profile/" + m.membershipId + "/?components=100")
+      .then(r => Date.parse(((r && r.profile && r.profile.data) || {}).dateLastPlayed) || 0, () => -1)));
+    p = c[last.indexOf(Math.max(...last))];
+  }
   return { type: p.membershipType, id: p.membershipId, name: (p.bungieGlobalDisplayName || m[1].trim()) + "#" + String(p.bungieGlobalDisplayNameCode || m[2]).padStart(4, "0") };
 }
 

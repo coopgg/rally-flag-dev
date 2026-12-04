@@ -1793,6 +1793,15 @@ await section("Wrapped", async () => {
     const a = await W.compute(o("1")), b = await W.compute(o("2"));
     return [a.weapons.map(w => w.name + " " + w.kills).join(), b.weapons.map(w => w.name + " " + w.kills).join(), store.size];
   });
+  // A name with two memberships and no cross save, the first with no Destiny account (kiatoki#8655): take the one that plays.
+  const picked = await p.evaluate(async () => {
+    const list = [{ membershipType: 1, membershipId: "11", crossSaveOverride: 0 }, { membershipType: 3, membershipId: "33", crossSaveOverride: 0 }, { membershipType: 2, membershipId: "22", crossSaveOverride: 0 }];
+    const api = async path => { if (/\/1\/Profile\/11\//.test(path)) throw new Error("DestinyAccountNotFound"); return { profile: { data: { dateLastPlayed: /\/3\//.test(path) ? "2026-11-30T00:00:00Z" : "2024-01-01T00:00:00Z" } } }; };
+    const a = await window.rallyFlagPickMembership(list, api);
+    const cross = window.rallyFlagPickMembershipNow([{ membershipType: 1, membershipId: "11", crossSaveOverride: 3 }, { membershipType: 3, membershipId: "33", crossSaveOverride: 3 }]);
+    return [a.membershipId, cross.membershipId, window.rallyFlagMembershipChoice(list)];
+  });
+  check("lookups: a name with several accounts and no cross save picks the one Destiny knows, played last; cross save's primary otherwise", picked[0] === "33" && picked[1] === "33" && / data-ms="1-11,3-33,2-22"/.test(picked[2]), JSON.stringify(picked));
   check("wrapped: two players looked up in one browser each get their own weapons from a shared run", two[0] === "gun11 500" && two[1] === "gun22 300" && two[2] === 1, JSON.stringify(two));
   check("wrapped: weapons merge versions by name (Timelost) and count every activity (a strike's Sunshot leads)", /^Sunshot\s*400 kills\s*Fatebringer\s*350 kills/.test(guns.trim()) && /every activity/.test(await p.textContent("#wr-h-guns ~ .wr-note")), guns);
   // The share cards: a scroll-snap row of the card in all 9 themes, starting on Solar whatever the site theme.

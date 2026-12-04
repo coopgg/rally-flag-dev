@@ -76,6 +76,29 @@
       ]
     }
   ];
+  // Which of a Bungie name's memberships holds the Destiny account (HANDOFF item 152).
+  // Cross save's primary when there is one; overridden memberships never. A name can
+  // also have several memberships without cross save, some with no Destiny account at
+  // all (kiatoki#8655: an empty Xbox one listed before the Steam one that plays), so
+  // then ask Bungie about each and take the one most recently played.
+  // `api(path)` is the page's own: it returns the Response or throws.
+  const msCandidates = list => { const l = (list || []).filter(m => !m.crossSaveOverride || m.crossSaveOverride === m.membershipType); return l.length ? l : (list || []); };
+  const msCross = list => list.find(m => m.crossSaveOverride && m.crossSaveOverride === m.membershipType);
+  window.rallyFlagPickMembershipNow = list => { const c = msCandidates(list); return msCross(c) || c[0] || null; };
+  window.rallyFlagPickMembership = async (list, api) => {
+    const c = msCandidates(list), cross = msCross(c);
+    if (cross || c.length < 2) return cross || c[0] || null;
+    const last = await Promise.all(c.map(m => api("/Destiny2/" + m.membershipType + "/Profile/" + m.membershipId + "/?components=100")
+      .then(r => Date.parse(((r && r.profile && r.profile.data) || {}).dateLastPlayed) || 0, () => -1)));
+    return c[last.indexOf(Math.max(...last))];
+  };
+  // Suggestion buttons: ' data-ms="1-id,3-id"' when there's a choice to make on click.
+  window.rallyFlagMembershipChoice = list => { const c = msCandidates(list); return !msCross(c) && c.length > 1 ? ' data-ms="' + c.map(m => m.membershipType + "-" + m.membershipId).join(",") + '"' : ""; };
+  window.rallyFlagPickChip = async (b, api) => {
+    if (!b.dataset.ms) return b.dataset.p;
+    const m = await window.rallyFlagPickMembership(b.dataset.ms.split(",").map(x => { const [t, id] = x.split("-"); return { membershipType: +t, membershipId: id, crossSaveOverride: 0 }; }), api);
+    return m.membershipType + "-" + m.membershipId;
+  };
   // The Locker is live everywhere (launched 2026-10-28). Pages that link
   // into it (God Rolls) ask this; returning false again would hide it.
   window.rallyFlagHasLocker = () => true;

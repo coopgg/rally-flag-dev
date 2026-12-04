@@ -78,12 +78,12 @@
   }
 
   // ---------------- finding a player (as the Raid & Dungeon Report) ----------------
-  const pick = list => list.find(m => m.crossSaveOverride && m.crossSaveOverride === m.membershipType) || list.find(m => !m.crossSaveOverride) || list[0];
+  const pick = list => window.rallyFlagPickMembershipNow(list), pickLive = list => window.rallyFlagPickMembership(list, api);
   async function findExact(text){
     const m = /^(.+)#(\d{1,4})$/.exec(text.trim());
     if (!m) return null;
     const list = await api("/Destiny2/SearchDestinyPlayerByBungieName/-1/", { displayName: m[1].trim(), displayNameCode: +m[2] });
-    return list && list.length ? pick(list) : null;
+    return list && list.length ? pickLive(list) : null;
   }
   let suggestJob = 0;
   async function suggest(text){
@@ -95,7 +95,7 @@
     catch (e){ found = []; }
     if (job !== suggestJob) return;
     box.innerHTML = found.map(x => { const m = pick(x.destinyMemberships), name = x.bungieGlobalDisplayName + "#" + String(x.bungieGlobalDisplayNameCode).padStart(4, "0");
-      return '<li><button type="button" class="rr-chip" data-p="' + m.membershipType + "-" + m.membershipId + '" data-name="' + esc(name) + '">' + esc(name) + "</button></li>"; }).join("");
+      return '<li><button type="button" class="rr-chip" data-p="' + m.membershipType + "-" + m.membershipId + '"' + window.rallyFlagMembershipChoice(x.destinyMemberships) + ' data-name="' + esc(name) + '">' + esc(name) + "</button></li>"; }).join("");
     box.hidden = !found.length;
   }
 
@@ -479,7 +479,7 @@
       const b = e.target.closest(".rr-chip[data-p]");
       if (!b) return;
       $("rr-q").value = b.dataset.name;
-      show(b.dataset.p, true);
+      window.rallyFlagPickChip(b, api).then(p => show(p, true), () => show(b.dataset.p, true));
     });
     window.addEventListener("popstate", () => { const p = new URLSearchParams(location.search).get("p"); if (p) show(p, false); else $("rr-out").innerHTML = ""; });
     const p = new URLSearchParams(location.search).get("p");
