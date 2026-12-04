@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://www.bungie.net https://images.steamusercontent.com https://raw.githubusercontent.com; connect-src 'self' https://www.bungie.net https://stats.bungie.net https://raw.githubusercontent.com https://rallyflag-sync.rallyflag.workers.dev https://rallyflag-dim.rallyflag.workers.dev https://cloudflareinsights.com; frame-src 'self' https://player.twitch.tv; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script>/* Boot script: theme, light/dark mode, load guard. Generated from tools/boot-script.js; edit there and run node tools/sync-boot-script.js. */
+(function(){
+  var d = document.documentElement;
+  // Valid saved themes; a first visit gets a random subclass (not Cosmic).
+  var SUBCLASS_THEMES = ["solar", "void", "arc", "stasis", "strand", "prismatic"];
+  var THEMES = SUBCLASS_THEMES.concat(["cosmic", "aurora", "eclipse"]);
+  var theme = null, modePref = null, legacyMode = null;
+  try {
+    theme = localStorage.getItem("rallyflag_theme");
+    if (THEMES.indexOf(theme) < 0){
+      theme = SUBCLASS_THEMES[Math.floor(Math.random() * SUBCLASS_THEMES.length)];
+      localStorage.setItem("rallyflag_theme", theme);
+    }
+    modePref = localStorage.getItem("rallyflag_mode_pref");
+    legacyMode = localStorage.getItem("rallyflag_mode");
+  } catch (e) {}
+  if (THEMES.indexOf(theme) < 0) theme = SUBCLASS_THEMES[Math.floor(Math.random() * SUBCLASS_THEMES.length)];
+  if (modePref !== "light" && modePref !== "dark"){
+    modePref = legacyMode === "light" ? "light"
+      : (window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+  }
+  d.setAttribute("data-theme", theme);
+  d.setAttribute("data-mode", modePref);
+
+  d.classList.add("rf-boot");
+  var reveal = function(){ d.classList.remove("rf-boot"); };
+  document.addEventListener("DOMContentLoaded", function(){
+    Promise.race([
+      document.fonts ? document.fonts.ready : 0,
+      new Promise(function(r){ setTimeout(r, 400); })
+    ]).then(function(){ requestAnimationFrame(reveal); });
+  });
+  setTimeout(reveal, 2500);
+})();
+</script>
+<title>Wrapped - Rally Flag</title>
+<meta name="description" content="Your year in Destiny 2: raid and dungeon clears, low-man and flawless runs, hours, Crucible K/D, Trials wins, your fireteam and a share card. Any player.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rally Flag">
+<meta property="og:title" content="Rally Flag Wrapped">
+<meta property="og:description" content="Your year in Destiny 2: raid and dungeon clears, low-man and flawless runs, hours, Crucible K/D, Trials wins, your fireteam and a share card. Any player.">
+<meta property="og:url" content="https://rallyflag.gg/wrapped.html">
+<link rel="canonical" href="https://rallyflag.gg/wrapped.html">
+<meta property="og:image" content="https://rallyflag.gg/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rally Flag: Destiny 2 raid and dungeon guides, weapon god rolls, builds and live trackers">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rally Flag Wrapped">
+<meta name="twitter:description" content="Your year in Destiny 2: raid and dungeon clears, low-man and flawless runs, hours, Crucible K/D, Trials wins, your fireteam and a share card. Any player.">
+<meta name="twitter:image" content="https://rallyflag.gg/assets/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.bungie.net">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  /* Rally Flag Wrapped. Script: assets/wrapped.js (numbers: assets/wrapped-core.js). */
+  .wr-wrap{ max-width:1000px; margin:28px auto 0; padding:0 24px 90px; min-height:60vh; }
+  .wr-form{ display:flex; gap:10px; }
+  .wr-form input{ flex:1; min-width:0; background:var(--panel); border:1px solid var(--panel-border); color:var(--text); font-family:var(--font-sans); font-size:15px; padding:13px 16px; border-radius:10px; outline:none; transition:border-color 0.2s ease; }
+  .wr-form input:focus{ border-color:var(--accent); }
+  .wr-form input:focus-visible{ outline:2px solid var(--accent-text); outline-offset:1px; }
+  .wr-form input::placeholder{ color:var(--text-dimmer); }
+  .wr-btn{ display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:6px 18px; border-radius:10px; border:1px solid var(--accent-fill); background:var(--accent-fill); color:var(--on-accent); font:inherit; font-family:var(--font-sans); font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap; }
+  .wr-btn.ghost{ background:transparent; color:var(--accent-text); border-color:var(--edge); }
+  .wr-btn[hidden]{ display:none; }
+  .wr-suggest, .wr-recent{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; list-style:none; margin:10px 0 0; padding:0; }
+  .wr-suggest[hidden]{ display:none; }
+  .wr-recent-label{ font-size:13px; color:var(--text-dim); margin-right:2px; }
+  .wr-chip{ min-height:32px; padding:4px 12px; border-radius:999px; border:1px solid var(--edge); background:transparent; color:var(--text-dim); font:inherit; font-family:var(--font-sans); font-size:13px; font-weight:500; cursor:pointer; }
+  .wr-chip:hover, .wr-chip:focus-visible{ color:var(--text); border-color:var(--accent); }
+  .wr-status{ margin:22px 0 0; padding:12px 16px; border:1px solid var(--panel-border); border-radius:10px; background:var(--panel); color:var(--text-dim); font-size:14px; }
+  .wr-status.error{ border-color:var(--accent-text); color:var(--text); }
+
+  /* The title card: the favourite raid's art on the right, fading in. */
+  .wr-hero{ position:relative; margin-top:24px; padding:28px; overflow:clip; isolation:isolate; }
+  .wr-hero-art{ position:absolute; inset:0 0 0 auto; width:62%; z-index:-1; opacity:0.55;
+    -webkit-mask-image:linear-gradient(90deg, transparent, #000 70%); mask-image:linear-gradient(90deg, transparent, #000 70%); }
+  .wr-hero-art .art-thumb{ height:100%; aspect-ratio:auto; border-radius:0; }
+  .wr-hero-art img{ width:100%; height:100%; object-fit:cover; }
+  .wr-year{ margin:0; font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--text-dim); }
+  .wr-hero h2{ margin:6px 0 0; font-family:'Oswald', sans-serif; font-weight:600; font-size:clamp(26px, 4vw, 36px); line-height:1.1; color:var(--text); overflow-wrap:anywhere; outline:none; }
+  .wr-title{ margin:10px 0 0; font-family:'Oswald', sans-serif; font-weight:700; font-size:clamp(34px, 6vw, 56px); line-height:1.02; text-transform:uppercase; color:var(--accent-text); text-wrap:balance; }
+  .wr-why{ margin:6px 0 0; font-size:15px; color:var(--text-dim); }
+  .wr-stats{ display:flex; flex-wrap:wrap; gap:12px 36px; margin:22px 0 0; }
+  .wr-stats dt{ font-size:13px; color:var(--text-dim); }
+  .wr-stats dd{ margin:2px 0 0; font-family:'Oswald', sans-serif; font-weight:600; font-size:30px; color:var(--text); font-variant-numeric:tabular-nums; }
+  .wr-stats.small{ gap:10px 26px; margin-top:14px; }
+  .wr-stats.small dd{ font-size:20px; }
+  .wr-links{ margin:18px 0 0; font-size:13.5px; color:var(--text-dim); }
+  .wr-links a{ color:var(--accent-text); }
+
+  /* Panels: two a row, the same height in a row. */
+  .wr-grid{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; margin-top:16px; }
+  .wr-panel{ padding:22px; min-width:0; }
+  .wr-h{ margin:0 0 10px; font-family:'Oswald', sans-serif; font-weight:600; font-size:18px; letter-spacing:0.04em; text-transform:uppercase; color:var(--text); }
+  .wr-big{ margin:0; font-size:15px; color:var(--text-dim); }
+  .wr-big b{ font-family:'Oswald', sans-serif; font-weight:700; font-size:44px; line-height:1; color:var(--text); font-variant-numeric:tabular-nums; margin-right:4px; }
+  .wr-ahead{ margin:6px 0 0; font-size:13.5px; color:var(--text-dim); }
+  .wr-ahead b{ color:var(--accent-text); }
+  .wr-sub{ margin:8px 0 0; font-size:14px; color:var(--text-dim); line-height:1.5; }
+  .wr-sub b{ color:var(--text); font-weight:600; }
+  .wr-note{ margin:10px 0 0; font-size:13px; color:var(--text-dim); max-width:75ch; }
+  .wr-note a, .wr-panel a{ color:var(--accent-text); }
+  .wr-wrap > .wr-note{ margin-top:30px; }
+  .wr-dim{ color:var(--text-dim); font-size:13.5px; white-space:nowrap; }
+  /* Top activities as bars. */
+  .wr-bars{ list-style:none; margin:14px 0 0; padding:0; display:grid; gap:9px; }
+  .wr-bars li{ display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:4px 12px; font-size:14px; }
+  .wr-bar-name{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text); }
+  .wr-bar-name a{ color:var(--text); text-decoration-color:var(--edge); text-underline-offset:3px; }
+  .wr-bar-name a:hover, .wr-bar-name a:focus-visible{ color:var(--accent-text); }
+  .wr-bar-n{ font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--text-dim); font-variant-numeric:tabular-nums; }
+  .wr-bar{ grid-column:1 / -1; height:6px; border-radius:3px; background:var(--panel-border); overflow:hidden; }
+  .wr-bar span{ display:block; height:100%; border-radius:3px; background:var(--accent-fill); }
+  /* Hours by month. */
+  .wr-months{ list-style:none; display:grid; grid-template-columns:repeat(12, minmax(0, 1fr)); gap:5px; align-items:end; height:96px; margin:16px 0 0; padding:0; }
+  .wr-months li{ display:flex; flex-direction:column; justify-content:flex-end; align-items:stretch; height:100%; }
+  .wr-month-bar{ display:block; height:calc(var(--h) * 0.72); min-height:2px; border-radius:3px 3px 0 0; background:var(--accent-fill); }
+  .wr-month{ margin-top:4px; text-align:center; font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--text-dim); }
+  /* Rows: name left, value right. */
+  .wr-rows{ list-style:none; margin:12px 0 0; padding:0; display:grid; gap:8px; }
+  .wr-rows li{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 12px; font-size:14px; color:var(--text); }
+  .wr-rows li > span:first-child{ min-width:0; }
+  .wr-guns img{ width:32px; height:32px; border-radius:4px; vertical-align:middle; margin-right:10px; }
+  .wr-time{ font-family:'JetBrains Mono', monospace; font-size:14px; font-variant-numeric:tabular-nums; }
+  .wr-badges{ display:flex; flex-wrap:wrap; justify-content:flex-end; gap:4px; }
+  .wr-badge{ padding:2px 8px; border-radius:4px; background:var(--accent-fill); color:var(--on-accent); font-size:12px; font-weight:600; line-height:18px; white-space:nowrap; }
+  .wr-badge-n{ font-weight:500; font-variant-numeric:tabular-nums; }
+  .wr-wait{ margin-top:16px; }
+  /* Share card. */
+  .wr-share{ margin-top:16px; }
+  .wr-share-body{ display:flex; flex-wrap:wrap; gap:22px; align-items:flex-start; }
+  #wr-canvas{ width:min(300px, 100%); height:auto; aspect-ratio:9 / 16; border-radius:12px; border:1px solid var(--edge); background:#07080a; }
+  #wr-canvas.square{ aspect-ratio:1; width:min(340px, 100%); }
+  .wr-share-side{ flex:1 1 260px; min-width:0; }
+  .wr-share-side .wr-sub:empty{ display:none; }
+  .wr-seg{ display:inline-flex; gap:6px; }
+  .wr-seg button{ min-height:36px; padding:4px 14px; border-radius:999px; border:1px solid var(--edge); background:transparent; color:var(--text-dim); font-family:var(--font-sans); font-size:13px; font-weight:500; cursor:pointer; }
+  .wr-seg button[aria-checked="true"]{ background:var(--accent-fill); border-color:var(--accent-fill); color:var(--on-accent); box-shadow:0 0 12px -2px var(--glow); }
+  .wr-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+  @media (max-width:760px){ .wr-grid{ grid-template-columns:minmax(0, 1fr); } }
+  @media (max-width:640px){
+    .wr-wrap{ padding:0 16px 70px; }
+    .wr-form{ flex-wrap:wrap; }
+    .wr-form .rf-float{ flex:1 0 100%; }
+    .wr-form .wr-btn{ flex:1; }
+    .wr-hero{ padding:20px; }
+    .wr-hero-art{ width:100%; opacity:0.3; }
+    .wr-stats{ gap:10px 24px; }
+    .wr-stats dd{ font-size:24px; }
+    .wr-panel{ padding:16px; }
+    .wr-big b{ font-size:36px; }
+    #wr-canvas, #wr-canvas.square{ width:100%; }
+  }
+</style>
+</head>
+<body data-nav-group="wrapped">
+
+<div id="site-nav"></div>
+
+<main id="main-content" tabindex="-1">
+
+<div class="hero">
+  <h1 class="title" id="wr-heading">Wrapped</h1>
+  <p class="subtitle">Your year in Destiny 2: raids, dungeons, low-man runs, the Crucible and Trials, and a card to share. Look up any player.</p>
+</div>
+
+<div class="wr-wrap">
+  <form class="wr-form" id="wr-form" role="search">
+    <div class="rf-float"><input type="search" id="wr-q" name="player" placeholder="Guardian#1234" autocomplete="off" spellcheck="false"><label for="wr-q">Bungie name</label></div>
+    <button type="submit" class="wr-btn">Look up</button>
+    <button type="button" class="wr-btn ghost" id="wr-mine" hidden>Show mine</button>
+  </form>
+  <ul class="wr-suggest" id="wr-suggest" aria-label="Matching players" hidden></ul>
+  <div class="wr-recent" id="wr-recent"></div>
+  <div id="wr-out"></div>
+  <p class="sr-only" id="wr-live" aria-live="polite"></p>
+</div>
+
+</main>
+
+<footer>
+  <div>Unofficial fan project. Not affiliated with or endorsed by Bungie.</div>
+</footer>
+
+<script src="assets/art-tints.js"></script>
+<script src="assets/nav.js"></script>
+<script src="assets/api-keys.js"></script>
+<script src="assets/oauth.js"></script>
+<script src="assets/activity-index.js"></script>
+<script src="assets/raid-activities.js"></script>
+<script src="assets/wrapped-core.js"></script>
+<script src="assets/wrapped.js"></script>
+</body>
+</html>

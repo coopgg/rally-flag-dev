@@ -53,6 +53,7 @@ Rally Flag (https://rallyflag.gg/) is a free, fan-made Destiny 2 companion site.
 ## Player tools (look up any Bungie name)
 
 - [Raid & Dungeon Report](https://rallyflag.gg/report.html): Any Destiny 2 player's raid and dungeon record: clears, fastest full clears, average times, Day One, Contest, Flawless and low-man badges, and sherpas.
+- [Wrapped](https://rallyflag.gg/wrapped.html): Your year in Destiny 2: raid and dungeon clears, low-man and flawless runs, hours, Crucible K/D, Trials wins, your fireteam and a share card. Any player.
 - [Crucible & Trials](https://rallyflag.gg/pvp.html): Any Destiny 2 player's Crucible and Trials of Osiris stats: K/D, win rate, KDA and kills per playlist, flawless count, medals and Trials win streaks.
 - [Seals & Triumphs](https://rallyflag.gg/seals.html): Every Destiny 2 seal for you or any player: progress on each title, gildings, and the triumphs each seal still needs, from Bungie's live data.
 - [Puzzle Helper](https://rallyflag.gg/puzzle-helper.html): Interactive solvers for Destiny 2 raid and dungeon puzzles: Last Wish's Wish Wall codes, Vault of Glass Oracle callouts and more, free to use mid-run.

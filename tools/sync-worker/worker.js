@@ -28,7 +28,17 @@
    account id, only so "Delete my share links" can find them; it is never
    sent back.
 
-   Every request carries the player's Bungie sign-in:
+   Wrapped tally (no sign-in; anonymous):
+   POST   /wrapped/tally  body { year, type, id, raidClears, dungeonClears,
+          hours, pvpMatches, pvpKd, trialsWins }
+        → 200 { n, percent: { raidClears, … } }  percent = how many of this
+          year's Wrapped players this one is ahead of (0-100); percent is
+          null until 30 players have taken part.
+   Stores one row per player and year under a SHA-256 of
+   "rallyflag-wrapped:<year>:<type>:<id>" (recomputing replaces it; the id
+   itself is never stored), with those six numbers and when. Nothing else.
+
+   Every other request carries the player's Bungie sign-in:
      Authorization: Bearer <Bungie access token>
    The worker asks Bungie which account that token belongs to (one
    GetMembershipsForCurrentUser call, remembered for 10 minutes under a
@@ -163,6 +173,42 @@ async function shares(request, env, id, origin){
   }
 }
 
+// Wrapped: the anonymous tally behind "more raid clears than X% of players".
+const WRAPPED_METRICS = { raidClears: [0, 5000], dungeonClears: [0, 5000], hours: [0, 8784], pvpMatches: [0, 20000], pvpKd: [0, 100], trialsWins: [0, 10000] };
+const WRAPPED_MIN_PLAYERS = 30;
+const COLUMN = { raidClears: "raid_clears", dungeonClears: "dungeon_clears", hours: "hours", pvpMatches: "pvp_matches", pvpKd: "pvp_kd", trialsWins: "trials_wins" };
+async function wrappedTally(request, env, origin){
+  if (request.method !== "POST") return reply({ error: "Use POST." }, 405, origin);
+  const text = await request.text();
+  if (text.length > 2048) return reply({ error: "Bad request." }, 400, origin);
+  let b;
+  try { b = JSON.parse(text); } catch (e){ return reply({ error: "Bad request." }, 400, origin); }
+  const year = Number(b && b.year), now = new Date().getUTCFullYear();
+  if (!Number.isInteger(year) || year < 2017 || year > now || ![1, 2, 3, 5, 6, 10, 254].includes(Number(b.type)) || !/^\d{1,20}$/.test(String(b.id || "")))
+    return reply({ error: "Bad request." }, 400, origin);
+  const vals = {};
+  for (const [k, [lo, hi]] of Object.entries(WRAPPED_METRICS)){
+    const x = Number(b[k]);
+    if (!Number.isFinite(x) || x < lo || x > hi) return reply({ error: "Bad request." }, 400, origin);
+    vals[k] = k === "pvpKd" ? Math.round(x * 100) / 100 : Math.round(x);
+  }
+  try {
+    const who = await sha256("rallyflag-wrapped:" + year + ":" + Number(b.type) + ":" + String(b.id));
+    const cols = Object.keys(COLUMN);
+    await env.DB.prepare("INSERT INTO wrapped (year, who, " + cols.map(k => COLUMN[k]).join(", ") + ", updated_at) VALUES (?, ?, " + cols.map(() => "?").join(", ") + ", ?) " +
+      "ON CONFLICT(year, who) DO UPDATE SET " + cols.map(k => COLUMN[k] + " = excluded." + COLUMN[k]).join(", ") + ", updated_at = excluded.updated_at")
+      .bind(year, who, ...cols.map(k => vals[k]), Date.now()).run();
+    // One pass over the year's rows: how many are below this player, per number.
+    const row = await env.DB.prepare("SELECT COUNT(*) AS n, " + cols.map(k => "SUM(" + COLUMN[k] + " < ?) AS " + COLUMN[k]).join(", ") + " FROM wrapped WHERE year = ?")
+      .bind(...cols.map(k => vals[k]), year).first();
+    const n = (row && row.n) || 0;
+    const percent = n >= WRAPPED_MIN_PLAYERS ? Object.fromEntries(cols.map(k => [k, Math.floor((row[COLUMN[k]] || 0) / n * 100)])) : null;
+    return reply({ n, percent }, 200, origin);
+  } catch (e){
+    return reply({ error: "The tally isn't available right now." }, 500, origin);
+  }
+}
+
 export default {
   async fetch(request, env){
     const origin = request.headers.get("Origin") || "";
@@ -170,6 +216,7 @@ export default {
     if (!SITES[origin]) return reply({ error: "This service is only for Rally Flag." }, 403, origin);
 
     const pathname = new URL(request.url).pathname;
+    if (pathname === "/wrapped/tally" || pathname === "/wrapped/tally/") return wrappedTally(request, env, origin);
     // Opening a share link needs no sign-in.
     const open = pathname.match(/^\/share\/([a-z0-9]{4,16})\/?$/);
     if (open){

@@ -169,7 +169,7 @@ for (const [kind, kindLabel, items] of sets){
   const groups = [
     ["Weapons, builds and armor", [["god-rolls.html", "God Rolls"], ["builds.html", "Builds"], ["armor-set-bonuses.html", "Armor Set Bonuses"], ["artifacts.html", "Seasonal Artifacts"], ["weapons.html", "Weapon Lookup"]]],
     ["This week in Destiny 2 (live)", [["this-week.html", "This Week"], ["rotation.html", "Rotation"], ["distortions.html", "Distortions"], ["vendors.html", "Vendors"], ["tracker.html", "Tracker"], ["public-events.html", "Public Events"], ["codes.html", "Redemption Codes"]]],
-    ["Player tools (look up any Bungie name)", [["report.html", "Raid & Dungeon Report"], ["pvp.html", "Crucible & Trials"], ["seals.html", "Seals & Triumphs"], ["puzzle-helper.html", "Puzzle Helper"], ["locker.html", "Locker"], ["your-week.html", "Your Week"]]],
+    ["Player tools (look up any Bungie name)", [["report.html", "Raid & Dungeon Report"], ["wrapped.html", "Wrapped"], ["pvp.html", "Crucible & Trials"], ["seals.html", "Seals & Triumphs"], ["puzzle-helper.html", "Puzzle Helper"], ["locker.html", "Locker"], ["your-week.html", "Your Week"]]],
     ["Optional", [["faq.html", "Distortions FAQ"], ["tools.html", "Community tools"], ["privacy.html", "Privacy"], ["terms.html", "Terms"]]]
   ];
   const txt = "# Rally Flag\n\n> " + metaDesc("index.html") + "\n\n" +

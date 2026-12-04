@@ -37,7 +37,12 @@ function formatWeaponMessage(weapon){
     if (dungeon) from.push(dungeon.name);
   }
   if (from.length) lines.push(`From: ${from.join(", ")}`);
-  if (weapon.buildTags && weapon.buildTags.length) lines.push(`Builds: ${weapon.buildTags.join(", ")}`);
+  // Build tags are build slugs: show each build's name, linked (an unknown tag stays as it is).
+  if (weapon.buildTags && weapon.buildTags.length){
+    const BUILDS = loadWindowModule("builds-data.js", "BuildsData").BUILDS;
+    const names = weapon.buildTags.map(tag => { const b = BUILDS.find(x => x.slug === tag); return b ? `[${b.title}](https://rallyflag.gg/builds.html#build-${b.slug})` : tag; });
+    lines.push(`Builds: ${names.join(", ")}`);
+  }
 
   lines.push(`Full roll & perks: https://rallyflag.gg/god-rolls.html#weapon-${weapon.slug}`);
   return lines.join("\n");

@@ -1,7 +1,7 @@
 {
   "name": "rallybot",
   "version": "1.0.0",
-  "description": "Discord bot for Rally Flag — Distortion tracker and This Week updates.",
+  "description": "Discord bot for Rally Flag: Distortion and This Week posts, god rolls, builds and Wrapped.",
   "private": true,
   "main": "src/index.js",
   "type": "commonjs",
@@ -10,7 +10,8 @@
   },
   "scripts": {
     "start": "node src/index.js",
-    "deploy-commands": "node deploy-commands.js"
+    "deploy-commands": "node deploy-commands.js",
+    "test": "node test/commands.test.js"
   },
   "dependencies": {
     "discord.js": "^14.15.3",

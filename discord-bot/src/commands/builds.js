@@ -1,4 +1,4 @@
-const { SlashCommandBuilder } = require("discord.js");
+const { SlashCommandBuilder, MessageFlags } = require("discord.js");
 const { loadWindowModule } = require("../lib/loadWindowModule");
 
 module.exports = {
@@ -21,7 +21,7 @@ module.exports = {
     const builds = classFilter ? BUILDS.filter(b => b.class === classFilter) : BUILDS;
 
     if (!builds.length){
-      await interaction.reply({ content: "No builds found.", ephemeral: true });
+      await interaction.reply({ content: "No builds found.", flags: MessageFlags.Ephemeral });
       return;
     }
 

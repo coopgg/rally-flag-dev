@@ -1,12 +1,18 @@
 # RallyBot
 
-Discord bot for [Rally Flag](../index.html). Two features, both reading the
-site's own rotation data straight out of `../assets/` (see
+Discord bot for [Rally Flag](../index.html). Its commands read the site's
+own data straight out of `../assets/` (see
 [src/lib/loadWindowModule.js](src/lib/loadWindowModule.js)) so nothing drifts
 from what the website shows:
 
 - `/distortion` — current Distortion location + what's up next.
-- `/thisweek` — this week's featured raid/dungeon + next week's predicted, with each featured raid's Master surges from Bungie's public API (via the site's `assets/master-surges.js`; left out if Bungie doesn't answer within a few seconds). Uses `BUNGIE_API_KEY` from `.env` if set, else the site's rallyflag.gg key.
+- `/thisweek` — this week's featured raid/dungeon + next week's predicted, with each featured raid's Master surges from Bungie's public API (via the site's `assets/master-surges.js`; left out if Bungie doesn't answer within a few seconds).
+- `/godroll weapon:` — a weapon's god rolls from God Rolls (`assets/god-rolls-data.js`), with autocomplete, perk names from Bungie and links to the builds that use it.
+- `/build name:` — one build from Builds (`assets/builds-data.js`), with autocomplete.
+- `/builds` — the build list, filterable by class/subclass.
+- `/wrapped player:Name#1234` — that player's year in Destiny 2 (raids, dungeons, hours, Crucible, Trials, Iron Banner, a title), from Bungie's public stats via the site's `assets/wrapped-core.js`, with "more raid clears than X% of players" lines from the anonymous tally (see [tools/sync-worker](../tools/sync-worker/README.md)) and a button to the full Wrapped page and share card. Lookups run one at a time (the Pi is small); people waiting are told their place in line.
+
+Bungie calls use `BUNGIE_API_KEY` from `.env` if set, else the site's rallyflag.gg key.
 
 Plus scheduled auto-posts: Distortion hourly, This Week at the Tuesday
 17:00 UTC reset.
@@ -36,11 +42,12 @@ Test against your real server before touching the Pi:
 
 ```bash
 npm install
-npm run deploy-commands   # registers /distortion and /thisweek — rerun only when commands change
+npm test                  # every command against a fake Discord (needs network for Bungie)
+npm run deploy-commands   # registers the slash commands — rerun only when commands change
 npm start
 ```
 
-In Discord, run `/distortion` and `/thisweek` and check the output against
+In Discord, run each command and check the output against
 what [distortions.html](../distortions.html) / [this-week.html](../this-week.html)
 show right now. Ctrl+C to stop once it looks right.
 
@@ -115,6 +122,20 @@ journalctl -u rallybot -f          # live logs
 RallyBot should now show Online in your server, and will keep posting
 Distortion/This Week updates on schedule even through a reboot.
 
+### Updating the bot
+
+The Pi's `~/rally-flag` is a clone of the dev repo (`rally-flag-dev`; the
+bot isn't in the production repo), and the commands read the site's data
+from it, so a `git pull` also brings new raids, god rolls and builds:
+
+```bash
+cd ~/rally-flag && git pull
+cd discord-bot && npm install
+npm run deploy-commands            # only when a command was added or its options changed
+sudo systemctl restart rallybot
+journalctl -u rallybot -n 30       # "Logged in as RallyBot…"
+```
+
 ## Project layout
 
 ```
@@ -127,8 +148,13 @@ discord-bot/
       loadWindowModule.js      loads ../assets/*.js (window.X files) into Node via vm
       distortion.js             builds Distortion embed data/text
       featuredRotation.js        builds This Week embed data/text
+      godrolls.js                God Roll lookup, perk names, linked builds
+      builds.js                  build lookup and list
+      wrapped.js                 /wrapped: player search, the year (../assets/wrapped-core.js), tally, embed
       state.js                   tracks last-posted hour/week index (state.json, gitignored)
     commands/
-      distortion.js              /distortion
-      thisweek.js                 /thisweek
+      distortion.js  thisweek.js  godroll.js  build.js  builds.js  wrapped.js
+  test/
+    commands.test.js           npm test: every command against a mock interaction
+    wrapped.test.js            /wrapped checks (a real Bungie lookup)
 ```

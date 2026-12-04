@@ -1710,6 +1710,65 @@ await section("Report", async () => {
 // ---------- God Rolls page ↔ Locker ----------
 // ---------- Clickjacking guard (nav.js) ----------
 // ---------- Verity Fireteam Fashion (puzzle-helper.html) ----------
+// ---------- Wrapped (wrapped.html) ----------
+await section("Wrapped", async () => {
+  // One player's 2026, from routed Bungie data: two Vault of Glass clears (one a fresh solo flawless, one with a
+  // teammate), a Prophecy duo, a failed raid run, two Crucible matches; the tally answers with percentages.
+  const P = "4611686018400000777", C1 = "2305843009300000777";
+  const ok = r => ({ status: 200, contentType: "application/json", body: JSON.stringify({ ErrorCode: 1, Response: r }) });
+  const val = x => ({ basic: { value: x } });
+  const act = (id, hash, period, o = {}) => ({ period, activityDetails: { referenceId: hash, directorActivityHash: hash, instanceId: id },
+    values: { completed: val(o.completed ?? 1), completionReason: val(o.reason ?? 0), playerCount: val(o.players ?? 1), deaths: val(o.deaths ?? 0), kills: val(o.kills ?? 20), assists: val(0),
+      timePlayedSeconds: val(o.secs ?? 3600), activityDurationSeconds: val(o.secs ?? 3600), standing: val(o.standing ?? 0) } });
+  const HIST = { 4: [act("801", 3711931140, "2026-03-07T20:00:00Z", { secs: 1800 }), act("802", 3711931140, "2026-03-14T20:00:00Z", { players: 6, deaths: 2 }), act("803", 3711931140, "2026-03-21T20:00:00Z", { completed: 0, reason: 2 }),
+    act("799", 3711931140, "2025-12-30T20:00:00Z")], 82: [act("804", 1077850348, "2026-05-02T18:00:00Z", { players: 2, deaths: 1, secs: 2400 })],
+    5: [act("805", 1, "2026-10-10T18:00:00Z", { kills: 15, secs: 600 }), act("806", 1, "2026-10-11T18:00:00Z", { kills: 5, deaths: 10, standing: 1, secs: 600 })] };
+  const who = (m, d, weapons) => ({ player: { destinyUserInfo: { membershipId: m, membershipType: 3, bungieGlobalDisplayName: m === P ? "Wrapguard" : "Friend", bungieGlobalDisplayNameCode: 7 } }, values: { deaths: val(d) },
+    extended: { weapons: weapons || [] } });
+  const gun = (h, k) => ({ referenceId: h, values: { uniqueWeaponKills: val(k) } });
+  const PGCR = { 801: { activityWasStartedFromBeginning: true, period: "2026-03-07T20:00:00Z", entries: [who(P, 0, [gun(1234, 300)])] },
+    802: { activityWasStartedFromBeginning: true, period: "2026-03-14T20:00:00Z", entries: [who(P, 2, [gun(1234, 50)]), who("4611686018400000778", 0)].concat(["81", "82", "83", "84"].map(x => who("46116860184000007" + x, 0))) },
+    804: { activityWasStartedFromBeginning: true, period: "2026-05-02T18:00:00Z", entries: [who(P, 1), who("4611686018400000778", 0)] } };
+  const p = await open({ url: BASE + "wrapped.html", ready: "#wr-form" });
+  const ctx = p.context_;
+  let posted = null;
+  await ctx.route(/rallyflag-sync\.rallyflag\.workers\.dev\/wrapped\/tally/, r => { posted = r.request().postData(); r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" },
+    body: JSON.stringify({ n: 120, percent: { raidClears: 81, dungeonClears: 30, hours: 55, pvpMatches: 12, pvpKd: 40, trialsWins: 0 } }) }); });
+  await ctx.route(/SearchDestinyPlayerByBungieName/, r => r.fulfill(ok(JSON.parse(r.request().postData()).displayNameCode === 7 ? [{ membershipType: 3, membershipId: P, crossSaveOverride: 0 }] : [])));
+  await ctx.route(new RegExp("/Profile/" + P + "/\\?components=100$"), r => r.fulfill(ok({ profile: { data: { userInfo: { bungieGlobalDisplayName: "Wrapguard", bungieGlobalDisplayNameCode: 7 } } } })));
+  await ctx.route(new RegExp("/Account/" + P + "/Stats/\\?groups=1"), r => r.fulfill(ok({ characters: [{ characterId: C1, deleted: false }] })));
+  await ctx.route(/\/Character\/\d+\/Stats\/Activities\/\?mode=(\d+)/, r => r.fulfill(ok({ activities: HIST[r.request().url().match(/mode=(\d+)/)[1]] || [] })));
+  await ctx.route(/PostGameCarnageReport\/(\d+)\//, r => { const x = PGCR[r.request().url().match(/Report\/(\d+)\//)[1]]; r.fulfill(x ? ok(x) : { status: 404, body: "{}" }); });
+  await ctx.route(/DestinyInventoryItemDefinition\/1234\//, r => r.fulfill(ok({ displayProperties: { name: "Fatebringer (Timelost)", icon: "/common/destiny2_content/icons/x.jpg" }, inventory: { tierTypeName: "Legendary" } })));
+  await ctx.route(/\/common\/destiny2_content\/icons\//, r => r.fulfill({ status: 200, contentType: "image/png", body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64") }));
+  await p.fill("#wr-q", "Wrapguard#0007");
+  await p.click("#wr-form button[type=submit]");
+  await p.waitForSelector("#wr-h-low", { timeout: 20000 });
+  await p.waitForTimeout(300);
+  check("wrapped: looks the player up and puts them in the address", /\?p=3-4611686018400000777$/.test(p.url()) && (await p.textContent("#wr-name")) === "Wrapguard#0007");
+  check("wrapped: counts only this year's finished clears (2 raids, 1 dungeon)", /^2\s*clears/.test((await p.textContent("#wr-h-raids + .wr-big")).trim()) && /^1\s*clear/.test((await p.textContent("#wr-h-dungeons + .wr-big")).trim()));
+  check("wrapped: the year's clears by raid, linked to the guide", await p.locator('.wr-bars a[href="raid-vault-of-glass.html"]').count() === 1);
+  check("wrapped: Crucible K/D, wins and best game", /2\.00/.test(await p.textContent("#wr-h-pvp + .wr-big")) && /2 matches · 1 win · 20 kills · best game 15 kills/.test(await p.textContent("#wr-h-pvp ~ .wr-sub")));
+  check("wrapped: the tally's percentages, only from half up", /81%/.test(await p.textContent("#wr-h-raids ~ .wr-ahead")) && await p.locator("#wr-h-dungeons ~ .wr-ahead").count() === 0 && /120 players/.test(await p.textContent("#wr-out > .wr-note")));
+  const body = JSON.parse(posted || "{}");
+  check("wrapped: the tally gets the year's numbers and the account, no name", body.year === 2026 && body.id === P && body.type === 3 && body.raidClears === 2 && body.dungeonClears === 1 && body.pvpMatches === 2 && !/Wrapguard/.test(posted), posted);
+  check("wrapped: low-man badges from the carnage reports (a solo flawless raid, a dungeon duo)", /Solo Flawless/.test(await p.textContent("#wr-h-low ~ .wr-rows")) && /Duo/.test(await p.textContent("#wr-h-low ~ .wr-rows")) && /^2\s*low-man/.test((await p.textContent("#wr-h-low + .wr-big")).trim()));
+  check("wrapped: fastest full clear and the fireteam (linking to their Wrapped)", /30:00/.test(await p.textContent("#wr-h-fast ~ .wr-rows")) && await p.locator('#wr-h-team ~ .wr-rows a[href="wrapped.html?p=3-4611686018400000778"]').count() === 1 && /2 clears together/.test(await p.textContent("#wr-h-team ~ .wr-rows")));
+  check("wrapped: weapons merge versions by name (Timelost)", /Fatebringer\s*350 kills/.test((await p.textContent(".wr-guns")).replace(/\s+/g, " ")));
+  const drawn = () => p.evaluate(() => { const c = document.getElementById("wr-canvas"), d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let lit = 0; for (let i = 0; i < d.length; i += 4 * 97) if (d[i] + d[i + 1] + d[i + 2] > 400) lit++; return { w: c.width, h: c.height, lit, label: c.getAttribute("aria-label") }; });
+  let c = await drawn();
+  check("wrapped: the share card is drawn (story 1080×1920) and described for screen readers", c.w === 1080 && c.h === 1920 && c.lit > 200 && /Wrapguard#0007, 2026\. .*Raid clears 2/.test(c.label), JSON.stringify(c));
+  await p.click('[data-shape="square"]'); await p.waitForTimeout(300);
+  c = await drawn();
+  check("wrapped: Square redraws it 1080×1080", c.w === 1080 && c.h === 1080 && c.lit > 100 && await p.getAttribute('[data-shape="square"]', "aria-checked") === "true");
+  const [dl] = await Promise.all([p.waitForEvent("download", { timeout: 5000 }), p.click("#wr-save")]);
+  check("wrapped: Save image downloads a PNG", /^rally-flag-wrapped-2026-Wrapguard-square\.png$/.test(dl.suggestedFilename()), dl.suggestedFilename());
+  await p.setViewportSize({ width: 390, height: 900 }); await p.waitForTimeout(300);
+  check("wrapped (phone): panels one a row, no sideways scroll", await p.evaluate(() => { const c = [...document.querySelectorAll(".wr-grid > .wr-panel")].slice(0, 2).map(x => x.getBoundingClientRect()); return c[1].top > c[0].bottom && document.documentElement.scrollWidth <= innerWidth; }));
+  check("wrapped: no script errors", !p.errors.length, p.errors.join(" | "));
+  await ctx.close();
+});
+
 await section("Fireteam", async () => {
   const p = await open({ url: BASE + "puzzle-helper.html?tool=verity-solver", ready: "[data-panel=\"fireteam\"]" });
   const ctx = p.context_;

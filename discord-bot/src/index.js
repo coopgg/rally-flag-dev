@@ -49,7 +49,7 @@ client.on("interactionCreate", async interaction => {
     await command.execute(interaction);
   } catch (err){
     console.error(`Error handling /${interaction.commandName}:`, err);
-    const reply = { content: "Something went wrong running that command.", ephemeral: true };
+    const reply = { content: "Something went wrong running that command.", flags: MessageFlags.Ephemeral };
     if (interaction.replied || interaction.deferred){
       await interaction.followUp(reply);
     } else {

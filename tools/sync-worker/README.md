@@ -49,6 +49,24 @@ account, 16KB each.
 
    (Added later: if `loadouts` already exists, run just the `shares` table
    and index.)
+
+   **Wrapped tally (added 2026-12):** run this too (or on its own if the
+   other tables exist):
+
+   ```sql
+   CREATE TABLE wrapped (
+     year INTEGER NOT NULL,
+     who TEXT NOT NULL,
+     raid_clears INTEGER NOT NULL,
+     dungeon_clears INTEGER NOT NULL,
+     hours INTEGER NOT NULL,
+     pvp_matches INTEGER NOT NULL,
+     pvp_kd REAL NOT NULL,
+     trials_wins INTEGER NOT NULL,
+     updated_at INTEGER NOT NULL,
+     PRIMARY KEY (year, who)
+   );
+   ```
 3. **Create the worker.** Workers & Pages → Create → Create Worker
    ("Hello World") → name it `rallyflag-sync` → Deploy.
 4. **Paste the code.** Edit code → replace everything with `worker.js` →
@@ -71,6 +89,12 @@ Locker writes once per change (about a second after it) and reads on load
 and when the tab comes back (at most once a minute). Each account's data is
 capped at 256KB (a few hundred loadouts).
 
+The Wrapped tally (`wrapped` table) holds, per player and year, a
+SHA-256 of "rallyflag-wrapped:<year>:<platform>:<account id>" (the id
+itself isn't stored) and six numbers from their public Bungie stats (raid
+clears, dungeon clears, hours, PvP matches, PvP K/D, Trials wins), so
+Wrapped can say "more raid clears than X% of players". No names.
+
 ## API
 
     GET /loadouts/<id>  → { version, loadouts, deleted, tags }
@@ -81,6 +105,8 @@ capped at 256KB (a few hundred loadouts).
     GET /shares/<id>  → { count }
     DELETE /shares/<id>  → { deleted }   ("Delete my share links": every link stops working)
     GET /share/<shareId>  → { loadout, created } or 404   (no sign-in)
+    POST /wrapped/tally  { year, type, id, raidClears, dungeonClears, hours, pvpMatches, pvpKd, trialsWins }
+                         → { n, percent }   (no sign-in; percent null under 30 players)
 
 Requests need an Origin of coopgg.github.io, rallyflag.gg or
 www.rallyflag.gg, and all but `GET /share/…` need

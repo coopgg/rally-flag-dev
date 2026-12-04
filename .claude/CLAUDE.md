@@ -215,6 +215,15 @@ deleted again; if a promotion range spans them, their add+delete cancels out.)
   and Iron Banner cards (items 117-119, 121): Trials is off in Iron Banner
   weeks; this weekend's three maps come from match history (players this browser
   looked up → PGCR players; no player ids in the code).
+- **Wrapped** (`wrapped.html` + `assets/wrapped.js`, HANDOFF item 142): any
+  player's year from `assets/wrapped-core.js`, which the Discord bot's
+  `/wrapped` also loads (so a change there changes both; run
+  `cd discord-bot && npm test`). Anonymous percentages from the sync
+  Worker's `POST /wrapped/tally` (`wrapped` table). Share card is a canvas
+  with no outside images (keep it that way or it can't be saved).
+- **Discord bot** (`discord-bot/`, dev-only): the Pi runs a clone of this
+  repo and reads the site's `assets/*.js`, so data changes reach it with a
+  `git pull`. New or changed command options need `npm run deploy-commands`.
 - **Seals & Triumphs** (`seals.html` + `assets/seals.js`, HANDOFF item 87):
   any player's seals from public profile components; definitions from Your
   Week's worker (bump its SCHEMA when the stored shape changes).

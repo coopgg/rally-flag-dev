@@ -61,6 +61,7 @@
       items: [
         { label: "Guides", href: "guides.html", group: "guides" },
         { label: "Raid & Dungeon Report", href: "report.html", group: "report" },
+        { label: "Wrapped", href: "wrapped.html", group: "wrapped" },
         { label: "Public Events", href: "public-events.html", group: "publicevents" },
         { label: "Puzzle Helper", href: "puzzle-helper.html", group: "puzzlehelper" },
         { label: "Codes", href: "codes.html", group: "codes" },
@@ -520,7 +521,7 @@
   // pages are prerendered (ready to show at once); pages that look up a
   // player, need sign-in or call Bungie on load are only prefetched (the
   // HTML), so nothing runs for a page that isn't opened.
-  const LIVE_PAGES = ["locker", "your-week", "report", "pvp", "seals", "weapons", "oauth-callback", "this-week", "index", "tracker", "vendors", "distortions"];
+  const LIVE_PAGES = ["locker", "your-week", "report", "wrapped", "pvp", "seals", "weapons", "oauth-callback", "this-week", "index", "tracker", "vendors", "distortions"];
   function setupSpeculation(){
     if (!(HTMLScriptElement.supports && HTMLScriptElement.supports("speculationrules"))) return;
     const root = new URL("./", document.baseURI).pathname; // the site's folder (404.html sets <base>)
