@@ -120,6 +120,23 @@
     .feature-tile-name{ font-size:16px; }
   }
 
+  /* Wrapped, in December only (script below): a slim banner over the featured raid. */
+  .wrapped-banner-wrap{ max-width:820px; margin:28px auto 0; padding:0 24px; }
+  .wrapped-banner-wrap[hidden]{ display:none; }
+  .wrapped-banner{ display:flex; align-items:center; gap:16px 24px; padding:20px 24px; border:1px solid var(--edge); border-radius:18px; text-decoration:none;
+    background:linear-gradient(110deg, var(--accent-dim), transparent 65%), color-mix(in srgb, var(--bg) 55%, transparent);
+    box-shadow:0 20px 60px -36px var(--glow); transition:border-color 0.2s ease; }
+  .wrapped-banner:hover, .wrapped-banner:focus-visible{ border-color:var(--accent); }
+  .wrapped-banner-text{ flex:1; min-width:0; }
+  .wrapped-banner-title{ display:block; font-family:'Oswald', sans-serif; font-weight:700; text-transform:uppercase; font-size:clamp(24px, 3.4vw, 30px); line-height:1.1; color:var(--text); }
+  [data-mode="dark"] .wrapped-banner-title{ text-shadow:0 0 24px var(--glow); }
+  .wrapped-banner-desc{ display:block; margin-top:4px; font-size:14.5px; color:var(--text-dim); text-wrap:pretty; }
+  .wrapped-banner .feature-cta{ margin-top:0; flex:none; }
+  @media (max-width:640px){
+    .wrapped-banner-wrap{ padding:0 16px; }
+    .wrapped-banner{ flex-direction:column; align-items:flex-start; padding:18px 20px; }
+  }
+
   .info-block{ margin-top:52px; }
   .info-block:first-child{ margin-top:56px; }
   .info-label{
@@ -197,6 +214,13 @@
 <div class="hero">
   <h1 class="title">Rally Flag</h1>
   <p class="subtitle">A companion site for Destiny 2: raid and dungeon guides, weapon god rolls, ready-to-run builds, the full armor set bonus database, and live trackers for Distortions, vendors, and what's active now.</p>
+</div>
+
+<div class="wrapped-banner-wrap" id="wrapped-banner" hidden>
+  <a class="wrapped-banner" href="wrapped.html">
+    <span class="wrapped-banner-text"><span class="wrapped-banner-title">Your <span id="wrapped-banner-year"></span> Wrapped</span><span class="wrapped-banner-desc">Your year in Destiny 2: raids, dungeons, low-man runs, PvP and a card to share.</span></span>
+    <span class="feature-cta">See your year&nbsp;<span aria-hidden="true">&rarr;</span></span>
+  </a>
 </div>
 
 <section class="feature" id="feature" aria-label="Featured this week"></section>
@@ -329,6 +353,13 @@
 <script src="assets/api-keys.js"></script>
 <script src="assets/master-surges.js"></script>
 <script>
+// Wrapped's banner, all of December (the visitor's own calendar).
+(function(){
+  const now = new Date();
+  if (now.getMonth() !== 11) return;
+  document.getElementById("wrapped-banner-year").textContent = now.getFullYear();
+  document.getElementById("wrapped-banner").hidden = false;
+})();
 (function(){
   const F = window.FeaturedRotationData, RAIDS = window.ActivityIndex.raids, DUNGEONS = window.ActivityIndex.dungeons;
   const featured = F.featuredForWeek(F.currentWeekIndex());

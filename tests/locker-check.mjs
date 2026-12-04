@@ -1710,6 +1710,20 @@ await section("Report", async () => {
 // ---------- God Rolls page ↔ Locker ----------
 // ---------- Clickjacking guard (nav.js) ----------
 // ---------- Verity Fireteam Fashion (puzzle-helper.html) ----------
+// ---------- Home: the Wrapped banner, December only ----------
+await section("Wrapped banner", async () => {
+  // A pinned clock upsets the home page's Twitch embed, so this checks the banner's state rather than
+  // the page's errors (the site checks cover those on the real date).
+  const p = await open({ url: BASE + "index.html", ready: "#feature .feature-main" });
+  const at = async when => { await p.clock.install({ time: new Date(when) }); await p.reload(); await p.waitForSelector("#feature .feature-main", { state: "attached" });
+    return p.evaluate(() => ({ hidden: document.getElementById("wrapped-banner").hidden, text: document.getElementById("wrapped-banner").textContent.replace(/\s+/g, " ").trim(), href: document.querySelector("#wrapped-banner a").getAttribute("href") })); };
+  let b = await at("2026-12-10T12:00:00");
+  check("home: the Wrapped banner shows in December, linking to Wrapped", !b.hidden && b.href === "wrapped.html" && /^Your 2026 Wrapped/.test(b.text), JSON.stringify(b));
+  b = await at("2026-11-20T12:00:00");
+  check("home: no Wrapped banner outside December", b.hidden, JSON.stringify(b));
+  await p.context_.close();
+});
+
 // ---------- Wrapped (wrapped.html) ----------
 await section("Wrapped", async () => {
   // One player's 2026, from routed Bungie data: two Vault of Glass clears (one a fresh solo flawless, one with a
