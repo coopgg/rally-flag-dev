@@ -14,7 +14,8 @@
    raidActivities: window.RaidActivities (hash -> [slug, "raid"|"dungeon", version, name])
    names: { slug: display name } for raids and dungeons with a guide
    full: false = history only (fast: the bot); true = also read each clear's
-         carnage report for low-man, flawless, fastest, teammates, weapons
+         carnage report for low-man, flawless, fastest, teammates, weapons, and
+         the latest PvP matches' (pvpLimit, 150) for PvP teammates
    onQuick(result): with full, called with the history-only result first
    cache: optional { get(id) -> Promise<value|null>, put(id, value) } for
           boiled-down carnage reports (a finished run never changes)
@@ -71,13 +72,14 @@ window.RallyFlagWrapped = (function(){
       const u = (e.player && e.player.destinyUserInfo) || {};
       if (!u.membershipId) continue;
       const name = u.bungieGlobalDisplayName ? u.bungieGlobalDisplayName + "#" + String(u.bungieGlobalDisplayNameCode || 0).padStart(4, "0") : u.displayName || "Guardian";
-      people.set(u.membershipId, [u.membershipType, u.membershipId, name]);
+      people.set(u.membershipId, [u.membershipType, u.membershipId, name, v(e, "team")]);
       if (u.membershipId === playerId) for (const w of ((e.extended && e.extended.weapons) || [])){
         const k = ((w.values && w.values.uniqueWeaponKills && w.values.uniqueWeaponKills.basic) || {}).value || 0;
         if (k) weapons[w.referenceId] = (weapons[w.referenceId] || 0) + k;
       }
     }
-    const out = { fresh, players: people.size, flawless: fresh && entries.every(e => !v(e, "deaths")), team: [...people.values()], weapons };
+    const me = people.get(playerId);
+    const out = { fresh, players: people.size, flawless: fresh && entries.every(e => !v(e, "deaths")), team: [...people.values()], weapons, myTeam: me ? me[3] : 0 };
     if (cache) await cache.put(instanceId, out).catch(() => {});
     return out;
   }
@@ -172,6 +174,8 @@ window.RallyFlagWrapped = (function(){
       // The history's playerCount counts entries (one per character), so allow two character switches.
       const wanted = all.filter((c, k) => k < limit || c.deaths === 0 || c.count <= most(c) + 2);
       const lowman = {}, flawless = {}, fastest = {}, mates = {}, weapons = {};
+      // Teammates count across raids, dungeons and PvP (the latest PvP matches, on your side only).
+      const mate = (t, mid, name, k) => { const m = mates[mid] = mates[mid] || { type: t, id: mid, name, clears: 0, matches: 0, together: 0 }; m[k]++; m.together++; };
       let done = 0, lowTotal = 0, flawlessTotal = 0, sampled = 0;
       await pool(wanted, 6, async c => {
         try {
@@ -185,18 +189,29 @@ window.RallyFlagWrapped = (function(){
           if (r.fresh && c.dur && (!fastest[k] || c.dur < fastest[k].dur)) fastest[k] = { dur: c.dur, id: c.id };
           if (all.indexOf(c) < limit){
             sampled++;
-            for (const [t, mid, name] of r.team) if (mid !== String(id)) (mates[mid] = mates[mid] || { type: t, id: mid, name, clears: 0 }).clears++;
+            for (const [t, mid, name] of r.team) if (mid !== String(id)) mate(t, mid, name, "clears");
             for (const h in r.weapons) weapons[h] = (weapons[h] || 0) + r.weapons[h];
           }
         } catch (e){}
         done++;
         if (done % 10 === 0 || done === wanted.length) progress("Reading your clears' reports… " + Math.round(done / wanted.length * 100) + "%");
       });
+      const pvpLimit = o.pvpLimit || 150, pvpRuns = pvp.slice().sort((a, b) => Date.parse(b.period) - Date.parse(a.period)).slice(0, pvpLimit);
+      let pvpDone = 0;
+      await pool(pvpRuns, 6, async a => {
+        try {
+          const r = await runOf(o.stats, o.cache, a.activityDetails.instanceId, String(id));
+          for (const [t, mid, name, team] of r.team) if (mid !== String(id) && r.myTeam && team === r.myTeam) mate(t, mid, name, "matches"); // no teams (Rumble): nobody
+        } catch (e){}
+        pvpDone++;
+        if (pvpDone % 10 === 0 || pvpDone === pvpRuns.length) progress("Reading your PvP matches' reports… " + Math.round(pvpDone / pvpRuns.length * 100) + "%");
+      });
+      result.pvpSampled = pvpRuns.length;
       const label = k => { const [kind, slug] = k.split(":"); return { kind, slug: slug.startsWith("retired:") ? null : slug, name: names[slug] || slug.replace(/^retired:/, "") }; };
       result.lowman = { total: lowTotal, byActivity: Object.entries(lowman).map(([k, b]) => Object.assign(label(k), { badges: b })) };
       result.flawless = { total: flawlessTotal, byActivity: Object.entries(flawless).map(([k, n]) => Object.assign(label(k), { clears: n })) };
       result.fastest = Object.entries(fastest).map(([k, f]) => Object.assign(label(k), f)).sort((a, b) => a.dur - b.dur);
-      result.teammates = Object.values(mates).sort((a, b) => b.clears - a.clears).slice(0, 5);
+      result.teammates = Object.values(mates).sort((a, b) => b.together - a.together).slice(0, 5);
       result.teammateCount = Object.keys(mates).length;
       result.weaponsSampled = sampled; result.clearsCounted = all.length;
       // Weapon names (a few definition lookups). Versions of one weapon (an

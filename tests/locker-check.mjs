@@ -1728,7 +1728,10 @@ await section("Wrapped", async () => {
   const gun = (h, k) => ({ referenceId: h, values: { uniqueWeaponKills: val(k) } });
   const PGCR = { 801: { activityWasStartedFromBeginning: true, period: "2026-03-07T20:00:00Z", entries: [who(P, 0, [gun(1234, 300)])] },
     802: { activityWasStartedFromBeginning: true, period: "2026-03-14T20:00:00Z", entries: [who(P, 2, [gun(1234, 50)]), who("4611686018400000778", 0)].concat(["81", "82", "83", "84"].map(x => who("46116860184000007" + x, 0))) },
-    804: { activityWasStartedFromBeginning: true, period: "2026-05-02T18:00:00Z", entries: [who(P, 1), who("4611686018400000778", 0)] } };
+    804: { activityWasStartedFromBeginning: true, period: "2026-05-02T18:00:00Z", entries: [who(P, 1), who("4611686018400000778", 0)] },
+    // PvP: the friend on your side, someone on the other side (not a teammate); a Rumble-style match with no teams.
+    805: { period: "2026-10-10T18:00:00Z", entries: [who(P, 0), who("4611686018400000778", 0), who("4611686018400000799", 3)].map((e, k) => (e.values.team = { basic: { value: k === 2 ? 17 : 16 } }, e)) },
+    806: { period: "2026-10-11T18:00:00Z", entries: [who(P, 10), who("4611686018400000799", 1)] } };
   const p = await open({ url: BASE + "wrapped.html", ready: "#wr-form" });
   const ctx = p.context_;
   let posted = null;
@@ -1753,13 +1756,13 @@ await section("Wrapped", async () => {
   const body = JSON.parse(posted || "{}");
   check("wrapped: the tally gets the year's numbers and the account, no name", body.year === 2026 && body.id === P && body.type === 3 && body.raidClears === 2 && body.dungeonClears === 1 && body.pvpMatches === 2 && !/Wrapguard/.test(posted), posted);
   check("wrapped: low-man badges from the carnage reports (a solo flawless raid, a dungeon duo)", /Solo Flawless/.test(await p.textContent("#wr-h-low ~ .wr-rows")) && /Duo/.test(await p.textContent("#wr-h-low ~ .wr-rows")) && /^2\s*low-man/.test((await p.textContent("#wr-h-low + .wr-big")).trim()));
-  check("wrapped: fastest full clear and the fireteam (linking to their Wrapped)", /30:00/.test(await p.textContent("#wr-h-fast ~ .wr-rows")) && await p.locator('#wr-h-team ~ .wr-rows a[href="wrapped.html?p=3-4611686018400000778"]').count() === 1 && /2 clears together/.test(await p.textContent("#wr-h-team ~ .wr-rows")));
+  check("wrapped: fastest full clear and the favourite fireteam across PvE and PvP, your side only (linking to their Wrapped)", /30:00/.test(await p.textContent("#wr-h-fast ~ .wr-rows")) && await p.locator('#wr-h-team ~ .wr-rows a[href="wrapped.html?p=3-4611686018400000778"]').count() === 1 && /2 clears · 1 match together/.test(await p.textContent("#wr-h-team ~ .wr-rows")) && !/4611686018400000799/.test(await p.innerHTML("#wr-h-team ~ .wr-rows")) && /PvP matches/.test(await p.textContent("#wr-h-team + .wr-sub")));
   check("wrapped: weapons merge versions by name (Timelost)", /Fatebringer\s*350 kills/.test((await p.textContent(".wr-guns")).replace(/\s+/g, " ")));
   // The share cards: a scroll-snap row of the card in all 9 themes, starting on the visitor's own.
   const theme = await p.evaluate(() => document.documentElement.getAttribute("data-theme"));
   const state = () => p.evaluate(() => { const t = document.getElementById("wr-track"), cur = t.querySelector(".is-current"), r = t.getBoundingClientRect(), c = cur.getBoundingClientRect();
     const d = cur.getContext("2d").getImageData(0, 0, cur.width, cur.height).data; let lit = 0; for (let i = 0; i < d.length; i += 4 * 53) if (d[i] + d[i + 1] + d[i + 2] > 400) lit++;
-    return { name: document.getElementById("wr-theme-name").textContent, label: cur.getAttribute("aria-label"), cards: t.children.length, centred: Math.abs((c.left + c.right) / 2 - (r.left + r.right) / 2) < 3,
+    return { name: document.getElementById("wr-theme-name").textContent, label: cur.getAttribute("aria-label"), cards: t.querySelectorAll(".wr-card:not([data-copy])").length, copy: cur.hasAttribute("data-copy"), centred: Math.abs((c.left + c.right) / 2 - (r.left + r.right) / 2) < 3,
       w: cur.width, h: cur.height, lit, dots: document.querySelectorAll('.wr-dots [aria-current="true"]').length }; });
   let st = await state();
   check("wrapped: 9 share cards, the visitor's theme in the middle, drawn", st.cards === 9 && new RegExp("^" + theme + " · \\d of 9$", "i").test(st.name) && st.centred && st.w === 540 && st.h === 960 && st.lit > 100 && st.dots === 1 &&
@@ -1771,6 +1774,16 @@ await section("Wrapped", async () => {
   await p.click('.wr-dots [data-theme-i="1"]'); await p.waitForTimeout(900);
   st = await state();
   check("wrapped: a dot scrolls straight to its theme (Void)", /^Void · 2 of 9$/.test(st.name) && st.centred && /Void theme/.test(st.label), JSON.stringify(st));
+  // It wraps around: Next from the last theme goes on to the first (landing on the real card, not a copy), Previous back again.
+  await p.click('.wr-dots [data-theme-i="8"]'); await p.waitForTimeout(900);
+  const startLeft = await p.evaluate(() => document.getElementById("wr-track").scrollLeft);
+  await p.click('.wr-arrow[data-step="1"]'); await p.waitForTimeout(1100);
+  st = await state();
+  check("wrapped: Next from Eclipse wraps on to Solar (the real card)", /^Solar · 1 of 9$/.test(st.name) && !st.copy && st.centred, JSON.stringify(st) + " from " + startLeft);
+  await p.click('.wr-arrow[data-step="-1"]'); await p.waitForTimeout(1100);
+  st = await state();
+  check("wrapped: Previous from Solar wraps back to Eclipse", /^Eclipse · 9 of 9$/.test(st.name) && !st.copy && st.centred, JSON.stringify(st));
+  await p.click('.wr-dots [data-theme-i="1"]'); await p.waitForTimeout(900);
   const side = await p.evaluate(() => { const c = document.querySelector('.wr-card[data-card="2"]'); return [getComputedStyle(c).opacity, getComputedStyle(document.querySelector(".wr-card.is-current")).opacity]; });
   check("wrapped: the cards beside the middle one are faded", +side[0] < 0.8 && +side[1] > 0.95, side.join(" / "));
   await p.click('[data-shape="square"]'); await p.waitForTimeout(600);
