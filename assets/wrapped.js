@@ -196,7 +196,7 @@
     h += '<section class="panel-card wr-panel" aria-labelledby="wr-h-low"><h2 class="wr-h" id="wr-h-low">Low-man &amp; flawless</h2>' +
       '<p class="wr-big"><b>' + n(r.lowman.total) + "</b> low-man " + (r.lowman.total === 1 ? "clear" : "clears") + '</p><p class="wr-sub">' + plural(r.flawless.total, "flawless clear", "flawless clears") + " (nobody died)</p>" +
       (r.lowman.byActivity.length ? '<ul class="wr-rows">' + r.lowman.byActivity.sort((a, b) => Object.values(b.badges).reduce((x, y) => x + y, 0) - Object.values(a.badges).reduce((x, y) => x + y, 0)).map(a => "<li><span>" + linkTo(a.kind, a.slug, a.name) + '</span><span class="wr-badges">' + badges(a.badges) + "</span></li>").join("") + "</ul>"
-        : '<p class="wr-note">A low-man is up to two players in a dungeon, three in a raid, four in Salvation\'s Edge.</p>') + "</section>";
+        : '<p class="wr-note">Counted like d2lowman.report: a solo dungeon, or a raid with three players or fewer (four in Salvation\'s Edge).</p>') + "</section>";
     h += '<section class="panel-card wr-panel" aria-labelledby="wr-h-fast"><h2 class="wr-h" id="wr-h-fast">Fastest full clears</h2>' +
       (r.fastest.length ? '<ul class="wr-rows">' + r.fastest.filter(f => f.kind === "raid").slice(0, 5).concat(r.fastest.filter(f => f.kind === "dungeon").slice(0, 5)).map(f => "<li><span>" + linkTo(f.kind, f.slug, f.name) + '</span><b class="wr-time">' + fmtDur(f.dur) + "</b></li>").join("") + "</ul>" : '<p class="wr-sub">No full clears this year.</p>') + "</section>";
     h += '<section class="panel-card wr-panel" aria-labelledby="wr-h-team"><h2 class="wr-h" id="wr-h-team">Favourite fireteam</h2>' +

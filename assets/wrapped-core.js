@@ -23,8 +23,9 @@
    The rules match the Raid & Dungeon Report (assets/report.js): a clear
    is completed with completionReason 0 (dungeons also need a kill or an
    assist); "from the beginning" is Bungie's flag from mid-2022, the
-   starting phase before that; low-man is up to 2 players in a dungeon,
-   3 in a raid, 4 in Salvation's Edge (d2lowman.report's rule).
+   starting phase before that. Low-man follows d2lowman.report (owner,
+   2026-12-04): a dungeon only solo, a raid solo/duo/trio, Salvation's Edge
+   also a quad. (The Report keeps dungeon.report's duos.)
    ============================================================ */
 window.RallyFlagWrapped = (function(){
   const HOUR = 3600, DAY = 864e5;
@@ -169,7 +170,7 @@ window.RallyFlagWrapped = (function(){
       // Carnage reports: every low-man/flawless candidate, plus the most recent
       // clears (up to pgcrLimit) for teammates and weapons.
       const limit = o.pgcrLimit || 300;
-      const most = c => c.kind === "dungeon" ? 2 : LOWMAN_MOST[c.slug] || 3;
+      const most = c => c.kind === "dungeon" ? 1 : LOWMAN_MOST[c.slug] || 3;
       const all = pve.raid.map(c => Object.assign({ kind: "raid" }, c)).concat(pve.dungeon.map(c => Object.assign({ kind: "dungeon" }, c))).sort((a, b) => b.t - a.t);
       // The history's playerCount counts entries (one per character), so allow two character switches.
       const wanted = all.filter((c, k) => k < limit || c.deaths === 0 || c.count <= most(c) + 2);
