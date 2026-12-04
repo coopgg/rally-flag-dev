@@ -1755,26 +1755,30 @@ await section("Wrapped", async () => {
   check("wrapped: low-man badges from the carnage reports (a solo flawless raid, a dungeon duo)", /Solo Flawless/.test(await p.textContent("#wr-h-low ~ .wr-rows")) && /Duo/.test(await p.textContent("#wr-h-low ~ .wr-rows")) && /^2\s*low-man/.test((await p.textContent("#wr-h-low + .wr-big")).trim()));
   check("wrapped: fastest full clear and the fireteam (linking to their Wrapped)", /30:00/.test(await p.textContent("#wr-h-fast ~ .wr-rows")) && await p.locator('#wr-h-team ~ .wr-rows a[href="wrapped.html?p=3-4611686018400000778"]').count() === 1 && /2 clears together/.test(await p.textContent("#wr-h-team ~ .wr-rows")));
   check("wrapped: weapons merge versions by name (Timelost)", /Fatebringer\s*350 kills/.test((await p.textContent(".wr-guns")).replace(/\s+/g, " ")));
-  const drawn = () => p.evaluate(() => { const c = document.getElementById("wr-canvas"), d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let lit = 0; for (let i = 0; i < d.length; i += 4 * 97) if (d[i] + d[i + 1] + d[i + 2] > 400) lit++; return { w: c.width, h: c.height, lit, label: c.getAttribute("aria-label") }; });
-  let c = await drawn();
-  check("wrapped: the share card is drawn (story 1080×1920) and described for screen readers", c.w === 1080 && c.h === 1920 && c.lit > 200 && /Wrapguard#0007, 2026\. .*Raid clears 2/.test(c.label), JSON.stringify(c));
-  await p.click('[data-shape="square"]'); await p.waitForTimeout(300);
-  c = await drawn();
-  check("wrapped: Square redraws it 1080×1080", c.w === 1080 && c.h === 1080 && c.lit > 100 && await p.getAttribute('[data-shape="square"]', "aria-checked") === "true");
-  // The carousel: the card in each of the 9 themes, starting on the visitor's own.
+  // The share cards: a scroll-snap row of the card in all 9 themes, starting on the visitor's own.
   const theme = await p.evaluate(() => document.documentElement.getAttribute("data-theme"));
-  const shownTheme = () => p.evaluate(() => [document.getElementById("wr-theme-name").textContent, document.getElementById("wr-canvas").getAttribute("aria-label")]);
-  const [n0] = await shownTheme();
-  check("wrapped: the card carousel starts on the visitor's theme", new RegExp("^" + theme + " · \\d of 9$", "i").test(n0), n0 + " vs " + theme);
-  const px = () => p.evaluate(() => [...document.getElementById("wr-canvas").getContext("2d").getImageData(900, 100, 1, 1).data].join());
-  const before = await px();
-  await p.click('.wr-arrow[data-step="1"]'); await p.waitForTimeout(300);
-  const [n1, l1] = await shownTheme();
-  check("wrapped: Next theme redraws the card in the next theme", n1 !== n0 && /theme:/.test(l1) && await px() !== before && await p.locator('.wr-dots [aria-current="true"]').count() === 1, n1);
-  await p.click('.wr-dots [data-theme-i="1"]'); await p.waitForTimeout(300);
-  check("wrapped: a dot jumps straight to its theme (Void)", /^Void · 2 of 9$/.test((await shownTheme())[0]));
+  const state = () => p.evaluate(() => { const t = document.getElementById("wr-track"), cur = t.querySelector(".is-current"), r = t.getBoundingClientRect(), c = cur.getBoundingClientRect();
+    const d = cur.getContext("2d").getImageData(0, 0, cur.width, cur.height).data; let lit = 0; for (let i = 0; i < d.length; i += 4 * 53) if (d[i] + d[i + 1] + d[i + 2] > 400) lit++;
+    return { name: document.getElementById("wr-theme-name").textContent, label: cur.getAttribute("aria-label"), cards: t.children.length, centred: Math.abs((c.left + c.right) / 2 - (r.left + r.right) / 2) < 3,
+      w: cur.width, h: cur.height, lit, dots: document.querySelectorAll('.wr-dots [aria-current="true"]').length }; });
+  let st = await state();
+  check("wrapped: 9 share cards, the visitor's theme in the middle, drawn", st.cards === 9 && new RegExp("^" + theme + " · \\d of 9$", "i").test(st.name) && st.centred && st.w === 540 && st.h === 960 && st.lit > 100 && st.dots === 1 &&
+    /Share card, \w+ theme: Wrapguard#0007, 2026\. .*Raid clears 2/.test(st.label), JSON.stringify(st) + " vs " + theme);
+  const n0 = st.name;
+  await p.click('.wr-arrow[data-step="1"]'); await p.waitForTimeout(900);
+  st = await state();
+  check("wrapped: Next theme scrolls the next card to the middle", st.name !== n0 && st.centred, JSON.stringify(st));
+  await p.click('.wr-dots [data-theme-i="1"]'); await p.waitForTimeout(900);
+  st = await state();
+  check("wrapped: a dot scrolls straight to its theme (Void)", /^Void · 2 of 9$/.test(st.name) && st.centred && /Void theme/.test(st.label), JSON.stringify(st));
+  const side = await p.evaluate(() => { const c = document.querySelector('.wr-card[data-card="2"]'); return [getComputedStyle(c).opacity, getComputedStyle(document.querySelector(".wr-card.is-current")).opacity]; });
+  check("wrapped: the cards beside the middle one are faded", +side[0] < 0.8 && +side[1] > 0.95, side.join(" / "));
+  await p.click('[data-shape="square"]'); await p.waitForTimeout(600);
+  st = await state();
+  check("wrapped: Square redraws every card square and keeps the theme in the middle", st.w === 540 && st.h === 540 && /^Void/.test(st.name) && st.centred && await p.getAttribute('[data-shape="square"]', "aria-checked") === "true", JSON.stringify(st));
   const [dl] = await Promise.all([p.waitForEvent("download", { timeout: 5000 }), p.click("#wr-save")]);
-  check("wrapped: Save image downloads a PNG of the theme and shape shown", /^rally-flag-wrapped-2026-Wrapguard-void-square\.png$/.test(dl.suggestedFilename()), dl.suggestedFilename());
+  const png = fs.readFileSync(await dl.path());
+  check("wrapped: Save image downloads the middle card full size (1080×1080 PNG, Void)", dl.suggestedFilename() === "rally-flag-wrapped-2026-Wrapguard-void-square.png" && png.readUInt32BE(16) === 1080 && png.readUInt32BE(20) === 1080, dl.suggestedFilename() + " " + png.readUInt32BE(16) + "x" + png.readUInt32BE(20));
   await p.setViewportSize({ width: 390, height: 900 }); await p.waitForTimeout(300);
   check("wrapped (phone): panels one a row, no sideways scroll", await p.evaluate(() => { const c = [...document.querySelectorAll(".wr-grid > .wr-panel")].slice(0, 2).map(x => x.getBoundingClientRect()); return c[1].top > c[0].bottom && document.documentElement.scrollWidth <= innerWidth; }));
   check("wrapped: no script errors", !p.errors.length, p.errors.join(" | "));
