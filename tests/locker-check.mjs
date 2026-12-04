@@ -1622,6 +1622,8 @@ await section("Report", async () => {
     [C1 + ":82"]: [run("906", 1077850348, "2024-05-01T00:00:00Z", 2, 0), run("907", 1077850348, "2024-06-01T00:00:00Z", 3, 2), run("909", EQ, "2025-12-13T23:00:00Z", 6, 2), run("910", SD, "2025-02-08T23:00:00Z", 6, 2),
       run("911", VH_CONTEST, "2024-10-12T13:00:00Z", 6, 2), run("912", DUALITY, "2022-05-28T16:00:00Z", 6, 2, 7200),
       run("914", 2004855007, "2023-12-01T20:00:00Z", 3, 0, 3600, 0),
+      // A fresh Duality duo: not a low-man (d2lowman.report: dungeons solo only), so no Duo badge.
+      run("924", DUALITY, "2023-01-01T20:00:00Z", 2, 1, 7300),
       // d2lowman.report's rules (HANDOFF item 139): a four-player Salvation's Edge is a low-man (Quad); a 2021 Garden duo whose
       // report says "not from the beginning" but phase 0 counts (Bungie only filled that flag in from mid-2022); a Crota trio whose
       // report has five entries (two players switched characters) is a trio.
@@ -1633,7 +1635,7 @@ await section("Report", async () => {
     906: { activityWasStartedFromBeginning: false, startingPhaseIndex: 0, entries: [entry(P, 0), entry("2", 0)] },
     907: { startingPhaseIndex: 0, entries: [entry(P, 1), entry("8", 1), entry("9", 0)] },
     // Equilibrium with every feat on (dungeon.report's All Feats; its triumph above is unearned).
-    912: { activityWasStartedFromBeginning: true, entries: [entry(P, 2)] }, 913: { activityWasStartedFromBeginning: false, entries: [entry(P, 2)] }, 915: { activityWasStartedFromBeginning: false, entries: [entry(P, 2)] },
+    912: { activityWasStartedFromBeginning: true, entries: [entry(P, 2)] }, 924: { activityWasStartedFromBeginning: true, entries: [entry(P, 1), entry("8", 0)] }, 913: { activityWasStartedFromBeginning: false, entries: [entry(P, 2)] }, 915: { activityWasStartedFromBeginning: false, entries: [entry(P, 2)] },
     920: { activityWasStartedFromBeginning: true, startingPhaseIndex: 0, entries: [entry(P, 1), entry("2", 0), entry("3", 0), entry("4", 0)] },
     923: { activityWasStartedFromBeginning: true, startingPhaseIndex: 0, entries: [entry(P, 2), entry("2", 0), entry("3", 0), entry("4", 0)] },
     921: { activityWasStartedFromBeginning: false, startingPhaseIndex: 0, entries: [entry(P, 1), entry("2", 0)] },
@@ -1666,7 +1668,7 @@ await section("Report", async () => {
   check("report: badges: Pantheon's all-feats triumph is All Feats", await badgesOf("pantheon") === "All Feats", await badgesOf("pantheon"));
   check("report: badges: an earned Contest triumph is Contest (one timing badge only)", await badgesOf("sundered-doctrine") === "Contest", await badgesOf("sundered-doctrine"));
   check("report: badges: a Contest version clear in its first 24h is Contest Day One", await badgesOf("vespers-host") === "Contest Day One", await badgesOf("vespers-host"));
-  check("report: badges: a run that ends after 24h isn't Day One", await badgesOf("duality") === "Week One", await badgesOf("duality"));
+  check("report: badges: a run that ends after 24h isn't Day One; a dungeon duo isn't a low-man (no Duo)", await badgesOf("duality") === "Week One", await badgesOf("duality"));
   check("report: badges: a dungeon clear with no kills and no assists doesn't count", await badgesOf("warlords-ruin") === "", await badgesOf("warlords-ruin"));
   check("report: Fastest is the fastest full clear and Average the middle clear time, each linking to the run on raid.report", await vog.locator('[data-fastest] a').getAttribute("href") === "https://raid.report/pgcr/901" &&
     /^30:00/.test(await vog.locator("[data-fastest]").textContent()) && /^40:00/.test(await vog.locator("[data-average] dd").textContent()) && await vog.locator('[data-average] a').getAttribute("href") === "https://raid.report/pgcr/915", await vog.locator(".rr-meta").textContent());
@@ -1677,7 +1679,7 @@ await section("Report", async () => {
   check("report: badges: a pre-2022 run at phase 0 counts as from the beginning (Bungie's flag came later): Duo", await badgesOf("garden-of-salvation") === "Duo", await badgesOf("garden-of-salvation"));
   check("report: badges: players are counted, not report entries (a character switch is still a trio)", await badgesOf("crotas-end") === "Trio", await badgesOf("crotas-end"));
   // (907, three entries in a dungeon, is fetched: two entries' margin for character switches; it earns nothing.)
-  check("report: badges: carnage reports only for runs that could count", pgcrCalls.sort().join() === "901,902,903,904,906,907,909,912,913,915,920,921,922,923", pgcrCalls.join());
+  check("report: badges: carnage reports only for runs that could count", pgcrCalls.sort().join() === "901,902,903,904,906,907,909,912,913,915,920,921,922,923,924", pgcrCalls.join());
   await p.click("#rr-sherpa-go");
   await p.waitForFunction(() => /sherpas? across/.test(document.getElementById("rr-sherpa").textContent), null, { timeout: 30000 }).catch(() => {});
   check("report: sherpas: a teammate's first clear with this player counts, earlier clears elsewhere don't", await p.textContent('[data-sherpas="prophecy"] dd') === "3" &&

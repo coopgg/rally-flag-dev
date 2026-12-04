@@ -26,7 +26,7 @@
    assist); "from the beginning" is Bungie's flag from mid-2022, the
    starting phase before that. Low-man follows d2lowman.report (owner,
    2026-12-04): a dungeon only solo, a raid solo/duo/trio, Salvation's Edge
-   also a quad. (The Report keeps dungeon.report's duos.)
+   also a quad. The Report counts the same way.
    ============================================================ */
 window.RallyFlagWrapped = (function(){
   const HOUR = 3600, DAY = 864e5;

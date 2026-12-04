@@ -355,10 +355,10 @@
       const end = t + n("activityDurationSeconds") * 1000, f = firsts[slug] || (firsts[slug] = {}), h = d.referenceId;
       if (!f.any || end < f.any) f.any = end;
       if (!f[h] || end < f[h]) f[h] = end;
-      // Low-man ceiling: dungeons are three-player activities, so solo and duo;
-      // raids trio, except Salvation's Edge, which can't be fully cleared with
-      // fewer than four (d2lowman.report counts its quads as low-man).
-      const most = m[1] === "dungeon" ? 2 : LOWMAN_MOST[slug] || 3;
+      // Low-man ceiling, as d2lowman.report (owner, 2026-12-04: "I don't consider
+      // a duo dungeon to be a lowman"): a dungeon only solo; raids trio, except
+      // Salvation's Edge, which can't be fully cleared with fewer than four.
+      const most = m[1] === "dungeon" ? 1 : LOWMAN_MOST[slug] || 3;
       // The history's playerCount counts the report's entries, one per
       // character: a player who switches characters mid-run counts twice
       // (a trio can read 5), so allow two switches here; runOf() counts
@@ -404,7 +404,7 @@
       }
     });
     if (job !== loading) return;
-    progress("Badges from " + seen.size.toLocaleString() + " clears. Low-man (solo, duo, trio; quad in Salvation's Edge) and flawless count only runs started from the beginning.");
+    progress("Badges from " + seen.size.toLocaleString() + " clears. Low-man (dungeons solo; raids solo, duo, trio, and quad in Salvation's Edge) and flawless count only runs started from the beginning.");
     sherpaPanel(type, id, clears, job);
   }
 
