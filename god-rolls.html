@@ -337,7 +337,7 @@
 
 <div id="site-nav"></div>
 
-<main id="main-content" tabindex="-1">
+<main id="main-content" tabindex="-1" data-live-data="loading">
 
 <div class="hero">
   <h1 class="title">God Rolls</h1>
@@ -1354,7 +1354,12 @@ Dragonfly plus Rolling Storm is the PvE pick: Dragonfly turns precision kills in
     if (hydrating) return;
     hydrating = true;
     const notice = document.getElementById("live-data-notice");
+    const main = document.getElementById("main-content");
     notice.hidden = true;
+    // tools/prerender.js waits for "loaded" (or "failed": a card's Bungie
+    // data didn't arrive) before copying the page, rather than guessing
+    // from a pause between Bungie's answers.
+    main.dataset.liveData = "loading";
     let anyFailed = false;
     const queue = window.GodRollsData.WEAPONS.slice();
     async function worker(){
@@ -1368,6 +1373,7 @@ Dragonfly plus Rolling Storm is the PvE pick: Dragonfly turns precision kills in
     await Promise.all(Array.from({ length: HYDRATE_CONCURRENCY }, worker));
     refreshLiveFilters(true);
     notice.hidden = !anyFailed;
+    main.dataset.liveData = anyFailed ? "failed" : "loaded";
     hydrating = false;
   }
 
