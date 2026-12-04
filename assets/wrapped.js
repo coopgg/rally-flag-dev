@@ -52,8 +52,9 @@
   // ---------------- carnage report cache ----------------
   let dbJob = null;
   const db = () => dbJob || (dbJob = new Promise((resolve, reject) => {
-    const req = indexedDB.open("rallyflag-wrapped", 1);
-    req.onupgradeneeded = () => req.result.createObjectStore("pgcr");
+    // Version 2 starts the store afresh: version 1 kept only the first player's weapons.
+    const req = indexedDB.open("rallyflag-wrapped", 2);
+    req.onupgradeneeded = () => { const d = req.result; if (d.objectStoreNames.contains("pgcr")) d.deleteObjectStore("pgcr"); d.createObjectStore("pgcr"); };
     req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error);
   }).catch(() => null));
   const cache = {
@@ -206,10 +207,10 @@
     h += '<section class="panel-card wr-panel" aria-labelledby="wr-h-team"><h2 class="wr-h" id="wr-h-team">Favourite fireteam</h2>' +
       (r.teammates.length ? '<p class="wr-sub">' + plural(r.teammateCount, "different player", "different players") + " in your raids, dungeons" + (r.pvpSampled ? " and PvP matches" : "") + "</p>" + '<ol class="wr-rows">' + r.teammates.map(m => '<li><a href="wrapped.html?p=' + esc(m.type + "-" + m.id) + (YEAR !== DEFAULT_YEAR ? "&y=" + YEAR : "") + '">' + esc(m.name) + '</a><span class="wr-dim">' + [m.clears ? plural(m.clears, "clear", "clears") : "", m.matches ? plural(m.matches, "match", "matches") : ""].filter(Boolean).join(" · ") + " together</span></li>").join("") + "</ol>"
         : '<p class="wr-sub">Solo all year.</p>') + "</section>";
-    h += '<section class="panel-card wr-panel" aria-labelledby="wr-h-guns"><h2 class="wr-h" id="wr-h-guns">Raid &amp; dungeon weapons</h2>' +
+    h += '<section class="panel-card wr-panel" aria-labelledby="wr-h-guns"><h2 class="wr-h" id="wr-h-guns">Top weapons</h2>' +
       (r.weapons.length ? '<ol class="wr-rows wr-guns">' + r.weapons.map(w => "<li><span>" + (w.icon ? '<img src="' + BUNGIE + esc(w.icon) + '" alt="" width="32" height="32">' : "") + esc(w.name) + '</span><span class="wr-dim">' + n(w.kills) + " kills</span></li>").join("") + "</ol>" +
-        (r.weaponsSampled < r.clearsCounted ? '<p class="wr-note">From your latest ' + n(r.weaponsSampled) + " of " + n(r.clearsCounted) + " clears.</p>" : "")
-        : '<p class="wr-sub">No weapon kills in your clears.</p>') + "</section>";
+        '<p class="wr-note">Kills in every activity this year: raids, dungeons, strikes, the Crucible and the rest' + (r.weaponsSampled < r.activitiesCounted ? " (your latest " + n(r.weaponsSampled) + " of " + n(r.activitiesCounted) + ")" : "") + ".</p>"
+        : '<p class="wr-sub">No weapon kills this year.</p>') + "</section>";
     h += "</div>";
     box.innerHTML = h;
     // The title can change once low-man runs are counted ("Low-man Specialist").

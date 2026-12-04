@@ -1749,7 +1749,9 @@ await section("Wrapped", async () => {
     804: { activityWasStartedFromBeginning: true, period: "2026-05-02T18:00:00Z", entries: [who(P, 1), who("4611686018400000778", 0)] },
     // PvP: the friend on your side, someone on the other side (not a teammate); a Rumble-style match with no teams.
     805: { period: "2026-10-10T18:00:00Z", entries: [who(P, 0), who("4611686018400000778", 0), who("4611686018400000799", 3)].map((e, k) => (e.values.team = { basic: { value: k === 2 ? 17 : 16 } }, e)) },
-    806: { period: "2026-10-11T18:00:00Z", entries: [who(P, 10), who("4611686018400000799", 1)] } };
+    806: { period: "2026-10-11T18:00:00Z", entries: [who(P, 10), who("4611686018400000799", 1)] },
+    // The strike (in mode 0 only): its kills count for weapons too.
+    810: { period: "2026-08-01T18:00:00Z", entries: [who(P, 0, [gun(5678, 400)])] } };
   const p = await open({ url: BASE + "wrapped.html", ready: "#wr-form" });
   const ctx = p.context_;
   let posted = null;
@@ -1760,6 +1762,7 @@ await section("Wrapped", async () => {
   await ctx.route(new RegExp("/Account/" + P + "/Stats/\\?groups=1"), r => r.fulfill(ok({ characters: [{ characterId: C1, deleted: false }, { characterId: C2, deleted: false }] })));
   await ctx.route(/\/Character\/(\d+)\/Stats\/Activities\/\?mode=(\d+)/, r => { const [, c, m] = r.request().url().match(/Character\/(\d+)\/Stats\/Activities\/\?mode=(\d+)/); r.fulfill(ok({ activities: (c === C2 ? HIST[c + ":" + m] : HIST[m]) || [] })); });
   await ctx.route(/PostGameCarnageReport\/(\d+)\//, r => { const x = PGCR[r.request().url().match(/Report\/(\d+)\//)[1]]; r.fulfill(x ? ok(x) : { status: 404, body: "{}" }); });
+  await ctx.route(/DestinyInventoryItemDefinition\/5678\//, r => r.fulfill(ok({ displayProperties: { name: "Sunshot", icon: "/common/destiny2_content/icons/y.jpg" }, inventory: { tierTypeName: "Exotic" } })));
   await ctx.route(/DestinyInventoryItemDefinition\/1234\//, r => r.fulfill(ok({ displayProperties: { name: "Fatebringer (Timelost)", icon: "/common/destiny2_content/icons/x.jpg" }, inventory: { tierTypeName: "Legendary" } })));
   await ctx.route(/\/common\/destiny2_content\/icons\//, r => r.fulfill({ status: 200, contentType: "image/png", body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64") }));
   await p.fill("#wr-q", "Wrapguard#0007");
@@ -1776,7 +1779,20 @@ await section("Wrapped", async () => {
   check("wrapped: hours count every activity once per character (strike, a mid-strike character swap, raids, dungeon, PvP), split by kind", body.hours === 7 && /PvE\s*7h raids 3h · dungeons 1h · everything else 3h\s*PvP\s*0h Crucible/.test(await p.textContent("#wr-h-when ~ .wr-split")), (await p.textContent("#wr-h-when ~ .wr-split")) + " / " + body.hours);
   check("wrapped: low-man counted like d2lowman.report (a solo flawless raid counts, a dungeon duo doesn't)", /Solo Flawless/.test(await p.textContent("#wr-h-low ~ .wr-rows")) && !/Duo|Prophecy/.test(await p.textContent("#wr-h-low ~ .wr-rows")) && /^1\s*low-man clear$/.test((await p.textContent("#wr-h-low + .wr-big")).trim().replace(/\s+/g, " ")));
   check("wrapped: fastest full clear and the favourite fireteam across PvE and PvP, your side only (linking to their Wrapped)", /30:00/.test(await p.textContent("#wr-h-fast ~ .wr-rows")) && await p.locator('#wr-h-team ~ .wr-rows a[href="wrapped.html?p=3-4611686018400000778"]').count() === 1 && /2 clears · 1 match together/.test(await p.textContent("#wr-h-team ~ .wr-rows")) && !/4611686018400000799/.test(await p.innerHTML("#wr-h-team ~ .wr-rows")) && /PvP matches/.test(await p.textContent("#wr-h-team + .wr-sub")));
-  check("wrapped: weapons merge versions by name (Timelost)", /Fatebringer\s*350 kills/.test((await p.textContent(".wr-guns")).replace(/\s+/g, " ")));
+  const guns = (await p.textContent(".wr-guns")).replace(/\s+/g, " ");
+  // One cache, two players in the same raid: each gets their own weapons (the first cache kept the first player's for both).
+  const two = await p.evaluate(async () => {
+    const W = window.RallyFlagWrapped, store = new Map(), cache = { get: async k => store.get(k) || null, put: async (k, x) => { store.set(k, x); } };
+    const val = x => ({ basic: { value: x } }), ent = (m, h, k) => ({ player: { destinyUserInfo: { membershipId: m, membershipType: 3, bungieGlobalDisplayName: m, bungieGlobalDisplayNameCode: 1 } }, values: { deaths: val(0), team: val(0) }, extended: { weapons: [{ referenceId: h, values: { uniqueWeaponKills: val(k) } }] } });
+    const run = { period: "2026-03-01T00:00:00Z", activityDetails: { referenceId: 1, directorActivityHash: 1, instanceId: "77" }, values: { completed: val(1), completionReason: val(0), timePlayedSeconds: val(60), playerCount: val(2), kills: val(1) } };
+    const api = async path => /groups=1/.test(path) ? { characters: [{ characterId: "1" }] } : /mode=(0|4)&/.test(path) ? { activities: [JSON.parse(JSON.stringify(run))] } : /InventoryItemDefinition\/(\d+)/.test(path) ? { displayProperties: { name: "gun" + path.match(/Definition\/(\d+)/)[1] } } : {};
+    const stats = async () => ({ activityWasStartedFromBeginning: true, period: run.period, entries: [ent("1", 11, 500), ent("2", 22, 300)] });
+    const o = id => ({ type: 3, id, year: 2026, api, stats, cache, raidActivities: { 1: ["vault-of-glass", "raid", 1, "Vault of Glass"] }, names: {}, full: true });
+    const a = await W.compute(o("1")), b = await W.compute(o("2"));
+    return [a.weapons.map(w => w.name + " " + w.kills).join(), b.weapons.map(w => w.name + " " + w.kills).join(), store.size];
+  });
+  check("wrapped: two players looked up in one browser each get their own weapons from a shared run", two[0] === "gun11 500" && two[1] === "gun22 300" && two[2] === 1, JSON.stringify(two));
+  check("wrapped: weapons merge versions by name (Timelost) and count every activity (a strike's Sunshot leads)", /^Sunshot\s*400 kills\s*Fatebringer\s*350 kills/.test(guns.trim()) && /every activity/.test(await p.textContent("#wr-h-guns ~ .wr-note")), guns);
   // The share cards: a scroll-snap row of the card in all 9 themes, starting on the visitor's own.
   const theme = await p.evaluate(() => document.documentElement.getAttribute("data-theme"));
   const state = () => p.evaluate(() => { const t = document.getElementById("wr-track"), cur = t.querySelector(".is-current"), r = t.getBoundingClientRect(), c = cur.getBoundingClientRect();
