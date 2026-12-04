@@ -1793,14 +1793,14 @@ await section("Wrapped", async () => {
   });
   check("wrapped: two players looked up in one browser each get their own weapons from a shared run", two[0] === "gun11 500" && two[1] === "gun22 300" && two[2] === 1, JSON.stringify(two));
   check("wrapped: weapons merge versions by name (Timelost) and count every activity (a strike's Sunshot leads)", /^Sunshot\s*400 kills\s*Fatebringer\s*350 kills/.test(guns.trim()) && /every activity/.test(await p.textContent("#wr-h-guns ~ .wr-note")), guns);
-  // The share cards: a scroll-snap row of the card in all 9 themes, starting on the visitor's own.
-  const theme = await p.evaluate(() => document.documentElement.getAttribute("data-theme"));
+  // The share cards: a scroll-snap row of the card in all 9 themes, starting on Solar whatever the site theme.
+  const theme = "solar";
   const state = () => p.evaluate(() => { const t = document.getElementById("wr-track"), cur = t.querySelector(".is-current"), r = t.getBoundingClientRect(), c = cur.getBoundingClientRect();
     const d = cur.getContext("2d").getImageData(0, 0, cur.width, cur.height).data; let lit = 0; for (let i = 0; i < d.length; i += 4 * 53) if (d[i] + d[i + 1] + d[i + 2] > 400) lit++;
     return { name: document.getElementById("wr-theme-name").textContent, label: cur.getAttribute("aria-label"), cards: t.querySelectorAll(".wr-card:not([data-copy])").length, copy: cur.hasAttribute("data-copy"), centred: Math.abs((c.left + c.right) / 2 - (r.left + r.right) / 2) < 3,
       w: cur.width, h: cur.height, lit, dots: document.querySelectorAll('.wr-dots [aria-current="true"]').length }; });
   let st = await state();
-  check("wrapped: 9 share cards, the visitor's theme in the middle, drawn", st.cards === 9 && new RegExp("^" + theme + " · \\d of 9$", "i").test(st.name) && st.centred && st.w === 540 && st.h === 960 && st.lit > 100 && st.dots === 1 &&
+  check("wrapped: 9 share cards, Solar in the middle (not the site's theme), drawn", st.cards === 9 && new RegExp("^" + theme + " · \\d of 9$", "i").test(st.name) && st.centred && st.w === 540 && st.h === 960 && st.lit > 100 && st.dots === 1 &&
     /Share card, \w+ theme: Wrapguard#0007, 2026\. .*Raid clears 2/.test(st.label), JSON.stringify(st) + " vs " + theme);
   const n0 = st.name;
   await p.click('.wr-arrow[data-step="1"]'); await p.waitForTimeout(900);

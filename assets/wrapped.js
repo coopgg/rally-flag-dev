@@ -221,7 +221,7 @@
 
   // ---------------- the share card ----------------
   // The card in each of the site's themes (dark values from theme.css): accent, glow, a second
-  // nebula colour and the background. The carousel starts on the visitor's own theme.
+  // nebula colour and the background. The carousel starts on Solar, whatever the site theme (owner, 2026-12-04).
   const CARD_THEMES = [
     ["solar", "Solar", "#ff8f3f", "rgba(255,143,63,0.4)", "#ffd27a"], ["void", "Void", "#b56bff", "rgba(181,107,255,0.4)", "#e3c2ff"],
     ["arc", "Arc", "#3fd6ff", "rgba(63,214,255,0.4)", "#bff2ff"], ["stasis", "Stasis", "#7fb9ff", "rgba(127,185,255,0.4)", "#e4f1ff"],
@@ -229,7 +229,7 @@
     ["cosmic", "Cosmic", "#7aa2ff", "rgba(139,92,246,0.5)", "#8b5cf6", "#05060f"], ["aurora", "Aurora", "#3ee6c1", "rgba(62,230,193,0.42)", "#ec4899", "#04100f"],
     ["eclipse", "Eclipse", "#ffb347", "rgba(255,120,60,0.45)", "#dc2626", "#0c0505"]
   ].map(([id, name, accent, glow, second, bg]) => ({ id, name, accent, glow, second, bg: bg || "#07080a" }));
-  let themeI = Math.max(0, CARD_THEMES.findIndex(x => x.id === document.documentElement.getAttribute("data-theme")));
+  let themeI = 0; // Solar
   let shape = "story", cardData = null;
   // The row: [7, 8, 0 … 8, 0, 1]; positions 2-10 are the real cards.
   const COPIES = 2, NT = CARD_THEMES.length;
