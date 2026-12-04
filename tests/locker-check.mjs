@@ -1749,7 +1749,7 @@ await section("Wrapped", async () => {
   check("wrapped: counts only this year's finished clears (2 raids, 1 dungeon)", /^2\s*clears/.test((await p.textContent("#wr-h-raids + .wr-big")).trim()) && /^1\s*clear/.test((await p.textContent("#wr-h-dungeons + .wr-big")).trim()));
   check("wrapped: the year's clears by raid, linked to the guide", await p.locator('.wr-bars a[href="raid-vault-of-glass.html"]').count() === 1);
   check("wrapped: Crucible K/D, wins and best game", /2\.00/.test(await p.textContent("#wr-h-pvp + .wr-big")) && /2 matches · 1 win · 20 kills · best game 15 kills/.test(await p.textContent("#wr-h-pvp ~ .wr-sub")));
-  check("wrapped: the tally's percentages, only from half up", /81%/.test(await p.textContent("#wr-h-raids ~ .wr-ahead")) && await p.locator("#wr-h-dungeons ~ .wr-ahead").count() === 0 && /120 players/.test(await p.textContent("#wr-out > .wr-note")));
+  check("wrapped: the tally's percentages, only from half up", /81%/.test(await p.textContent("#wr-h-raids ~ .wr-ahead")) && await p.locator("#wr-h-dungeons ~ .wr-ahead").count() === 0 && /no names are kept/.test(await p.textContent("#wr-out > .wr-foot")));
   const body = JSON.parse(posted || "{}");
   check("wrapped: the tally gets the year's numbers and the account, no name", body.year === 2026 && body.id === P && body.type === 3 && body.raidClears === 2 && body.dungeonClears === 1 && body.pvpMatches === 2 && !/Wrapguard/.test(posted), posted);
   check("wrapped: low-man badges from the carnage reports (a solo flawless raid, a dungeon duo)", /Solo Flawless/.test(await p.textContent("#wr-h-low ~ .wr-rows")) && /Duo/.test(await p.textContent("#wr-h-low ~ .wr-rows")) && /^2\s*low-man/.test((await p.textContent("#wr-h-low + .wr-big")).trim()));
@@ -1761,8 +1761,20 @@ await section("Wrapped", async () => {
   await p.click('[data-shape="square"]'); await p.waitForTimeout(300);
   c = await drawn();
   check("wrapped: Square redraws it 1080×1080", c.w === 1080 && c.h === 1080 && c.lit > 100 && await p.getAttribute('[data-shape="square"]', "aria-checked") === "true");
+  // The carousel: the card in each of the 9 themes, starting on the visitor's own.
+  const theme = await p.evaluate(() => document.documentElement.getAttribute("data-theme"));
+  const shownTheme = () => p.evaluate(() => [document.getElementById("wr-theme-name").textContent, document.getElementById("wr-canvas").getAttribute("aria-label")]);
+  const [n0] = await shownTheme();
+  check("wrapped: the card carousel starts on the visitor's theme", new RegExp("^" + theme + " · \\d of 9$", "i").test(n0), n0 + " vs " + theme);
+  const px = () => p.evaluate(() => [...document.getElementById("wr-canvas").getContext("2d").getImageData(900, 100, 1, 1).data].join());
+  const before = await px();
+  await p.click('.wr-arrow[data-step="1"]'); await p.waitForTimeout(300);
+  const [n1, l1] = await shownTheme();
+  check("wrapped: Next theme redraws the card in the next theme", n1 !== n0 && /theme:/.test(l1) && await px() !== before && await p.locator('.wr-dots [aria-current="true"]').count() === 1, n1);
+  await p.click('.wr-dots [data-theme-i="1"]'); await p.waitForTimeout(300);
+  check("wrapped: a dot jumps straight to its theme (Void)", /^Void · 2 of 9$/.test((await shownTheme())[0]));
   const [dl] = await Promise.all([p.waitForEvent("download", { timeout: 5000 }), p.click("#wr-save")]);
-  check("wrapped: Save image downloads a PNG", /^rally-flag-wrapped-2026-Wrapguard-square\.png$/.test(dl.suggestedFilename()), dl.suggestedFilename());
+  check("wrapped: Save image downloads a PNG of the theme and shape shown", /^rally-flag-wrapped-2026-Wrapguard-void-square\.png$/.test(dl.suggestedFilename()), dl.suggestedFilename());
   await p.setViewportSize({ width: 390, height: 900 }); await p.waitForTimeout(300);
   check("wrapped (phone): panels one a row, no sideways scroll", await p.evaluate(() => { const c = [...document.querySelectorAll(".wr-grid > .wr-panel")].slice(0, 2).map(x => x.getBoundingClientRect()); return c[1].top > c[0].bottom && document.documentElement.scrollWidth <= innerWidth; }));
   check("wrapped: no script errors", !p.errors.length, p.errors.join(" | "));
