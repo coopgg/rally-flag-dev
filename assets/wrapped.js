@@ -137,7 +137,7 @@
     h += '<section class="panel-card wr-hero" aria-labelledby="wr-name">' + (art ? '<div class="wr-hero-art">' + window.rallyFlagArtThumb(art, true) + "</div>" : "") +
       '<div class="wr-hero-body"><p class="wr-year">' + r.year + ' in Destiny 2</p><h2 id="wr-name" tabindex="-1">' + esc(name) + "</h2>" +
       '<p class="wr-title">' + esc(r.title.title) + "</p>" + (r.title.why ? '<p class="wr-why">' + esc(r.title.why) + "</p>" : "") +
-      '<dl class="wr-stats">' + stat("Hours played", n(r.hours)) + stat("Raid clears", n(r.raids.clears)) + stat("Dungeon clears", n(r.dungeons.clears)) + stat("Crucible matches", n(pvp.matches)) + "</dl>" +
+      '<dl class="wr-stats">' + stat("Total hours played", n(r.hours)) + stat("Raid clears", n(r.raids.clears)) + stat("Dungeon clears", n(r.dungeons.clears)) + stat("Crucible matches", n(pvp.matches)) + "</dl>" +
       '<p class="wr-links"><a href="report.html?p=' + esc(r.player.type + "-" + r.player.id) + '">Full raid &amp; dungeon report</a> · <a href="pvp.html?p=' + esc(r.player.type + "-" + r.player.id) + '">Crucible &amp; Trials</a> · <a href="#wr-share">Share card</a></p></div></section>';
 
     h += '<div class="wr-grid">';
@@ -151,12 +151,13 @@
     }
     // When.
     h += '<section class="panel-card wr-panel" aria-labelledby="wr-h-when"><h2 class="wr-h" id="wr-h-when">When you played</h2>' +
-      '<p class="wr-big"><b>' + n(r.hours) + "</b> hours</p>" + ahead(t, "hours") +
-      (r.hoursSplit ? '<p class="wr-sub">Raids ' + n(r.hoursSplit.raids) + "h · dungeons " + n(r.hoursSplit.dungeons) + "h · Crucible " + n(r.hoursSplit.pvp) + "h · everything else " + n(r.hoursSplit.other) + "h</p>" : "") +
+      '<p class="wr-big"><b>' + n(r.hours) + "</b> total hours played</p>" + ahead(t, "hours") +
+      (r.hoursSplit ? (h => '<dl class="wr-split"><div><dt>PvE</dt><dd><b>' + n(h.pve) + "h</b> raids " + n(h.raids) + "h · dungeons " + n(h.dungeons) + "h · everything else " + n(h.otherPve) + "h</dd></div>" +
+        "<div><dt>PvP</dt><dd><b>" + n(h.pvp) + "h</b> Crucible, Trials " + n(h.trials) + "h · Iron Banner " + n(h.ironBanner) + "h</dd></div></dl>")(r.hoursSplit) : "") +
       (r.busiest.month ? '<p class="wr-sub">Busiest month <b>' + r.busiest.month + "</b> (" + n(r.busiest.monthHours) + "h) · favourite day <b>" + r.busiest.day + "</b>" +
         (r.busiest.longestDay ? " · longest day " + fmtDate(r.busiest.longestDay) + " (" + r.busiest.longestDayHours + "h)" : "") + "</p>" : "") +
       (months.length ? '<ol class="wr-months" aria-label="Hours by month">' + months.map((x, i) => '<li style="--h:' + Math.round(x / maxM * 100) + '%"><span class="wr-month-bar" aria-hidden="true"></span><span class="wr-month">' + W.MONTHS[i].slice(0, 1) + '<span class="sr-only">' + W.MONTHS[i].slice(1) + ": " + plural(x, "hour", "hours") + "</span></span></li>").join("") + "</ol>" : "") +
-      '<p class="wr-note">Time in activities, as Bungie records it: orbit, the Tower and loading screens aren\'t counted.</p>' +
+      '<p class="wr-note">Time in activities, as Bungie records it: orbit, the Tower and loading screens aren\'t counted. PvP is every Crucible match, Trials and Iron Banner included; everything else is PvE.</p>' +
       (r.firstClear ? '<p class="wr-note">First clear of the year: ' + esc(r.firstClear.name) + " on " + new Date(r.firstClear.t).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" }) + ".</p>" : "") + "</section>";
     // PvP.
     h += '<section class="panel-card wr-panel" aria-labelledby="wr-h-pvp"><h2 class="wr-h" id="wr-h-pvp">Crucible</h2>' +
@@ -273,80 +274,147 @@
     goTo(themeI, "auto");
     settle();
   }
+  // Colour helpers: a hex colour with alpha, and dark or white ink for text on a fill.
+  const rgba = (hex, a) => { const x = parseInt(hex.slice(1), 16); return "rgba(" + (x >> 16) + "," + (x >> 8 & 255) + "," + (x & 255) + "," + a + ")"; };
+  const ink = hex => { const x = parseInt(hex.slice(1), 16), c = [x >> 16, x >> 8 & 255, x & 255].map(u => (u /= 255) <= 0.03928 ? u / 12.92 : Math.pow((u + 0.055) / 1.055, 2.4));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] > 0.22 ? "#0b0b10" : "#ffffff"; };
+  // Film grain, made once and laid over every card.
+  let grainTile = null;
+  const grain = () => { if (grainTile) return grainTile; const c = document.createElement("canvas"); c.width = c.height = 160; const x = c.getContext("2d"), d = x.createImageData(160, 160);
+    for (let i = 0; i < d.data.length; i += 4){ const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } x.putImageData(d, 0, 0); return (grainTile = c); };
+  const SPECTRUM = ["#ff6fd5", "#ff8f3f", "#ffd84a", "#3ddc84", "#3fd6ff", "#b56bff"];
+  // Each theme's subclass motif, big and loud, mostly in the top of the card (a scrim calms the middle).
+  const MOTIFS = {
+    solar(g, W, H, A, B, rnd){ const cx = W * (0.7 + rnd() * 0.2), cy = H * 0.1, n = 22, R = Math.max(W, H) * 1.2;
+      for (let i = 0; i < n; i++){ const a0 = i / n * Math.PI * 2, a1 = a0 + Math.PI / n; g.fillStyle = i % 2 ? rgba(B, 0.22) : rgba(A, 0.42); g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R, a0, a1); g.fill(); }
+      const s = g.createRadialGradient(cx, cy, 0, cx, cy, 230); s.addColorStop(0, "#fff7d6"); s.addColorStop(0.45, B); s.addColorStop(1, A); g.fillStyle = s; g.beginPath(); g.arc(cx, cy, 200, 0, 7); g.fill(); },
+    void(g, W, H, A, B, rnd){ const cx = W * (0.72 + rnd() * 0.15), cy = H * 0.13;
+      for (let i = 12; i >= 1; i--){ g.lineWidth = 30; g.strokeStyle = i % 2 ? rgba(A, 0.75 - i * 0.04) : rgba(B, 0.5 - i * 0.03); g.beginPath(); g.ellipse(cx - i * 8, cy + i * 6, i * 62, i * 62, 0, 0, 7); g.stroke(); }
+      g.fillStyle = "#050208"; g.shadowColor = A; g.shadowBlur = 80; g.beginPath(); g.arc(cx, cy, 70, 0, 7); g.fill(); g.shadowBlur = 0; },
+    arc(g, W, H, A, B, rnd){ g.lineJoin = "miter"; g.shadowColor = A; g.shadowBlur = 40;
+      for (let b = 0; b < 5; b++){ let x = W * (0.15 + b * 0.2 + rnd() * 0.08), y = -40; g.lineWidth = b % 2 ? 14 : 26; g.strokeStyle = b % 2 ? B : A; g.beginPath(); g.moveTo(x, y);
+        for (let s = 0; s < 6; s++){ x += (s % 2 ? -1 : 1) * (60 + rnd() * 70); y += 70 + rnd() * 60; g.lineTo(x, y); } g.stroke(); }
+      g.shadowBlur = 0; },
+    stasis(g, W, H, A, B, rnd){ const shard = (cx, cy, n, sc) => { for (let i = 0; i < n; i++){ const a = rnd() * Math.PI * 2, L = (140 + rnd() * 320) * sc, w = 30 + rnd() * 50;
+        g.fillStyle = rgba(i % 3 ? A : B, 0.35 + rnd() * 0.4); g.strokeStyle = "rgba(255,255,255,0.55)"; g.lineWidth = 3; g.beginPath(); g.moveTo(cx + Math.cos(a + 1.57) * w, cy + Math.sin(a + 1.57) * w);
+        g.lineTo(cx + Math.cos(a) * L, cy + Math.sin(a) * L); g.lineTo(cx + Math.cos(a - 1.57) * w, cy + Math.sin(a - 1.57) * w); g.closePath(); g.fill(); g.stroke(); } };
+      shard(W * 0.82, H * 0.1, 16, 1.2); shard(W * 0.08, H * 0.95, 10, 0.8); },
+    strand(g, W, H, A, B, rnd){ g.lineCap = "round";
+      for (let i = 0; i < 9; i++){ const y0 = H * (0.02 + rnd() * 0.3), y1 = H * (0.02 + rnd() * 0.3); g.lineWidth = 10 + (i % 3) * 8; g.strokeStyle = i % 2 ? rgba(B, 0.7) : rgba(A, 0.85);
+        g.beginPath(); g.moveTo(-50, y0); g.bezierCurveTo(W * 0.3, y1 + 260, W * 0.7, y0 - 260, W + 50, y1); g.stroke(); } },
+    prismatic(g, W, H, A, B, rnd){ g.save(); g.translate(W * 0.55, H * 0.1); g.rotate(-0.42 + rnd() * 0.1);
+      SPECTRUM.forEach((c, i) => { g.fillStyle = rgba(c, 0.85); g.fillRect(-W * 1.5, -200 + i * 62, W * 3, 54); }); g.restore();
+      g.save(); g.translate(W * 0.2, H * 0.97); g.rotate(-0.42); SPECTRUM.forEach((c, i) => { g.fillStyle = rgba(c, 0.5); g.fillRect(-W, -90 + i * 34, W * 2.5, 28); }); g.restore(); },
+    cosmic(g, W, H, A, B, rnd){ const cx = W * 0.78, cy = H * 0.12;
+      for (let i = 1; i <= 6; i++){ const rx = i * 95, ry = i * 38, t = rnd() * 6.28; g.save(); g.translate(cx, cy); g.rotate(-0.35); g.strokeStyle = rgba(i % 2 ? A : B, 0.7); g.lineWidth = 4; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 7); g.stroke();
+        g.fillStyle = i % 2 ? B : A; g.beginPath(); g.arc(Math.cos(t) * rx, Math.sin(t) * ry, 10 + rnd() * 22, 0, 7); g.fill(); g.restore(); }
+      const p = g.createRadialGradient(cx - 30, cy - 30, 10, cx, cy, 110); p.addColorStop(0, "#ffffff"); p.addColorStop(0.3, A); p.addColorStop(1, B); g.fillStyle = p; g.beginPath(); g.arc(cx, cy, 100, 0, 7); g.fill(); },
+    aurora(g, W, H, A, B, rnd){ for (let i = 0; i < 6; i++){ const base = H * (0.04 + i * 0.045), amp = 60 + rnd() * 80, f = 1.5 + rnd() * 2, ph = rnd() * 6;
+        const gr = g.createLinearGradient(0, base - amp, 0, base + 260); gr.addColorStop(0, rgba(i % 2 ? B : A, 0.8)); gr.addColorStop(1, rgba(i % 2 ? B : A, 0)); g.fillStyle = gr; g.beginPath(); g.moveTo(0, base + 260);
+        for (let x = 0; x <= W; x += 20) g.lineTo(x, base + Math.sin(x / W * f * 6.28 + ph) * amp); g.lineTo(W, base + 260); g.closePath(); g.fill(); } },
+    eclipse(g, W, H, A, B, rnd){ const cx = W * (0.7 + rnd() * 0.12), cy = H * 0.12, R = 230;
+      const c = g.createRadialGradient(cx, cy, R * 0.9, cx, cy, R * 2.4); c.addColorStop(0, "#fff1c9"); c.addColorStop(0.12, A); c.addColorStop(0.45, rgba(B, 0.5)); c.addColorStop(1, rgba(B, 0)); g.fillStyle = c; g.fillRect(0, 0, W, H * 0.5);
+      g.strokeStyle = rgba(A, 0.8); g.lineWidth = 6; for (let i = 0; i < 14; i++){ const a = rnd() * 6.28, l = R * (1.2 + rnd() * 0.9); g.beginPath(); g.moveTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); g.lineTo(cx + Math.cos(a) * l, cy + Math.sin(a) * l); g.stroke(); }
+      g.fillStyle = "#050303"; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill(); }
+  };
   function paint(cv, ti, k){
     const { r, name, t } = cardData;
     const S = shape === "story", Wd = 1080, Ht = S ? 1920 : 1080;
     cv.width = Wd * k; cv.height = Ht * k;
     const g = cv.getContext("2d");
     g.scale(k, k);
-    // Dark in every mode (a share card leaves the site), in this card's theme.
-    const th = CARD_THEMES[ti], accent = th.accent, glow = th.glow, tint = th.second;
-    g.fillStyle = th.bg; g.fillRect(0, 0, Wd, Ht);
-    const neb = (x, y, rad, col, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, rad); g.globalAlpha = a; gr.addColorStop(0, col); gr.addColorStop(1, "transparent"); g.fillStyle = gr; g.fillRect(0, 0, Wd, Ht); g.globalAlpha = 1; };
-    neb(Wd * 0.85, Ht * 0.12, Wd * 0.9, glow, 0.55); neb(Wd * 0.1, Ht * 0.85, Wd * 0.9, tint, 0.3);
-    // Stars, the same every time for the same player.
+    // Dark in every mode (a share card leaves the site), in this card's theme, loud.
+    const th = CARD_THEMES[ti], A = th.accent, B = th.second;
     let seed = 0; for (const c of String(r.player.id).slice(-9)) seed = (seed * 31 + c.charCodeAt(0)) >>> 0;
     const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
-    for (let i = 0; i < (S ? 160 : 100); i++){ g.globalAlpha = 0.25 + rnd() * 0.6; g.fillStyle = "#fff"; g.beginPath(); g.arc(rnd() * Wd, rnd() * Ht, rnd() * 2.2 + 0.4, 0, 7); g.fill(); }
+    g.fillStyle = th.bg; g.fillRect(0, 0, Wd, Ht);
+    const wash = g.createLinearGradient(0, 0, Wd * 0.4, Ht); wash.addColorStop(0, rgba(A, 0.38)); wash.addColorStop(0.5, rgba(A, 0.06)); wash.addColorStop(1, rgba(B, 0.32)); g.fillStyle = wash; g.fillRect(0, 0, Wd, Ht);
+    for (let i = 0; i < (S ? 120 : 80); i++){ g.globalAlpha = 0.2 + rnd() * 0.6; g.fillStyle = "#fff"; g.beginPath(); g.arc(rnd() * Wd, rnd() * Ht, rnd() * 2.2 + 0.4, 0, 7); g.fill(); }
     g.globalAlpha = 1;
-    // A thin frame in the accent.
-    g.strokeStyle = accent; g.globalAlpha = 0.5; g.lineWidth = 3; g.strokeRect(36, 36, Wd - 72, Ht - 72); g.globalAlpha = 1;
+    g.save(); (MOTIFS[th.id] || MOTIFS.solar)(g, Wd, Ht, A, B, rnd); g.restore();
+    // Calm the middle so the numbers read.
+    const top = Ht * (S ? 0.3 : 0.36), scrim = g.createLinearGradient(0, top, 0, Ht);
+    scrim.addColorStop(0, rgba(th.bg, 0)); scrim.addColorStop(0.18, rgba(th.bg, 0.82)); scrim.addColorStop(0.85, rgba(th.bg, 0.82)); scrim.addColorStop(1, rgba(th.bg, 0.4));
+    g.fillStyle = scrim; g.fillRect(0, top, Wd, Ht - top);
+    g.save(); g.globalAlpha = 0.07; g.fillStyle = g.createPattern(grain(), "repeat"); g.fillRect(0, 0, Wd, Ht); g.restore();
 
     const fit = (text, font, size, max) => { let s = size; do { g.font = font.replace("{}", s + "px"); s -= 2; } while (g.measureText(text).width > max && s > 20); return g.font; };
     const text = (str, x, y, font, size, col, max, align) => { g.textAlign = align || "left"; g.fillStyle = col; g.font = fit(str, font, size, max || Wd - 160); g.fillText(str, x, y); };
-    const M = 80, wide = Wd - 2 * M;
-    let y = S ? 190 : 150;
-    text("RALLY FLAG WRAPPED", M, y, "500 {} 'JetBrains Mono', monospace", S ? 34 : 30, accent);
-    text(String(r.year), Wd - M, y, "700 {} Oswald, sans-serif", S ? 44 : 38, "#ffffff", 300, "right");
-    y += S ? 150 : 110;
-    text(name, M, y, "600 {} Oswald, sans-serif", S ? 96 : 76, "#ffffff", wide);
-    y += S ? 150 : 104;
-    text(r.title.title.toUpperCase(), M, y, "700 {} Oswald, sans-serif", S ? 120 : 92, accent, wide);
-    if (r.title.why){ y += S ? 70 : 56; text(r.title.why, M, y, "500 {} Inter, Arial, sans-serif", S ? 40 : 32, "#c9ccd4", wide); }
+    // Big type with stacked outline copies behind it (the "echo").
+    const echo = (str, x, y, size, max, col, copies, dy) => { g.textAlign = "left"; g.font = fit(str, "700 {} Oswald, sans-serif", size, max); g.lineJoin = "round";
+      for (let i = copies; i >= 1; i--){ g.globalAlpha = 1 - i / (copies + 1) * 0.8; g.lineWidth = 4; g.strokeStyle = col; g.strokeText(str, x, y + i * dy); }
+      g.globalAlpha = 1; g.lineWidth = 10; g.strokeStyle = th.bg; g.strokeText(str, x, y); g.fillStyle = "#ffffff"; g.fillText(str, x, y); };
+    const round = (x, y, w, h, rad) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, rad) : g.rect(x, y, w, h); };
+    const M = 72, wide = Wd - 2 * M;
 
-    // The numbers: a 2-column grid.
+    // Wordmark: the year as a huge outline, WRAPPED filled over its foot.
+    let y = S ? 300 : 230;
+    g.textAlign = "left"; g.font = fit(String(r.year), "700 {} Oswald, sans-serif", S ? 330 : 250, wide); g.lineWidth = 6; g.lineJoin = "round"; g.strokeStyle = "rgba(255,255,255,0.9)"; g.strokeText(String(r.year), M - 6, y);
+    text("RALLY FLAG", Wd - M, S ? 92 : 74, "700 {} Oswald, sans-serif", S ? 34 : 28, "#ffffff", 400, "right");
+    y += S ? 120 : 84;
+    echo("WRAPPED", M, y, S ? 200 : 140, wide, A, 4, S ? 12 : 9);
+    // Name, then the title on a tilted sticker with a hard shadow.
+    y += S ? 120 : 92;
+    text(name, M, y, "600 {} Oswald, sans-serif", S ? 68 : 54, "#ffffff", wide);
+    y += S ? 60 : 44;
+    const tt = r.title.title.toUpperCase(); g.font = fit(tt, "700 {} Oswald, sans-serif", S ? 72 : 56, wide - 80);
+    const tw = g.measureText(tt).width + (S ? 64 : 48), thh = S ? 108 : 84;
+    g.save(); g.translate(M + 6, y); g.rotate(-0.045);
+    g.fillStyle = B; round(12, 12, tw, thh, thh / 2); g.fill();
+    g.fillStyle = A; round(0, 0, tw, thh, thh / 2); g.fill();
+    g.fillStyle = ink(A); g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(tt, (S ? 32 : 24), thh / 2 + 3); g.textBaseline = "alphabetic"; g.restore();
+    y += thh + (S ? 40 : 30);
+    if (S && r.title.why){ text(r.title.why, M, y + 8, "500 {} Inter, Arial, sans-serif", 36, "#d4d7de", wide); y += 30; }
+
+    // Hero: total hours, huge, with PvE / PvP beside it.
+    const hs = r.hoursSplit;
+    y += S ? 230 : 170;
+    echo(n(r.hours), M, y, S ? 260 : 190, S ? 560 : 430, B, 3, S ? 10 : 8);
+    g.font = fit(n(r.hours), "700 {} Oswald, sans-serif", S ? 260 : 190, S ? 560 : 430); const hx = M + g.measureText(n(r.hours)).width + 36;
+    text("TOTAL HOURS", hx, y - (S ? 150 : 110), "700 {} Oswald, sans-serif", S ? 44 : 34, A, Wd - M - hx);
+    if (hs){ text("PvE " + n(hs.pve) + "h", hx, y - (S ? 80 : 58), "600 {} Inter, Arial, sans-serif", S ? 40 : 30, "#ffffff", Wd - M - hx); text("PvP " + n(hs.pvp) + "h", hx, y - (S ? 22 : 14), "600 {} Inter, Arial, sans-serif", S ? 40 : 30, "#ffffff", Wd - M - hx); }
+    else text("played", hx, y - 22, "600 {} Inter, Arial, sans-serif", S ? 40 : 30, "#ffffff", Wd - M - hx);
+
+    // Tiles: loud fills, alternating.
     const lowman = r.lowman ? r.lowman.total : null;
-    const cells = [["Hours played", n(r.hours)], ["Raid clears", n(r.raids.clears)], ["Dungeon clears", n(r.dungeons.clears)]];
+    const cells = [["Raid clears", n(r.raids.clears)], ["Dungeon clears", n(r.dungeons.clears)]];
     if (lowman) cells.push(["Low-man clears", n(lowman)]);
     if (r.pvp.matches) cells.push(["Crucible K/D", r.pvp.kd.toFixed(2)]);
     if (r.trials.wins) cells.push(["Trials wins", n(r.trials.wins)]);
-    if (cells.length % 2 && r.pvp.matches) cells.push(["Crucible matches", n(r.pvp.matches)]);
-    const shown = cells.slice(0, S ? 6 : 4), colW = wide / 2, rowH = S ? 190 : 150;
-    y += S ? 110 : 70;
+    if (r.pvp.matches) cells.push(["Crucible matches", n(r.pvp.matches)]);
+    const shown = cells.slice(0, S ? 4 : 3), cols = S ? 2 : 3, gap = 22, tw2 = (wide - gap * (cols - 1)) / cols, th2 = S ? 200 : 170;
+    const fills = [[A, ink(A)], ["#f5f5f7", "#0b0b10"], [B, ink(B)], [null, "#ffffff"]];
+    y += S ? 60 : 44;
     shown.forEach(([label, value], i) => {
-      const x = M + (i % 2) * colW, yy = y + Math.floor(i / 2) * rowH;
-      text(value, x, yy + (S ? 92 : 76), "700 {} Oswald, sans-serif", S ? 104 : 84, "#ffffff", colW - 30);
-      text(label, x, yy + (S ? 142 : 116), "500 {} Inter, Arial, sans-serif", S ? 34 : 28, "#9aa0ab", colW - 30);
+      const x = M + (i % cols) * (tw2 + gap), yy = y + Math.floor(i / cols) * (th2 + gap), [bg, fg] = fills[i % fills.length];
+      if (bg){ g.fillStyle = bg; round(x, yy, tw2, th2, 28); g.fill(); } else { g.strokeStyle = A; g.lineWidth = 4; round(x + 2, yy + 2, tw2 - 4, th2 - 4, 26); g.stroke(); }
+      text(value, x + 28, yy + (S ? 112 : 96), "700 {} Oswald, sans-serif", S ? 92 : 76, fg, tw2 - 56);
+      text(label, x + 28, yy + (S ? 162 : 140), "600 {} Inter, Arial, sans-serif", S ? 32 : 26, fg, tw2 - 56);
     });
-    y += Math.ceil(shown.length / 2) * rowH;
+    y += Math.ceil(shown.length / cols) * (th2 + gap);
 
     if (S){
-      // Favourites and a tally line.
       const lines = [];
       const fav = [r.raids.favorite, r.dungeons.favorite].filter(Boolean).sort((a, b) => b.clears - a.clears)[0];
       if (fav) lines.push(["Most played", fav.name + " · " + plural(fav.clears, "clear", "clears")]);
+      if (r.teammates && r.teammates[0]) lines.push(["Favourite fireteam", r.teammates.slice(0, 2).map(m => m.name.replace(/#\d+$/, "")).join(" & ")]);
       if (r.weapons && r.weapons[0]) lines.push(["Top weapon", r.weapons[0].name + " · " + n(r.weapons[0].kills) + " kills"]);
       if (r.busiest.month) lines.push(["Busiest month", r.busiest.month + " · " + n(r.busiest.monthHours) + " hours"]);
-      if (r.teammates && r.teammates[0]) lines.push(["Favourite fireteam", r.teammates.slice(0, 2).map(m => m.name.replace(/#\d+$/, "")).join(" & ")]);
       const best = t && t.percent ? [["raidClears", "raid clears"], ["dungeonClears", "dungeon clears"], ["hours", "hours played"], ["trialsWins", "Trials wins"], ["pvpKd", "Crucible K/D"]].filter(([k]) => t.percent[k] >= 50).sort((a, b) => t.percent[b[0]] - t.percent[a[0]])[0] : null;
-      // Rows fit above the footer: four, or three with the tally line.
-      y += 40;
-      for (const [label, value] of lines.slice(0, best ? 3 : 4)){
-        text(label.toUpperCase(), M, y, "500 {} 'JetBrains Mono', monospace", 28, accent);
-        text(value, M, y + 56, "600 {} Inter, Arial, sans-serif", 44, "#ffffff", wide);
-        y += 128;
+      y += 44;
+      // As many rows as fit above the tally line and the footer.
+      const room = Ht - 170 - (best ? 110 : 0);
+      for (const [label, value] of lines){
+        if (y + 52 > room) break;
+        text(label.toUpperCase(), M, y, "700 {} Oswald, sans-serif", 30, A);
+        text(value, M, y + 52, "600 {} Inter, Arial, sans-serif", 42, "#ffffff", wide);
+        y += 116;
       }
-      if (best) text("More " + best[1] + " than " + t.percent[best[0]] + "% of players looked up on Rally Flag", M, y + 10, "500 {} Inter, Arial, sans-serif", 32, "#c9ccd4", wide);
+      if (best){ g.fillStyle = rgba(A, 0.16); round(M, y - 18, wide, 76, 38); g.fill(); text("More " + best[1] + " than " + t.percent[best[0]] + "% of players looked up on Rally Flag", M + 30, y + 30, "600 {} Inter, Arial, sans-serif", 30, "#ffffff", wide - 60); }
     }
-    if (!S){
-      const fav = [r.raids.favorite, r.dungeons.favorite].filter(Boolean).sort((a, b) => b.clears - a.clears)[0];
-      if (fav){
-        text("MOST PLAYED", M, y + 30, "500 {} 'JetBrains Mono', monospace", 26, accent);
-        text(fav.name + " · " + plural(fav.clears, "clear", "clears"), M, y + 82, "600 {} Inter, Arial, sans-serif", 40, "#ffffff", wide);
-      }
-    }
-    text("rallyflag.gg/wrapped", M, Ht - (S ? 110 : 90), "600 {} Oswald, sans-serif", S ? 44 : 38, "#ffffff");
-    if (!cv.hasAttribute("data-copy")) cv.setAttribute("aria-label", "Share card, " + th.name + " theme: " + name + ", " + r.year + ". " + r.title.title + ". " + shown.map(([l, v]) => l + " " + v).join(", ") + ".");
+    text("rallyflag.gg/wrapped", M, Ht - (S ? 80 : 60), "700 {} Oswald, sans-serif", S ? 42 : 34, "#ffffff");
+    const all = [["Total hours played", n(r.hours)]].concat(shown);
+    if (!cv.hasAttribute("data-copy")) cv.setAttribute("aria-label", "Share card, " + th.name + " theme: " + name + ", " + r.year + ". " + r.title.title + ". " + all.map(([l, v]) => l + " " + v).join(", ") + ".");
     return cv;
   }
   const fileName = () => "rally-flag-wrapped-" + cardData.r.year + "-" + cardData.name.replace(/#.*$/, "").replace(/[^\w-]+/g, "") + "-" + CARD_THEMES[themeI].id + (shape === "square" ? "-square" : "") + ".png";

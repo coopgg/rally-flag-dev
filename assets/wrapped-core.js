@@ -157,13 +157,16 @@ window.RallyFlagWrapped = (function(){
       totalSeconds += s; months[d.getUTCMonth()] += s; weekdays[d.getUTCDay()] += s;
       const k = d.toISOString().slice(0, 10); days[k] = (days[k] || 0) + s;
     }
-    const split = { raids: R.hours, dungeons: D.hours, pvp: P.hours };
-    split.other = Math.max(0, Math.round(totalSeconds / HOUR) - split.raids - split.dungeons - split.pvp);
+    // Total, then PvP (every Crucible match, Trials and Iron Banner included) and PvE
+    // (everything else: raids, dungeons, strikes, Gambit, patrol, missions…).
+    const total = Math.round(totalSeconds / HOUR), pvpH = Math.min(total, P.hours);
+    const split = { pve: total - pvpH, raids: R.hours, dungeons: D.hours, pvp: pvpH, trials: T.hours, ironBanner: I.hours };
+    split.otherPve = Math.max(0, split.pve - split.raids - split.dungeons);
     const busiestMonth = months.indexOf(Math.max(...months)), favDay = weekdays.indexOf(Math.max(...weekdays));
     const [longestDate, longestSeconds] = top(days, 1)[0] || [null, 0];
     const result = {
       year, from, to, player: { type, id },
-      hours: Math.round(totalSeconds / HOUR), hoursSplit: split,
+      hours: total, hoursSplit: split,
       raids: R, dungeons: D, pvp: P, trials: T, ironBanner: I,
       busiest: { month: totalSeconds ? MONTHS[busiestMonth] : null, monthHours: Math.round(months[busiestMonth] / HOUR), day: totalSeconds ? DAYS[favDay] : null,
         longestDay: longestDate, longestDayHours: Math.round(longestSeconds / HOUR * 10) / 10, months: months.map(x => Math.round(x / HOUR)), weekend: totalSeconds ? (weekdays[0] + weekdays[6]) / totalSeconds : 0 },
