@@ -29,7 +29,7 @@
    ============================================================ */
 window.RallyFlagWrapped = (function(){
   const HOUR = 3600, DAY = 864e5;
-  const MODES = { raid: 4, dungeon: 82, pvp: 5, trials: 84, ironBanner: 19 };
+  const MODES = { all: 0, raid: 4, dungeon: 82, pvp: 5, trials: 84, ironBanner: 19 };
   const LOWMAN_MOST = { "salvations-edge": 4 };
   const FRESH_FLAG_FROM = Date.UTC(2022, 4, 24, 17);
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -53,7 +53,7 @@ window.RallyFlagWrapped = (function(){
         for (const a of list){
           const t = Date.parse(a.period);
           if (t < from){ older = true; break; }
-          if (t < to) out.push(a);
+          if (t < to){ a.characterId = c; out.push(a); }
         }
         if (older || list.length < 250) break;
       }
@@ -112,8 +112,8 @@ window.RallyFlagWrapped = (function(){
     const chars = ((account && account.characters) || []).map(c => c.characterId);
     if (!chars.length) throw new Error("No characters with stats on this account.");
 
-    progress("Reading your " + year + " raids, dungeons and Crucible matches…");
-    const [raids, dungeons, pvp, trials, ironBanner] = await Promise.all(["raid", "dungeon", "pvp", "trials", "ironBanner"].map(k => history(api, type, id, chars, MODES[k], from, to)));
+    progress("Reading your " + year + " activities…");
+    const [all, raids, dungeons, pvp, trials, ironBanner] = await Promise.all(["all", "raid", "dungeon", "pvp", "trials", "ironBanner"].map(k => history(api, type, id, chars, MODES[k], from, to)));
 
     // Raids and dungeons: clears by activity, hours, the favourite.
     const pve = { raid: [], dungeon: [] };
@@ -143,19 +143,27 @@ window.RallyFlagWrapped = (function(){
     };
     const P = pvpOf(pvp), T = pvpOf(trials), I = pvpOf(ironBanner);
 
-    // When you played: busiest month, favourite day, longest day (all of it: raids, dungeons, PvP).
+    // When you played: every activity Bungie records (strikes, Gambit, patrol,
+    // missions… not just raids, dungeons and PvP; a character swap mid-run is
+    // two entries, both real time), plus anything the per-mode
+    // lists have that the all-activities list missed. Orbit and the Tower aren't
+    // activities, so Bungie never counts that time.
+    const seen = new Set(), every = [];
+    for (const a of all.concat(raids, dungeons, pvp)){ const k = a.activityDetails.instanceId + ":" + a.characterId; if (!seen.has(k)){ seen.add(k); every.push(a); } }
     const months = new Array(12).fill(0), weekdays = new Array(7).fill(0), days = {};
     let totalSeconds = 0;
-    for (const a of raids.concat(dungeons, pvp)){
+    for (const a of every){
       const t = Date.parse(a.period), s = v(a, "timePlayedSeconds"), d = new Date(t);
       totalSeconds += s; months[d.getUTCMonth()] += s; weekdays[d.getUTCDay()] += s;
       const k = d.toISOString().slice(0, 10); days[k] = (days[k] || 0) + s;
     }
+    const split = { raids: R.hours, dungeons: D.hours, pvp: P.hours };
+    split.other = Math.max(0, Math.round(totalSeconds / HOUR) - split.raids - split.dungeons - split.pvp);
     const busiestMonth = months.indexOf(Math.max(...months)), favDay = weekdays.indexOf(Math.max(...weekdays));
     const [longestDate, longestSeconds] = top(days, 1)[0] || [null, 0];
     const result = {
       year, from, to, player: { type, id },
-      hours: Math.round(totalSeconds / HOUR),
+      hours: Math.round(totalSeconds / HOUR), hoursSplit: split,
       raids: R, dungeons: D, pvp: P, trials: T, ironBanner: I,
       busiest: { month: totalSeconds ? MONTHS[busiestMonth] : null, monthHours: Math.round(months[busiestMonth] / HOUR), day: totalSeconds ? DAYS[favDay] : null,
         longestDay: longestDate, longestDayHours: Math.round(longestSeconds / HOUR * 10) / 10, months: months.map(x => Math.round(x / HOUR)), weekend: totalSeconds ? (weekdays[0] + weekdays[6]) / totalSeconds : 0 },

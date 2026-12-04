@@ -1737,6 +1737,10 @@ await section("Wrapped", async () => {
   const HIST = { 4: [act("801", 3711931140, "2026-03-07T20:00:00Z", { secs: 1800 }), act("802", 3711931140, "2026-03-14T20:00:00Z", { players: 6, deaths: 2 }), act("803", 3711931140, "2026-03-21T20:00:00Z", { completed: 0, reason: 2 }),
     act("799", 3711931140, "2025-12-30T20:00:00Z")], 82: [act("804", 1077850348, "2026-05-02T18:00:00Z", { players: 2, deaths: 1, secs: 2400 })],
     5: [act("805", 1, "2026-10-10T18:00:00Z", { kills: 15, secs: 600 }), act("806", 1, "2026-10-11T18:00:00Z", { kills: 5, deaths: 10, standing: 1, secs: 600 })] };
+  // Every activity (mode 0): a 2-hour strike the per-mode lists don't have, the raids again, and (like a gap in
+  // Bungie's list) not the PvP matches, which still count from their own list.
+  HIST[0] = [act("810", 2, "2026-08-01T18:00:00Z", { secs: 7200 })].concat(HIST[4], HIST[82]);
+  const C2 = "2305843009300000778"; HIST[C2 + ":0"] = [act("810", 2, "2026-08-01T18:00:00Z", { secs: 3600 })]; // swapped character mid-strike: both stints count
   const who = (m, d, weapons) => ({ player: { destinyUserInfo: { membershipId: m, membershipType: 3, bungieGlobalDisplayName: m === P ? "Wrapguard" : "Friend", bungieGlobalDisplayNameCode: 7 } }, values: { deaths: val(d) },
     extended: { weapons: weapons || [] } });
   const gun = (h, k) => ({ referenceId: h, values: { uniqueWeaponKills: val(k) } });
@@ -1753,8 +1757,8 @@ await section("Wrapped", async () => {
     body: JSON.stringify({ n: 120, percent: { raidClears: 81, dungeonClears: 30, hours: 55, pvpMatches: 12, pvpKd: 40, trialsWins: 0 } }) }); });
   await ctx.route(/SearchDestinyPlayerByBungieName/, r => r.fulfill(ok(JSON.parse(r.request().postData()).displayNameCode === 7 ? [{ membershipType: 3, membershipId: P, crossSaveOverride: 0 }] : [])));
   await ctx.route(new RegExp("/Profile/" + P + "/\\?components=100$"), r => r.fulfill(ok({ profile: { data: { userInfo: { bungieGlobalDisplayName: "Wrapguard", bungieGlobalDisplayNameCode: 7 } } } })));
-  await ctx.route(new RegExp("/Account/" + P + "/Stats/\\?groups=1"), r => r.fulfill(ok({ characters: [{ characterId: C1, deleted: false }] })));
-  await ctx.route(/\/Character\/\d+\/Stats\/Activities\/\?mode=(\d+)/, r => r.fulfill(ok({ activities: HIST[r.request().url().match(/mode=(\d+)/)[1]] || [] })));
+  await ctx.route(new RegExp("/Account/" + P + "/Stats/\\?groups=1"), r => r.fulfill(ok({ characters: [{ characterId: C1, deleted: false }, { characterId: C2, deleted: false }] })));
+  await ctx.route(/\/Character\/(\d+)\/Stats\/Activities\/\?mode=(\d+)/, r => { const [, c, m] = r.request().url().match(/Character\/(\d+)\/Stats\/Activities\/\?mode=(\d+)/); r.fulfill(ok({ activities: (c === C2 ? HIST[c + ":" + m] : HIST[m]) || [] })); });
   await ctx.route(/PostGameCarnageReport\/(\d+)\//, r => { const x = PGCR[r.request().url().match(/Report\/(\d+)\//)[1]]; r.fulfill(x ? ok(x) : { status: 404, body: "{}" }); });
   await ctx.route(/DestinyInventoryItemDefinition\/1234\//, r => r.fulfill(ok({ displayProperties: { name: "Fatebringer (Timelost)", icon: "/common/destiny2_content/icons/x.jpg" }, inventory: { tierTypeName: "Legendary" } })));
   await ctx.route(/\/common\/destiny2_content\/icons\//, r => r.fulfill({ status: 200, contentType: "image/png", body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64") }));
@@ -1769,6 +1773,7 @@ await section("Wrapped", async () => {
   check("wrapped: the tally's percentages, only from half up", /81%/.test(await p.textContent("#wr-h-raids ~ .wr-ahead")) && await p.locator("#wr-h-dungeons ~ .wr-ahead").count() === 0 && /no names are kept/.test(await p.textContent("#wr-out > .wr-foot")));
   const body = JSON.parse(posted || "{}");
   check("wrapped: the tally gets the year's numbers and the account, no name", body.year === 2026 && body.id === P && body.type === 3 && body.raidClears === 2 && body.dungeonClears === 1 && body.pvpMatches === 2 && !/Wrapguard/.test(posted), posted);
+  check("wrapped: hours count every activity once per character (strike, a mid-strike character swap, raids, dungeon, PvP), split by kind", body.hours === 7 && /Raids 3h · dungeons 1h · Crucible 0h · everything else 3h/.test(await p.textContent("#wr-h-when ~ .wr-sub")), (await p.textContent("#wr-h-when ~ .wr-sub")) + " / " + body.hours);
   check("wrapped: low-man counted like d2lowman.report (a solo flawless raid counts, a dungeon duo doesn't)", /Solo Flawless/.test(await p.textContent("#wr-h-low ~ .wr-rows")) && !/Duo|Prophecy/.test(await p.textContent("#wr-h-low ~ .wr-rows")) && /^1\s*low-man clear$/.test((await p.textContent("#wr-h-low + .wr-big")).trim().replace(/\s+/g, " ")));
   check("wrapped: fastest full clear and the favourite fireteam across PvE and PvP, your side only (linking to their Wrapped)", /30:00/.test(await p.textContent("#wr-h-fast ~ .wr-rows")) && await p.locator('#wr-h-team ~ .wr-rows a[href="wrapped.html?p=3-4611686018400000778"]').count() === 1 && /2 clears · 1 match together/.test(await p.textContent("#wr-h-team ~ .wr-rows")) && !/4611686018400000799/.test(await p.innerHTML("#wr-h-team ~ .wr-rows")) && /PvP matches/.test(await p.textContent("#wr-h-team + .wr-sub")));
   check("wrapped: weapons merge versions by name (Timelost)", /Fatebringer\s*350 kills/.test((await p.textContent(".wr-guns")).replace(/\s+/g, " ")));

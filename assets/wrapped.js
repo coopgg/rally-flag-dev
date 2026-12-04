@@ -4,7 +4,8 @@
 
    The numbers come from assets/wrapped-core.js (shared with the Discord
    bot's /wrapped, so both say the same thing). Two stages: the activity
-   history first (raids, dungeons, Crucible, Trials, Iron Banner: a few
+   history first (every activity for the hours, then raids, dungeons,
+   Crucible, Trials, Iron Banner on their own: a few
    seconds), drawn at once; then every clear's carnage report (low-man,
    flawless, fastest, teammates, weapons), cached in IndexedDB because a
    finished run never changes.
@@ -151,9 +152,11 @@
     // When.
     h += '<section class="panel-card wr-panel" aria-labelledby="wr-h-when"><h2 class="wr-h" id="wr-h-when">When you played</h2>' +
       '<p class="wr-big"><b>' + n(r.hours) + "</b> hours</p>" + ahead(t, "hours") +
+      (r.hoursSplit ? '<p class="wr-sub">Raids ' + n(r.hoursSplit.raids) + "h · dungeons " + n(r.hoursSplit.dungeons) + "h · Crucible " + n(r.hoursSplit.pvp) + "h · everything else " + n(r.hoursSplit.other) + "h</p>" : "") +
       (r.busiest.month ? '<p class="wr-sub">Busiest month <b>' + r.busiest.month + "</b> (" + n(r.busiest.monthHours) + "h) · favourite day <b>" + r.busiest.day + "</b>" +
         (r.busiest.longestDay ? " · longest day " + fmtDate(r.busiest.longestDay) + " (" + r.busiest.longestDayHours + "h)" : "") + "</p>" : "") +
       (months.length ? '<ol class="wr-months" aria-label="Hours by month">' + months.map((x, i) => '<li style="--h:' + Math.round(x / maxM * 100) + '%"><span class="wr-month-bar" aria-hidden="true"></span><span class="wr-month">' + W.MONTHS[i].slice(0, 1) + '<span class="sr-only">' + W.MONTHS[i].slice(1) + ": " + plural(x, "hour", "hours") + "</span></span></li>").join("") + "</ol>" : "") +
+      '<p class="wr-note">Time in activities, as Bungie records it: orbit, the Tower and loading screens aren\'t counted.</p>' +
       (r.firstClear ? '<p class="wr-note">First clear of the year: ' + esc(r.firstClear.name) + " on " + new Date(r.firstClear.t).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" }) + ".</p>" : "") + "</section>";
     // PvP.
     h += '<section class="panel-card wr-panel" aria-labelledby="wr-h-pvp"><h2 class="wr-h" id="wr-h-pvp">Crucible</h2>' +
