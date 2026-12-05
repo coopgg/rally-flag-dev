@@ -7,16 +7,16 @@
 
      const W = window.RallyFlagWrapped;
      const result = await W.compute({ type, id, year, api, stats, raidActivities, names,
-                                      full, cache, onProgress, pgcrLimit });
+                                      full, cache, onProgress });
 
    api(path)   -> the "Response" of https://www.bungie.net/Platform + path
    stats(path) -> the same from https://stats.bungie.net/Platform (carnage reports)
    raidActivities: window.RaidActivities (hash -> [slug, "raid"|"dungeon", version, name])
    names: { slug: display name } for raids and dungeons with a guide
    full: false = history only (fast: the bot); true = also read each clear's
-         carnage report for low-man, flawless, fastest, teammates, the latest
-         PvP matches' (pvpLimit, 150) for PvP teammates, and every activity's
-         (weaponLimit, 3000, newest first) for weapon kills
+         carnage report for low-man, flawless, fastest and teammates, every
+         PvP match's for PvP teammates, and every activity's (weaponLimit,
+         3000, newest first) for weapon kills
    onQuick(result): with full, called with the history-only result first
    cache: optional { get(id) -> Promise<value|null>, put(id, value) } for
           boiled-down carnage reports (a finished run never changes)
@@ -184,20 +184,33 @@ window.RallyFlagWrapped = (function(){
     if (o.full && o.onQuick) o.onQuick(Object.assign({}, result, { title: titleFor(result) }));
 
     if (o.full){
-      // Carnage reports: every low-man/flawless candidate, plus the most recent
-      // clears (up to pgcrLimit) for teammates; weapons read every activity below.
-      const limit = o.pgcrLimit || 300;
+      // Carnage reports: every clear (low-man, flawless, fastest, teammates), every
+      // PvP match (teammates) and every activity (weapons). All of them, not the
+      // latest few hundred: a sample made two friends' counts of each other differ
+      // (owner, 2026-12-05: 150 clears one way, 218 the other; 71 matches vs none).
       // One fetch per carnage report, however many passes want it.
       const memo = new Map(), report = iid => { if (!memo.has(iid)) memo.set(iid, runOf(o.stats, o.cache, iid, String(id))); return memo.get(iid); };
       const most = c => c.kind === "dungeon" ? 1 : LOWMAN_MOST[c.slug] || 3;
       const all = pve.raid.map(c => Object.assign({ kind: "raid" }, c)).concat(pve.dungeon.map(c => Object.assign({ kind: "dungeon" }, c))).sort((a, b) => b.t - a.t);
-      // The history's playerCount counts entries (one per character), so allow two character switches.
-      const wanted = all.filter((c, k) => k < limit || c.deaths === 0 || c.count <= most(c) + 2);
+      // Weapons read the newest weaponLimit activities (one report per instance: it
+      // already sums every character of yours in it).
+      const ids = [...new Set(every.slice().sort((a, b) => Date.parse(b.period) - Date.parse(a.period)).map(a => a.activityDetails.instanceId))];
+      const weaponRuns = ids.slice(0, o.weaponLimit || 3000);
+      // Fetch every report once, 16 at a time, before counting (three passes one after
+      // another took 2.5 minutes for a 2,000-match year).
+      const needed = [...new Set(all.map(c => c.id).concat(pvp.map(a => a.activityDetails.instanceId), weaponRuns))];
+      let got = 0;
+      await pool(needed, 16, async iid => {
+        await report(iid).catch(() => null);
+        got++;
+        if (got % 25 === 0 || got === needed.length) progress("Reading your year's reports… " + got.toLocaleString("en-US") + " of " + needed.length.toLocaleString("en-US"));
+      });
+      const wanted = all;
       const lowman = {}, flawless = {}, fastest = {}, mates = {}, weapons = {};
-      // Teammates count across raids, dungeons and PvP (the latest PvP matches, on your side only).
+      // Teammates count across raids, dungeons and PvP (on your side only).
       const mate = (t, mid, name, k) => { const m = mates[mid] = mates[mid] || { type: t, id: mid, name, clears: 0, matches: 0, together: 0 }; m[k]++; m.together++; };
-      let done = 0, lowTotal = 0, flawlessTotal = 0;
-      await pool(wanted, 6, async c => {
+      let lowTotal = 0, flawlessTotal = 0;
+      await pool(wanted, 16, async c => {
         try {
           const r = await report(c.id);
           const k = c.kind + ":" + c.slug;
@@ -207,32 +220,21 @@ window.RallyFlagWrapped = (function(){
           }
           if (r.flawless){ flawless[k] = (flawless[k] || 0) + 1; flawlessTotal++; }
           if (r.fresh && c.dur && (!fastest[k] || c.dur < fastest[k].dur)) fastest[k] = { dur: c.dur, id: c.id };
-          if (all.indexOf(c) < limit) for (const [t, mid, name] of r.team) if (mid !== String(id)) mate(t, mid, name, "clears");
+          for (const [t, mid, name] of r.team) if (mid !== String(id)) mate(t, mid, name, "clears");
         } catch (e){}
-        done++;
-        if (done % 10 === 0 || done === wanted.length) progress("Reading your clears' reports… " + Math.round(done / wanted.length * 100) + "%");
       });
-      const pvpLimit = o.pvpLimit || 150, pvpRuns = pvp.slice().sort((a, b) => Date.parse(b.period) - Date.parse(a.period)).slice(0, pvpLimit);
-      let pvpDone = 0;
-      await pool(pvpRuns, 6, async a => {
+      const pvpRuns = pvp;
+      await pool(pvpRuns, 16, async a => {
         try {
           const r = await report(a.activityDetails.instanceId);
           for (const [t, mid, name, team] of r.team) if (mid !== String(id) && r.myTeam && team === r.myTeam) mate(t, mid, name, "matches"); // no teams (Rumble): nobody
         } catch (e){}
-        pvpDone++;
-        if (pvpDone % 10 === 0 || pvpDone === pvpRuns.length) progress("Reading your PvP matches' reports… " + Math.round(pvpDone / pvpRuns.length * 100) + "%");
       });
       result.pvpSampled = pvpRuns.length;
       // Weapons: kills in every activity of the year (strikes, patrol, Gambit and the
-      // Crucible too, not just clears; failed runs count, the kills happened). One
-      // report per instance: it already sums every character of yours in it.
-      const ids = [...new Set(every.slice().sort((a, b) => Date.parse(b.period) - Date.parse(a.period)).map(a => a.activityDetails.instanceId))];
-      const weaponRuns = ids.slice(0, o.weaponLimit || 3000);
-      let wDone = 0;
-      await pool(weaponRuns, 10, async iid => {
+      // Crucible too, not just clears; failed runs count, the kills happened).
+      await pool(weaponRuns, 16, async iid => {
         try { const r = await report(iid); for (const h in r.weapons) weapons[h] = (weapons[h] || 0) + r.weapons[h]; } catch (e){}
-        wDone++;
-        if (wDone % 25 === 0 || wDone === weaponRuns.length) progress("Counting your weapon kills… " + Math.round(wDone / weaponRuns.length * 100) + "%");
       });
       const label = k => { const [kind, slug] = k.split(":"); return { kind, slug: slug.startsWith("retired:") ? null : slug, name: names[slug] || slug.replace(/^retired:/, "") }; };
       result.lowman = { total: lowTotal, byActivity: Object.entries(lowman).map(([k, b]) => Object.assign(label(k), { badges: b })) };
