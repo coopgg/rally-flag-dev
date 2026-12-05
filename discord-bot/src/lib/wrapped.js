@@ -37,11 +37,16 @@ async function findPlayer(text){
   if (!m) return null;
   const list = await api("/Destiny2/SearchDestinyPlayerByBungieName/-1/", { displayName: m[1].trim(), displayNameCode: +m[2] });
   if (!list || !list.length) return null;
-  // As the site's rallyFlagPickMembership (nav.js): cross save's primary, else the
-  // membership Destiny knows that was played last (a name can have an empty one too).
+  // As the site's rallyFlagPickMembership (nav.js): LinkedProfiles (cross save's
+  // primary, else the membership played last; it also lists ones the search hides),
+  // else each candidate's own profile.
   const live = list.filter(x => !x.crossSaveOverride || x.crossSaveOverride === x.membershipType), c = live.length ? live : list;
   let p = c.find(x => x.crossSaveOverride && x.crossSaveOverride === x.membershipType) || c[0];
-  if (!p.crossSaveOverride && c.length > 1){
+  const linked = await api("/Destiny2/" + p.membershipType + "/Profile/" + p.membershipId + "/LinkedProfiles/?getAllMemberships=true").catch(() => null);
+  const ps = ((linked && linked.profiles) || []).filter(x => !x.isOverridden && x.membershipId);
+  const best = ps.find(x => x.isCrossSavePrimary) || ps.sort((a, b) => (Date.parse(b.dateLastPlayed) || 0) - (Date.parse(a.dateLastPlayed) || 0))[0];
+  if (best) p = Object.assign({}, p, { membershipType: best.membershipType, membershipId: best.membershipId });
+  else if (!p.crossSaveOverride && c.length > 1){
     const last = await Promise.all(c.map(m => api("/Destiny2/" + m.membershipType + "/Profile/" + m.membershipId + "/?components=100")
       .then(r => Date.parse(((r && r.profile && r.profile.data) || {}).dateLastPlayed) || 0, () => -1)));
     p = c[last.indexOf(Math.max(...last))];

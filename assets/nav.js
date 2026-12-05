@@ -76,18 +76,27 @@
       ]
     }
   ];
-  // Which of a Bungie name's memberships holds the Destiny account (HANDOFF item 152).
-  // Cross save's primary when there is one; overridden memberships never. A name can
-  // also have several memberships without cross save, some with no Destiny account at
-  // all (kiatoki#8655: an empty Xbox one listed before the Steam one that plays), so
-  // then ask Bungie about each and take the one most recently played.
+  // Which of a Bungie name's memberships holds the Destiny account (HANDOFF items 152, 154).
+  // Cross save's primary when there is one; overridden memberships never; otherwise the
+  // one played most recently. Bungie's LinkedProfiles answers all of that in one call and
+  // also lists memberships the name search leaves out (Twisdid#9275: the search and
+  // GetMembershipsById show only an old PS4 account; LinkedProfiles also has the Steam
+  // one played yesterday). kiatoki#8655: an empty Xbox membership listed first. If that
+  // call fails, each candidate's own profile decides.
   // `api(path)` is the page's own: it returns the Response or throws.
   const msCandidates = list => { const l = (list || []).filter(m => !m.crossSaveOverride || m.crossSaveOverride === m.membershipType); return l.length ? l : (list || []); };
   const msCross = list => list.find(m => m.crossSaveOverride && m.crossSaveOverride === m.membershipType);
   window.rallyFlagPickMembershipNow = list => { const c = msCandidates(list); return msCross(c) || c[0] || null; };
   window.rallyFlagPickMembership = async (list, api) => {
-    const c = msCandidates(list), cross = msCross(c);
-    if (cross || c.length < 2) return cross || c[0] || null;
+    const c = msCandidates(list), cross = msCross(c), first = cross || c[0];
+    if (!first) return null;
+    try {
+      const r = await api("/Destiny2/" + first.membershipType + "/Profile/" + first.membershipId + "/LinkedProfiles/?getAllMemberships=true");
+      const ps = ((r && r.profiles) || []).filter(p => !p.isOverridden && p.membershipId);
+      const best = ps.find(p => p.isCrossSavePrimary) || ps.sort((a, b) => (Date.parse(b.dateLastPlayed) || 0) - (Date.parse(a.dateLastPlayed) || 0))[0];
+      if (best) return Object.assign({}, first, { membershipType: best.membershipType, membershipId: best.membershipId, crossSaveOverride: best.isCrossSavePrimary ? best.membershipType : 0 });
+    } catch (e){}
+    if (cross || c.length < 2) return first;
     const last = await Promise.all(c.map(m => api("/Destiny2/" + m.membershipType + "/Profile/" + m.membershipId + "/?components=100")
       .then(r => Date.parse(((r && r.profile && r.profile.data) || {}).dateLastPlayed) || 0, () => -1)));
     return c[last.indexOf(Math.max(...last))];
@@ -95,8 +104,7 @@
   // Suggestion buttons: ' data-ms="1-id,3-id"' when there's a choice to make on click.
   window.rallyFlagMembershipChoice = list => { const c = msCandidates(list); return !msCross(c) && c.length > 1 ? ' data-ms="' + c.map(m => m.membershipType + "-" + m.membershipId).join(",") + '"' : ""; };
   window.rallyFlagPickChip = async (b, api) => {
-    if (!b.dataset.ms) return b.dataset.p;
-    const m = await window.rallyFlagPickMembership(b.dataset.ms.split(",").map(x => { const [t, id] = x.split("-"); return { membershipType: +t, membershipId: id, crossSaveOverride: 0 }; }), api);
+    const m = await window.rallyFlagPickMembership((b.dataset.ms || b.dataset.p).split(",").map(x => { const [t, id] = x.split("-"); return { membershipType: +t, membershipId: id, crossSaveOverride: 0 }; }), api);
     return m.membershipType + "-" + m.membershipId;
   };
   // The Locker is live everywhere (launched 2026-10-28). Pages that link

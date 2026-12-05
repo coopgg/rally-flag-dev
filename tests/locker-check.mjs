@@ -1799,9 +1799,13 @@ await section("Wrapped", async () => {
     const api = async path => { if (/\/1\/Profile\/11\//.test(path)) throw new Error("DestinyAccountNotFound"); return { profile: { data: { dateLastPlayed: /\/3\//.test(path) ? "2026-11-30T00:00:00Z" : "2024-01-01T00:00:00Z" } } }; };
     const a = await window.rallyFlagPickMembership(list, api);
     const cross = window.rallyFlagPickMembershipNow([{ membershipType: 1, membershipId: "11", crossSaveOverride: 3 }, { membershipType: 3, membershipId: "33", crossSaveOverride: 3 }]);
-    return [a.membershipId, cross.membershipId, window.rallyFlagMembershipChoice(list)];
+    // A membership the name search hides (Twisdid#9275: only an old PS4 account listed; LinkedProfiles also has Steam).
+    const hidden = await window.rallyFlagPickMembership([{ membershipType: 2, membershipId: "22", crossSaveOverride: 0 }], async path => {
+      if (/\/2\/Profile\/22\/LinkedProfiles\//.test(path)) return { profiles: [{ membershipType: 2, membershipId: "22", dateLastPlayed: "2023-09-02T00:00:00Z" }, { membershipType: 3, membershipId: "33", dateLastPlayed: "2026-12-05T00:00:00Z" }, { membershipType: 1, membershipId: "11", isOverridden: true, dateLastPlayed: "2026-12-06T00:00:00Z" }] };
+      throw new Error("unexpected " + path); });
+    return [a.membershipId, cross.membershipId, window.rallyFlagMembershipChoice(list), hidden.membershipType + "-" + hidden.membershipId];
   });
-  check("lookups: a name with several accounts and no cross save picks the one Destiny knows, played last; cross save's primary otherwise", picked[0] === "33" && picked[1] === "33" && / data-ms="1-11,3-33,2-22"/.test(picked[2]), JSON.stringify(picked));
+  check("lookups: a name with several accounts and no cross save picks the one Destiny knows, played last (hidden ones too, from LinkedProfiles); cross save's primary otherwise", picked[0] === "33" && picked[1] === "33" && / data-ms="1-11,3-33,2-22"/.test(picked[2]) && picked[3] === "3-33", JSON.stringify(picked));
   check("wrapped: two players looked up in one browser each get their own weapons from a shared run", two[0] === "gun11 500" && two[1] === "gun22 300" && two[2] === 1, JSON.stringify(two));
   check("wrapped: weapons merge versions by name (Timelost) and count every activity (a strike's Sunshot leads)", /^Sunshot\s*400 kills\s*Fatebringer\s*350 kills/.test(guns.trim()) && /every activity/.test(await p.textContent("#wr-h-guns ~ .wr-note")), guns);
   // The share cards: a scroll-snap row of the card in all 9 themes, starting on Solar whatever the site theme.
