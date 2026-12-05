@@ -107,6 +107,34 @@
     const m = await window.rallyFlagPickMembership((b.dataset.ms || b.dataset.p).split(",").map(x => { const [t, id] = x.split("-"); return { membershipType: +t, membershipId: id, crossSaveOverride: 0 }; }), api);
     return m.membershipType + "-" + m.membershipId;
   };
+  // Under a looked-up player's name: every account on their Bungie name, with its
+  // platform, when there is more than one to choose from (HANDOFF item 155). From
+  // LinkedProfiles (overridden cross-save accounts left out), newest first; each links
+  // to the same page for that account. `p` is "type-id"; one request per account,
+  // however often the page redraws its header.
+  const ACCOUNT_KINDS = { 1: ["Xbox", "xboxLiveLogo"], 2: ["PlayStation", "psnLogo"], 3: ["Steam", "steamLogo"], 5: ["Stadia", "stadiaLogo"], 6: ["Epic Games", ""], 10: ["Demon", ""] };
+  const accountJobs = new Map();
+  window.rallyFlagAccounts = (h, p, api) => {
+    if (!h || !/^\d+-\d+$/.test(p || "")) return;
+    const [type, id] = p.split("-");
+    if (!accountJobs.has(p)) accountJobs.set(p, api("/Destiny2/" + type + "/Profile/" + id + "/LinkedProfiles/?getAllMemberships=true")
+      .then(r => ((r && r.profiles) || []).filter(x => !x.isOverridden && x.membershipId), () => []));
+    accountJobs.get(p).then(ps => {
+      const next = h.nextElementSibling;
+      if (ps.length < 2 || !h.isConnected || (next && next.classList.contains("rf-accounts"))) return;
+      const when = d => { const t = new Date(d); if (isNaN(t)) return ""; const days = (Date.now() - t) / 864e5;
+        return days < 1 ? "played today" : days < 2 ? "played yesterday" : "played " + t.toLocaleDateString("en-US", t.getFullYear() === new Date().getFullYear() ? { month: "short", day: "numeric" } : { month: "short", year: "numeric" }); };
+      const href = k => { const u = new URL(location.href); u.searchParams.set("p", k); return u.pathname.split("/").pop() + u.search; };
+      const nav = document.createElement("nav");
+      nav.className = "rf-accounts"; nav.setAttribute("aria-label", "Accounts on this Bungie name");
+      nav.innerHTML = '<span class="rf-accounts-label">Accounts on this name</span>' + ps.slice().sort((a, b) => (Date.parse(b.dateLastPlayed) || 0) - (Date.parse(a.dateLastPlayed) || 0)).map(x => {
+        const k = x.membershipType + "-" + x.membershipId, [label, icon] = ACCOUNT_KINDS[x.membershipType] || ["Account", ""];
+        return '<a href="' + href(k) + '"' + (k === p ? ' aria-current="page"' : "") + ">" + (icon ? '<img src="https://www.bungie.net/img/theme/bungienet/icons/' + icon + '.png" alt="" width="16" height="16">' : "") +
+          label + (x.dateLastPlayed ? '<span class="rf-accounts-when">' + when(x.dateLastPlayed) + "</span>" : "") + "</a>";
+      }).join("");
+      h.insertAdjacentElement("afterend", nav);
+    });
+  };
   // The Locker is live everywhere (launched 2026-10-28). Pages that link
   // into it (God Rolls) ask this; returning false again would hide it.
   window.rallyFlagHasLocker = () => true;

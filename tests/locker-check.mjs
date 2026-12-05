@@ -1763,6 +1763,9 @@ await section("Wrapped", async () => {
   await ctx.route(new RegExp("/Profile/" + P + "/\\?components=100$"), r => r.fulfill(ok({ profile: { data: { userInfo: { bungieGlobalDisplayName: "Wrapguard", bungieGlobalDisplayNameCode: 7 } } } })));
   await ctx.route(new RegExp("/Account/" + P + "/Stats/\\?groups=1"), r => r.fulfill(ok({ characters: [{ characterId: C1, deleted: false }, { characterId: C2, deleted: false }] })));
   await ctx.route(/\/Character\/(\d+)\/Stats\/Activities\/\?mode=(\d+)/, r => { const [, c, m] = r.request().url().match(/Character\/(\d+)\/Stats\/Activities\/\?mode=(\d+)/); r.fulfill(ok({ activities: (c === C2 ? HIST[c + ":" + m] : HIST[m]) || [] })); });
+  // Two accounts on the name (no cross save): the switcher under the name lists both, newest first.
+  await ctx.route(new RegExp("/Profile/" + P + "/LinkedProfiles/"), r => r.fulfill(ok({ profiles: [{ membershipType: 2, membershipId: "4611686018400000770", dateLastPlayed: "2023-09-02T00:00:00Z" },
+    { membershipType: 3, membershipId: P, dateLastPlayed: "2026-12-01T00:00:00Z" }, { membershipType: 1, membershipId: "4611686018400000771", isOverridden: true, dateLastPlayed: "2026-12-02T00:00:00Z" }] })));
   await ctx.route(/PostGameCarnageReport\/(\d+)\//, r => { const x = PGCR[r.request().url().match(/Report\/(\d+)\//)[1]]; r.fulfill(x ? ok(x) : { status: 404, body: "{}" }); });
   await ctx.route(/DestinyInventoryItemDefinition\/5678\//, r => r.fulfill(ok({ displayProperties: { name: "Sunshot", icon: "/common/destiny2_content/icons/y.jpg" }, inventory: { tierTypeName: "Exotic" } })));
   await ctx.route(/DestinyInventoryItemDefinition\/1234\//, r => r.fulfill(ok({ displayProperties: { name: "Fatebringer (Timelost)", icon: "/common/destiny2_content/icons/x.jpg" }, inventory: { tierTypeName: "Legendary" } })));
@@ -1771,6 +1774,10 @@ await section("Wrapped", async () => {
   await p.click("#wr-form button[type=submit]");
   await p.waitForSelector("#wr-h-low", { timeout: 20000 });
   await p.waitForTimeout(300);
+  await p.waitForSelector(".rf-accounts", { timeout: 10000 }).catch(() => {});
+  const accts = await p.evaluate(() => [...document.querySelectorAll(".rf-accounts a")].map(a => [a.textContent.replace(/\s+/g, " ").trim(), a.getAttribute("href"), a.getAttribute("aria-current")]));
+  check("accounts: a name with two accounts lists both under the name (Steam current, then PlayStation; overridden left out), each linking to its own Wrapped",
+    accts.length === 2 && /^Steam/.test(accts[0][0]) && accts[0][2] === "page" && /wrapped\.html\?p=3-4611686018400000777$/.test(accts[0][1]) && /^PlayStation\s*·?\s*played Sep 2023/.test(accts[1][0]) && /p=2-4611686018400000770/.test(accts[1][1]) && !accts[1][2], JSON.stringify(accts));
   check("wrapped: looks the player up and puts them in the address", /\?p=3-4611686018400000777$/.test(p.url()) && (await p.textContent("#wr-name")) === "Wrapguard#0007");
   check("wrapped: counts only this year's finished clears (2 raids, 1 dungeon)", /^2\s*clears/.test((await p.textContent("#wr-h-raids + .wr-big")).trim()) && /^1\s*clear/.test((await p.textContent("#wr-h-dungeons + .wr-big")).trim()));
   check("wrapped: the year's clears by raid, linked to the guide", await p.locator('.wr-bars a[href="raid-vault-of-glass.html"]').count() === 1);

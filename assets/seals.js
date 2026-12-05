@@ -136,6 +136,7 @@
       '<div class="sl-filters" role="group" aria-label="Show">' + [["progress", "In progress"], ["done", "Done"], ["all", "All"]].map(([k, t]) => '<button type="button" class="sl-chip" data-filter="' + k + '" aria-pressed="' + (filter === k) + '">' + t + "</button>").join("") + "</div>" +
       '<h2 class="sl-h">Seals</h2>' + (cur.length ? '<ul class="sl-grid">' + cur.map(cardHtml).join("") + "</ul>" : '<p class="sl-none">None here.</p>') +
       (legacy.length ? '<h2 class="sl-h">Legacy seals</h2>' + (leg.length ? '<ul class="sl-grid">' + leg.map(cardHtml).join("") + "</ul>" : '<p class="sl-none">None here.</p>') : "");
+    window.rallyFlagAccounts($("sl-name"), p, api);
   }
   async function show(p, push){
     const m = /^(\d+)-(\d+)$/.exec(p || "");

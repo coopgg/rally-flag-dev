@@ -539,6 +539,7 @@
       const r = await report(m[1], m[2]);
       if (job !== loading) return;
       render(r, m[1], m[2]);
+      window.rallyFlagAccounts($("rr-name"), p, api);
       badges(m[1], m[2], job);
       const h = $("rr-name"); if (h && push) h.focus();
     } catch (e){

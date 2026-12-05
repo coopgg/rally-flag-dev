@@ -189,6 +189,7 @@
 
     h += '<p class="wr-foot">From Bungie\'s public stats for ' + r.year + ". Percentages compare you with other players looked up here; no names are kept.</p>";
     $("wr-out").innerHTML = h;
+    window.rallyFlagAccounts($("wr-name"), r.player.type + "-" + r.player.id, api);
     const live = $("wr-live"); live.textContent = ""; setTimeout(() => { live.textContent = name + ": " + r.title.title + ". " + plural(r.raids.clears, "raid clear", "raid clears") + ", " + plural(r.dungeons.clears, "dungeon clear", "dungeon clears") + ", " + plural(r.hours, "hour", "hours") + "."; }, 50);
   }
 

@@ -427,6 +427,7 @@
       const r = await load(m[1], m[2]);
       if (job !== loading) return;
       render(r, m[1], m[2]);
+      window.rallyFlagAccounts($("rr-name"), p, api);
       const h = $("rr-name"); if (h && push) h.focus();
     } catch (e){
       if (job === loading) say('<p class="rr-status error">Couldn\'t load this player (' + esc(e.message) + ").</p>");
