@@ -152,6 +152,7 @@
   .info-body p{ margin:0 0 14px; }
   .info-body p:last-child{ margin-bottom:0; }
   .info-body strong{ color:var(--text); }
+  .info-body a, .faq-a a{ color:var(--accent-text); text-decoration:underline; text-underline-offset:2px; }
 
   .twitch-player-wrap{
     position:relative; width:100%; aspect-ratio:16/9; border-radius:8px; overflow:hidden;
@@ -263,18 +264,12 @@
   </div>
 
   <div class="info-block">
-    <div class="info-label">Overview</div>
+    <div class="info-label">Who makes this</div>
     <div class="info-body">
-      <p>Rally Flag pulls together everything we keep looking up while playing and streaming Destiny 2, so it lives in one place instead of a dozen scattered tabs.</p>
-    </div>
-  </div>
-
-  <div class="info-block">
-    <div class="info-label">About Us</div>
-    <div class="info-body">
-      <p>We're the people behind Rally Flag — not a company, just a few of us who got tired of digging through a dozen sites every raid night, so we built the tool we actually wanted.</p>
-      <p>Everything here comes from our own playtime and our own runs: the rolls we chase, the builds we actually use, the puzzle solutions we've verified ourselves. When we're not sure about a mechanic, we don't guess. We test it, or we leave it out until we can.</p>
-      <p>Raid smarter, not harder is more than a tagline to us. No gatekeeping, no "read the guide or get left behind" — whether it's your first raid ever or your five-hundredth, we'd rather teach you something than watch you struggle.</p>
+      <p>Rally Flag is made by <a href="https://www.twitch.tv/coopgg_" target="_blank" rel="noopener">CoopGG<span class="sr-only"> on Twitch (opens in a new tab)</span></a> and a few friends who raid every week and stream it. We built it so raid night needs one tab instead of a dozen.<span id="site-proof"></span></p>
+      <p>Everything here comes from our own runs: the rolls we chase, the builds we use, the puzzle solutions we've checked ourselves. When we're not sure about a mechanic, we test it or leave it out.</p>
+      <p>No gatekeeping. Whether it's your first raid or your five-hundredth, we'd rather teach you something than watch you struggle.</p>
+      <p>Found a mistake, or stuck on an encounter? <a href="https://discord.gg/9rp2QAfNZs" target="_blank" rel="noopener">Ask us in the Discord<span class="sr-only"> (opens in a new tab)</span></a>.</p>
     </div>
   </div>
 
@@ -328,7 +323,7 @@
       </div>
       <div class="faq-card panel-card">
         <div class="faq-q">Something looks wrong? What do I do?</div>
-        <div class="faq-a">Let us know. We'd rather fix a mistake than leave it up, and we don't publish anything we haven't been able to verify.</div>
+        <div class="faq-a">Tell us in the <a href="https://discord.gg/9rp2QAfNZs" target="_blank" rel="noopener">Discord<span class="sr-only"> (opens in a new tab)</span></a>. We'd rather fix a mistake than leave it up, and we don't publish anything we haven't been able to verify.</div>
       </div>
       <div class="faq-card panel-card">
         <div class="faq-q">Is it free?</div>
@@ -366,6 +361,9 @@
 })();
 (function(){
   const F = window.FeaturedRotationData, RAIDS = window.ActivityIndex.raids, DUNGEONS = window.ActivityIndex.dungeons;
+  // Real counts as proof of depth (HANDOFF item 162), from the same index.
+  { const all = RAIDS.concat(DUNGEONS), enc = all.reduce((n, a) => n + (a.encounterCount || 0), 0);
+    document.getElementById("site-proof").textContent = " So far that's " + all.length + " raid and dungeon guides covering " + enc + " encounters."; }
   const featured = F.featuredForWeek(F.currentWeekIndex());
   // Only the rotating picks: The Desert Perpetual and Equilibrium are
   // featured every week, so players know (owner, HANDOFF item 159).

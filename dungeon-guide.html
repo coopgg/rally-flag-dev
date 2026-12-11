@@ -64,10 +64,14 @@
 <link rel="stylesheet" href="assets/theme.css">
 <style>
   section{ max-width:760px; margin:44px auto 0; padding:0 24px 90px; }
+  /* A person to ask (HANDOFF item 162), under the guide. */
+  #content{ padding-bottom:0; }
+  .guide-help{ max-width:760px; margin:48px auto 0; padding:0 24px 90px; font-size:15px; color:var(--text-dim); }
+  .guide-help a{ color:var(--accent-text); text-decoration:underline; text-underline-offset:2px; }
   .block{ padding:26px 28px; margin-bottom:16px; }
   /* Phones: less side padding so 16px guide text keeps a usable line length. */
   @media (max-width:560px){
-    section{ padding-left:16px; padding-right:16px; }
+    section, .guide-help{ padding-left:16px; padding-right:16px; }
     .block{ padding:22px 18px; }
   }
   .block-label{
@@ -153,6 +157,8 @@
 </div>
 
 <section id="content"></section>
+
+<p class="guide-help">Stuck on an encounter, or think something here is wrong? <a href="https://discord.gg/9rp2QAfNZs" target="_blank" rel="noopener">Ask us in the Rally Flag Discord<span class="sr-only"> (opens in a new tab)</span></a>.</p>
 
 </main>
 

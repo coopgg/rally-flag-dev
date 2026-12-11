@@ -255,6 +255,24 @@ Next promotion range starts at `ed12986`. Before promoting, run `SITE_ROOT=<prod
     "Open the guide" is the only filled button above the fold. The
     `<title>`, description and og tags are unchanged.
 
+162. **A real person, proof and a way to reach us** (2026-12-11, sell-ready
+    research). Home's "Overview" and "About Us" blocks are now one "Who
+    makes this": made by CoopGG (Twitch link) and friends; real counts from
+    activity-index.js ("22 raid and dungeon guides covering 105
+    encounters", computed, so they stay true); the slogan line ("Raid
+    smarter, not harder is more than a tagline") is gone; and "Found a
+    mistake, or stuck on an encounter? Ask us in the Discord". The FAQ's
+    "Something looks wrong?" said "Let us know" with no way to; it now
+    links the Discord. Every raid/dungeon guide ends with "Stuck on an
+    encounter, or think something here is wrong? Ask us in the Rally Flag
+    Discord" (templates; guides rebuilt and prerendered). Not done, for the
+    owner: credits for contributors such as Magic or brick (naming
+    players needs their OK; the site keeps no player names), a Discord
+    member count (Discord's invite API isn't reachable from here, and a
+    hand-typed number goes stale), and whether to keep the "Not Done With
+    Destiny" block (Bungie's Sept 2026 news; it reads as backstory on the
+    Home page).
+
 ## Rescan items (all done and live)
 
 5. Done — see table above.
