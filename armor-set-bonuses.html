@@ -360,7 +360,7 @@
       <span class="mixer-suggestions-label">Suggested Combos</span>
       <span class="mixer-category-chevron">&#9656;</span>
     </summary>
-    <div class="mixer-suggestions-sub">Every 2-piece pairing our own keyword tags flag, grouped by what they share — tap one to load it into the picker above.</div>
+    <div class="mixer-suggestions-sub">Every 2-piece pairing our own keyword tags flag, grouped by what they share. Tap one to load it into the picker above.</div>
     <div id="mixer-suggestions"></div>
   </details>
 </div>
@@ -409,7 +409,7 @@ Pick two 2-piece bonuses from different sets (4 of your 5 armor slots) to see th
 <div id="mixer-results">Pick a 2-piece bonus above to see it.</div>
 <strong>Suggested Combos</strong>
 ▸
-Every 2-piece pairing our own keyword tags flag, grouped by what they share — tap one to load it into the picker above.
+Every 2-piece pairing our own keyword tags flag, grouped by what they share. Tap one to load it into the picker above.
 <div id="mixer-suggestions"><strong>Damage Resistance (36)
 ▸</strong>
 <strong>Healing (21)
@@ -1585,7 +1585,7 @@ While you have stacks of Untold Greed, Orbs of Power and Elemental pickups provi
     });
     const sharedRows = sharedEffectMatches(pick1, pick2).map(tag =>
       '<div class="mixer-keyword-row">' + pick1.bonusName + ' and ' + pick2.bonusName +
-      ' both grant <span class="mixer-keyword-arrow">' + tagLabel(tag) + '</span> — different triggers, same effect.</div>'
+      ' both grant <span class="mixer-keyword-arrow">' + tagLabel(tag) + '</span>. Different triggers, same effect.</div>'
     );
     const rows = chainRows.concat(sharedRows);
     return (
@@ -1593,7 +1593,7 @@ While you have stacks of Untold Greed, Orbs of Power and Elemental pickups provi
         '<div class="mixer-keywords-label">Shared Keywords</div>' +
         (rows.length
           ? rows.join("")
-          : '<div class="mixer-keyword-row mixer-keyword-none">No direct keyword overlap between these two — nothing stops you running them together, they just don’t feed into each other.</div>') +
+          : '<div class="mixer-keyword-row mixer-keyword-none">No direct keyword overlap between these two. Nothing stops you running them together, they just don’t feed into each other.</div>') +
       '</div>'
     );
   }
@@ -1681,7 +1681,7 @@ While you have stacks of Untold Greed, Orbs of Power and Elemental pickups provi
       if (set.slug === excludeSlug) return;
       const opt = document.createElement("option");
       opt.value = set.slug;
-      opt.textContent = set.name + " — " + set.two[0];
+      opt.textContent = set.name + ": " + set.two[0];
       selectEl.appendChild(opt);
     });
 
@@ -1714,7 +1714,7 @@ While you have stacks of Untold Greed, Orbs of Power and Elemental pickups provi
     if (pick2) html += mixerKeywordsHtml(pick1, pick2);
 
     const usedSlots = pick2 ? 4 : 2;
-    html += '<div class="mixer-flex-note">' + usedSlots + ' of 5 armor slots committed — the rest is open for an exotic, a crafted class item, or whatever else you want to run.</div>';
+    html += '<div class="mixer-flex-note">' + usedSlots + ' of 5 armor slots committed. The rest is open for an exotic, a crafted class item, or whatever else you want to run.</div>';
     mixerResultsEl.innerHTML = html;
   }
 

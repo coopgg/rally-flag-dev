@@ -31,8 +31,7 @@ const ALLOWED = {
   "marquee": { why: "Distortions' HUD shine sweep: owner's call (HANDOFF item 160 asks)", files: ["distortions.html"] },
   "pulsing-dot": { why: "Locker farming button: the dot pulses only while farming is running (real status)", files: ["locker.html"] },
   "repeating-stripes-gradient": { why: "stat bars split into 10 segments like the game's", files: ["locker.html", "weapons.html"] },
-  "side-tab": { why: "Locker search suggestions: selected row marker", files: ["locker.html"] },
-  "em-dash-overuse": { why: "covered by the em dash ratchet below (copy pass, HANDOFF item 160)" }
+  "side-tab": { why: "Locker search suggestions: selected row marker", files: ["locker.html"] }
 };
 
 // Rally Flag's own never-again rules: [name, regexp, where]
@@ -50,7 +49,7 @@ const RULES = [
 const RATCHET = {
   "→ arrows": { re: /→|&rarr;|\\u?2192/g, max: 12 },
   "\" · \" meta separators": { re: / · | &middot; | \\u00b7 /g, max: 185 },
-  "em dashes": { re: /—|&mdash;|\\u2014/g, max: 292 }
+  "em dashes": { re: /—|&mdash;|\\u2014/g, max: 162 }
 };
 
 let failed = 0;

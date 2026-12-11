@@ -31,13 +31,13 @@ window.RaidsData = (function(){
           ],
           wipe:"Standing on the wrong section of a plate when it explodes kills you instantly, and failing to reach a safe room before Kalli's wipe attack fires kills the whole team. Stepping onto a plate that doesn't actually match a symbol currently in the center also spawns an Ogre instead of clearing anything, so double check you've got the right plate before committing to it." },
         { name:"Shuro Chi, the Corrupted",
-          objective:"Break Shuro Chi's shield with a laser weapon, damage her, and interrupt her wipe attack — twice per level across three levels — then solve a picture puzzle each time before the four-minute timer runs out.",
+          objective:"Break Shuro Chi's shield with a laser weapon, damage her, and interrupt her wipe attack (twice per level across three levels), then solve a picture puzzle each time before the four-minute timer runs out.",
           roles:"Three players handle the laser weapon together; others rotate through picking up the item dropped by Eye of Riven, a special Taken Captain, to interrupt her wipe attack (the same player can't reuse it right away) and solving the puzzle room.",
           steps:[
             "Push forward and clear enemies until you reach Shuro Chi, then defeat Eye of Riven, a special Taken Captain that drops the item needed to interrupt her wipe attack.",
             "Pick up the laser-type weapon, get into position, and form a triangle of laser fire with your team to strip her shield.",
             "Damage her until a chunk of health is removed, then have the item-holder use their ability the moment she starts her wipe attack to interrupt it.",
-            "Repeat the shield-break-and-damage cycle a second time on the same level — since the interrupt item can't be reused right away, hand it off to a different player this round.",
+            "Repeat the shield-break-and-damage cycle a second time on the same level. Since the interrupt item can't be reused right away, hand it off to a different player this round.",
             "Enter the puzzle room, split up to man the floor buttons, and recreate each picture in sequence to reset the timer.",
             "Climb up to the next level and repeat the entire process: three levels total, each needing two damage windows and one puzzle."
           ],
@@ -46,8 +46,8 @@ window.RaidsData = (function(){
           objective:"Collect a set of Taken Strength orbs before the boss reaches full power, then damage his exposed back while managing who's allowed to carry what.",
           roles:"Split into two groups covering each side of the arena; each group has its own dedicated player responsible for rescuing anyone who gets locked down.",
           steps:[
-            "Collect Taken Strength orbs that spawn around the arena before Morgeth absorbs them. Each player can safely hold two at once — a third kills you instantly, there's no freeze chance at that point.",
-            "At two stacks, a player can instead get hit with Umbral Enervation and frozen in place. A player with zero stacks of their own needs to kill Eye of Riven, a special Taken Captain, grab the item it drops, and use it to cleanse them — cleansing transfers the trapped player's two stacks onto you, so going in already holding any is how you kill yourself instead. The freed player can then start collecting again from zero.",
+            "Collect Taken Strength orbs that spawn around the arena before Morgeth absorbs them. Each player can safely hold two at once. A third kills you instantly, there's no freeze chance at that point.",
+            "At two stacks, a player can instead get hit with Umbral Enervation and frozen in place. A player with zero stacks of their own needs to kill Eye of Riven, a special Taken Captain, grab the item it drops, and use it to cleanse them. Cleansing transfers the trapped player's two stacks onto you, so going in already holding any is how you kill yourself instead. The freed player can then start collecting again from zero.",
             "Once every orb is collected, group up and unload damage on Morgeth's exposed back.",
             "Watch for homing projectiles during the damage phase and shoot them down before they connect.",
             "When Morgeth's power meter gets close to full, the same item must be used on him directly to interrupt the wipe and keep the damage phase going."
@@ -58,12 +58,12 @@ window.RaidsData = (function(){
           roles:"Three players each hold down one room and read out their symbols; whoever kills the right enemy carries the cleansing energy to the correct lock.",
           steps:[
             "Stand on the three locks at once to reveal symbols, then call out your center symbol and figure out which other room has a matching duplicate.",
-            "Kill Eye of Riven, the special Taken Captain that spawns, to claim the item it drops, which grants either Penumbra or Antumbra — this tells you whether the matching lock needs to be cleansed on the left-duplicate or right-duplicate side.",
+            "Kill Eye of Riven, the special Taken Captain that spawns, to claim the item it drops, which grants either Penumbra or Antumbra. This tells you whether the matching lock needs to be cleansed on the left-duplicate or right-duplicate side.",
             "Carry that Penumbra or Antumbra energy through the connecting tunnels to the correct lock and cleanse it.",
             "Repeat until all three locks are cleared, which opens a beam of light and restarts the whole process.",
             "Do this a total of three times to fully open the vault door."
           ],
-          wipe:"Using the wrong energy type — Penumbra or Antumbra — on a lock kills you and anyone nearby, and letting an enemy Knight reach and strike an active lock wipes the team. This is a math-and-communication encounter more than a combat one." },
+          wipe:"Using the wrong energy type (Penumbra or Antumbra) on a lock kills you and anyone nearby, and letting an enemy Knight reach and strike an active lock wipes the team. This is a math-and-communication encounter more than a combat one." },
         { name:"Riven of a Thousand Voices",
           objective:"Split into two rooms to cleanse symbols and call out Riven's glowing eyes, repeat that on a second floor, then finish with a long multi-stage damage sequence.",
           roles:"Two teams of three cover separate rooms early on; later, the whole team works together calling out and remembering assigned eyes.",
@@ -110,9 +110,9 @@ window.RaidsData = (function(){
           roles:"Rotate around the map clockwise as a group, leaving exactly one defender at each relay beyond the first (which starts with two); the two players freed up once the last corner is secured float between posts to help and refresh Enlightenment.",
           steps:[
             "Kill the enemies in the center to start the fight.",
-            "Push clockwise as a group, clearing each relay, tethering it for Enlightenment, then leaving one player behind to defend it before the rest move to the next — the first relay keeps two players, and the last two players free up to float once the final corner is secured.",
+            "Push clockwise as a group, clearing each relay, tethering it for Enlightenment, then leaving one player behind to defend it before the rest move to the next. The first relay keeps two players, and the last two players free up to float once the final corner is secured.",
             "Repeat until all four corner relays are active and defended.",
-            "Once all four are up, each one is assaulted by its own group of flying enemies — defenders and floaters clear them using Enlightenment to break their shields.",
+            "Once all four are up, each one is assaulted by its own group of flying enemies. Defenders and floaters clear them using Enlightenment to break their shields.",
             "Once every relay has survived its assault, the center opens up, and everyone regroups there to defend one final relay until the encounter ends."
           ],
           wipe:"Losing a relay to enemies while it's undefended forces you to reclaim it from scratch. It's not an instant wipe, but it can snowball into one if multiple points fall at once, so don't leave a relay with zero defenders for long." },
@@ -212,7 +212,7 @@ window.RaidsData = (function(){
             "Everyone focuses Taniks' wings to knock loose Nuclear Cores, then two players carry them toward the correct buckets.",
             "Swap a Nuclear Core to a fresh carrier before the radiation debuff maxes out on whoever's holding it.",
             "The Suppressor moves under three drones in sequence, stunning Taniks each time so the cores can actually be deposited.",
-            "The Operator frees any core carrier who gets trapped in a barrier during this process. The third time the Suppressor stuns Taniks, a buff gets disabled at random — swap it to a new player using the terminal.",
+            "The Operator frees any core carrier who gets trapped in a barrier during this process. The third time the Suppressor stuns Taniks, a buff gets disabled at random. Swap it to a new player using the terminal.",
             "Repeat until four cores are deposited, at which point Taniks moves to the center for a damage phase: jump past the outer ring but stay inside the inner one to deal damage.",
             "Repeat the whole core-and-damage cycle until his final health chunk, when he starts teleporting around the arena, then chase him down and finish the fight."
           ],
@@ -293,7 +293,7 @@ window.RaidsData = (function(){
             "The Relic holder rushes into whichever portal has the Praetorian, breaks its shield, then drops the Relic for the player already inside to pick up.",
             "That player carries the Relic back out and across to the opposite portal, where the process repeats.",
             "Watch the sync plates: if a Minotaur reaches one, it shuts that portal down until it's cleared.",
-            "Additional Gatekeepers can respawn in the middle of the room and lock both portals again — kill them to reopen things and keep the rotation going.",
+            "Additional Gatekeepers can respawn in the middle of the room and lock both portals again. Kill them to reopen things and keep the rotation going.",
             "Once enough Praetorians are cleared this way, a Conflux appears in the main room. Regroup there and defend it, including a few Wyverns that show up near the end, until the encounter ends."
           ],
           wipe:"The Relic can only pass through one portal at a time before it has to be dropped for someone else to carry. Holding it too long, or losing the Relic holder mid-handoff, stalls the whole rotation." },
@@ -329,14 +329,14 @@ window.RaidsData = (function(){
           wipe:"The darkness debuff kills you outright if it maxes out, so don't wander too far from the payload for too long." },
         { name:"Acquisition",
           objective:"Identify a hidden three-symbol code for each of three obelisks by clearing rooms and reading callouts, then shoot the right symbols before the room's own meter forces a wipe.",
-          roles:"Split into pairs, one pair per obelisk, but treat the three obelisks as one shared puzzle — the code your team pieces together might end up matching a different obelisk than the one that revealed it. Once an obelisk has taken its code, it's done for the rest of the encounter unless the team wipes, so by the third round you already know which one is left.",
+          roles:"Split into pairs, one pair per obelisk, but treat the three obelisks as one shared puzzle. The code your team pieces together might end up matching a different obelisk than the one that revealed it. Once an obelisk has taken its code, it's done for the rest of the encounter unless the team wipes, so by the third round you already know which one is left.",
           steps:[
             "Shoot the central crystal to start the encounter and get the doors moving.",
             "Watch the reference pillars: one lights up to show which side of the room an enemy is spawning on, and defeating it reveals which room to enter.",
             "Clear the enemies inside that room, which reveals a matching pair of symbols; a callout on the pillar tells you which of the two to remember.",
             "Repeat this two more times until a full three-symbol code is known.",
-            "Check the obelisks that haven't been cleared yet — only one of them will actually display that exact combination, even if it isn't the one that revealed it — and shoot its three symbols in quick succession.",
-            "Repeat the entire process two more times, once for each remaining obelisk — by the third round only one is left, so you just need the code."
+            "Check the obelisks that haven't been cleared yet. Only one of them will actually display that exact combination, even if it isn't the one that revealed it, and shoot its three symbols in quick succession.",
+            "Repeat the entire process two more times, once for each remaining obelisk. By the third round only one is left, so you just need the code."
           ],
           wipe:"The obelisk fills a hidden meter as the fight goes on, faster if you shoot wrong symbols or let enemies attack it. If it fills completely, the team wipes, so speed and accuracy both matter.",
           master:"On Master, the room Glyphkeepers become Overload Champions, and the Abominations that spawn during offerings become Unstoppable Champions." },
@@ -344,7 +344,7 @@ window.RaidsData = (function(){
           objective:"Stun a boss to keep him from reaching a central obelisk, collect symbols from a dark side room to unlock a damage phase, then repeat across three floors.",
           roles:"Two players keep the boss's attention and stun him, two clear enemies and support, two rotate through a dark room collecting symbols.",
           steps:[
-            "Have two players bait the boss — one gets close to trigger his slam attack, then shoots his face the moment it's exposed to stagger him, while the other shoots his back to drop him to the ground and halt his advance toward the obelisk.",
+            "Have two players bait the boss. One gets close to trigger his slam attack, then shoots his face the moment it's exposed to stagger him, while the other shoots his back to drop him to the ground and halt his advance toward the obelisk.",
             "Send the other two players in and out of a dark room one at a time, each grabbing three symbols before shooting them onto the central obelisk.",
             "Watch a stacking darkness debuff while inside the dark room. It clears once you're back outside.",
             "Once all nine symbols are collected and delivered, a damage phase begins on three rotating floor plates.",
@@ -369,16 +369,16 @@ window.RaidsData = (function(){
           objective:"Split a shared buff between players and feed it through one of the boss's attacks to build a deliverable version, bank it at the right pillar to push back his barrier, then repeat a weak-point sequence each round before damaging him and finishing with his final stand.",
           roles:"Two players dedicate themselves to splitting and re-splitting Leeching Force; two more convert it into Emanating Force and carry it to a called-out pillar; the last two clear adds and call out matching symbols.",
           steps:[
-            "Destroy the dark crystal above Rhulk's head to grant whoever shot it Leeching Force and stop a team-wide darkness debuff from stacking. If nobody's holding Leeching Force when the window runs out, he summons another crystal — let that happen three times without reaching a damage phase and the team wipes outright.",
-            "Whoever has Leeching Force stands on a specific floor marker, which spawns two crystals nearby — have teammates shoot those to split Leeching Force from the floor-stander onto the two crystal-shooters.",
-            "Have only one of those two holders deliberately take one of Rhulk's laser beams to convert their Leeching Force into Emanating Force — doing this with both at once loses the buff entirely instead of splitting it.",
-            "A smoother version of this loop: instead of converting both new holders right away, send one of them straight back to the floor marker to start the next split while the other converts into Emanating Force and carries it to the pillar. Keeping a holder already mid-split this way means the team isn't stuck waiting on a brand new symbol callout before every single pillar — it just takes tighter coordination so Leeching Force never gets dropped entirely.",
-            "Meanwhile, clear adds and kill the Glyphkeepers that spawn to reveal two sets of symbols, one visible only to players holding Leeching Force and one only to those without it — find the match and call out which of six pillars it points to.",
+            "Destroy the dark crystal above Rhulk's head to grant whoever shot it Leeching Force and stop a team-wide darkness debuff from stacking. If nobody's holding Leeching Force when the window runs out, he summons another crystal. Let that happen three times without reaching a damage phase and the team wipes outright.",
+            "Whoever has Leeching Force stands on a specific floor marker, which spawns two crystals nearby. Have teammates shoot those to split Leeching Force from the floor-stander onto the two crystal-shooters.",
+            "Have only one of those two holders deliberately take one of Rhulk's laser beams to convert their Leeching Force into Emanating Force. Doing this with both at once loses the buff entirely instead of splitting it.",
+            "A smoother version of this loop: instead of converting both new holders right away, send one of them straight back to the floor marker to start the next split while the other converts into Emanating Force and carries it to the pillar. Keeping a holder already mid-split this way means the team isn't stuck waiting on a brand new symbol callout before every single pillar. It just takes tighter coordination so Leeching Force never gets dropped entirely.",
+            "Meanwhile, clear adds and kill the Glyphkeepers that spawn to reveal two sets of symbols, one visible only to players holding Leeching Force and one only to those without it. Find the match and call out which of six pillars it points to.",
             "Deposit the Emanating Force at that pillar to push the barrier back, then repeat the whole split-convert-deposit cycle (six pillars total) until the barrier fully recedes and the stairs open.",
-            "Inside, shoot Rhulk's glaive after he stabs it into the ground to gain Leeching Force again and reveal a symbol pointing to one of four corner pillars — convert it into Emanating Force in his laser beam as before and deposit it there to expose a weak point.",
+            "Inside, shoot Rhulk's glaive after he stabs it into the ground to gain Leeching Force again and reveal a symbol pointing to one of four corner pillars. Convert it into Emanating Force in his laser beam as before and deposit it there to expose a weak point.",
             "Destroy that weak point, then repeat the glaive-convert-deposit sequence three more times until all four weak points are down and he's finally vulnerable.",
             "Damage him until he resets and goes immune, then retreat and repeat the whole weak-point sequence to force another damage window. Expect to do this a few times.",
-            "In his final stand, save your strongest abilities — he moves constantly and a darkness debuff stacks on the whole team until he's dead."
+            "In his final stand, save your strongest abilities. He moves constantly and a darkness debuff stacks on the whole team until he's dead."
           ],
           wipe:"Letting Rhulk summon a third unclaimed crystal is an instant wipe on its own, separate from the final stand's darkness debuff maxing out. Converting both holders into Emanating Force at the same time loses your progress entirely instead of splitting it, so always keep one Leeching Force holder in reserve.",
           master:"On Master, the Taken Glyphkeeper becomes an Overload Champion and the Scorn Glyphkeeper becomes an Unstoppable Champion." }
@@ -392,7 +392,7 @@ window.RaidsData = (function(){
           steps:[
             "Send one group left and one right, with one player per group responsible for grabbing the orb.",
             "Have the other two players in each group clear enemies and destroy barriers blocking the return path.",
-            "Carry the orb back to the center and deposit it at whichever statue is currently lit — the left and right orb need to land there within a few seconds of each other, so whichever side gets there first should wait on the other.",
+            "Carry the orb back to the center and deposit it at whichever statue is currently lit. The left and right orb need to land there within a few seconds of each other, so whichever side gets there first should wait on the other.",
             "Repeat for six rounds total, since orbs spawn slightly farther away each round and expire if held too long.",
             "Once all six rounds are done, clear the remaining enemies near the portal to open it."
           ],
@@ -403,7 +403,7 @@ window.RaidsData = (function(){
           roles:"Two teams of three, one per side room, each running a fixed rotation: Brand holder, plate depositor, balcony claimer.",
           steps:[
             "Send half the team to each side room.",
-            "Have one player grab the Brand of the Unraveler or Brand of the Weaver (whichever matches your side) and stand near the totem, killing enemies to build Deathsinger's Power — never leave the totem undefended, even briefly.",
+            "Have one player grab the Brand of the Unraveler or Brand of the Weaver (whichever matches your side) and stand near the totem, killing enemies to build Deathsinger's Power. Never leave the totem undefended, even briefly.",
             "Have another player clear the balcony (kill the enemy that spawns there, then the one it summons) to get the Brand Claimer buff, which lets them steal the Brand from the current holder.",
             "Once the Brand is stolen, the player who lost it heads to the center plate and stands there until their Deathsinger's Power fully drains.",
             "After draining, that same player becomes the next balcony claimer, continuing the rotation: holder, to depositor, to claimer, and back to holder again.",
@@ -432,7 +432,7 @@ window.RaidsData = (function(){
             "While that's active, other players destroy an overhead orb, which creates a Pool of Reclaimed Light on the ground.",
             "Stand in the Pool of Reclaimed Light to damage the boss's exposed weak point.",
             "Just before the aggro timer runs out, the second player takes over Golgoroth's Gaze so the first can rotate to safety.",
-            "Repeat with a new orb and pool each time the Gaze swaps, watching for Unstable Light, which will explode on whoever's affected — move away from allies once you're marked, though exploding close to the boss himself deals him a solid chunk of damage, so use it as a parting shot if you can.",
+            "Repeat with a new orb and pool each time the Gaze swaps, watching for Unstable Light, which will explode on whoever's affected. Move away from allies once you're marked, though exploding close to the boss himself deals him a solid chunk of damage, so use it as a parting shot if you can.",
             "Continue until either all the available orbs are used or the boss is defeated."
           ],
           wipe:"Failing to pass the boss's attention in time gets whoever's exposed killed, and letting too many orbs go unused across the fight eventually wipes the whole team. Both are about timing, not damage.",
@@ -444,7 +444,7 @@ window.RaidsData = (function(){
             "Stand on the glowing plate to reveal which second plate needs to be activated, forming a path across the room.",
             "The randomly chosen player crosses that path to collect a piece of the Blightguard.",
             "Repeat this three times to gather all the pieces needed.",
-            "On the third piece, the same player uses it to steal the Aura of Immortality from whichever daughter is actively shooting at the team, not the one singing — this is also around when her sister's wipe-attack timer is running out, so move quickly.",
+            "On the third piece, the same player uses it to steal the Aura of Immortality from whichever daughter is actively shooting at the team, not the one singing. This is also around when her sister's wipe-attack timer is running out, so move quickly.",
             "With the aura stolen, the whole team groups up inside it and burns down that same daughter, the one you stole the aura from, before her sister's song finishes.",
             "Repeat the entire process for the second boss."
           ],
@@ -457,12 +457,12 @@ window.RaidsData = (function(){
             "Build the path and send the selected player across to collect a piece of the Blightguard, repeating this three times as in the earlier fight.",
             "Defeat the Light-Eater Ogres that drop Corrupted Light bombs around the room, along with the Light-Eater Knights that try to disarm them.",
             "On the third piece, use it to steal the Aura of Immortality from the Vessel of Oryx.",
-            "When the boss begins his wipe attack, each assigned player must walk fully into their Corrupted Light and wait for it to arm, then sprint back to the Aura of Immortality holder's position before it detonates — anyone still outside the aura when it goes off is killed.",
+            "When the boss begins his wipe attack, each assigned player must walk fully into their Corrupted Light and wait for it to arm, then sprint back to the Aura of Immortality holder's position before it detonates. Anyone still outside the aura when it goes off is killed.",
             "With Oryx stunned, unload damage on his exposed chest.",
             "After the damage window ends, either survive a wave of extra attacks or fight through a side challenge, depending on which one triggers, then repeat the whole cycle until his health is low enough for the final stand.",
-            "In the final stand, two Light-Eater Ogres spawn and drop two more bombs instead of four — trigger them one at a time rather than together, and finish him off before you run out of chances; failing here wipes the team even while standing in the aura."
+            "In the final stand, two Light-Eater Ogres spawn and drop two more bombs instead of four. Trigger them one at a time rather than together, and finish him off before you run out of chances; failing here wipes the team even while standing in the aura."
           ],
-          wipe:"Missing the bomb detonation window during his wipe attack is an instant wipe, though triggering even just one bomb is enough to stun him and avoid that — triggering more just extends the damage window. Failing to get back into the aura before a triggered bomb detonates kills whoever's still outside it. This is one of the longest fights in the game, so pace your ammo and your patience accordingly.",
+          wipe:"Missing the bomb detonation window during his wipe attack is an instant wipe, though triggering even just one bomb is enough to stun him and avoid that. Triggering more just extends the damage window. Failing to get back into the aura before a triggered bomb detonates kills whoever's still outside it. This is one of the longest fights in the game, so pace your ammo and your patience accordingly.",
           master:"On Master, the Knights standing on the plates become Overload Taken Hobgoblins." }
       ] },
     { name:"Root of Nightmares", slug:"root-of-nightmares", art:"/img/destiny_content/pgcr/raid_root_of_nightmares.jpg", armorSlugs:["nezarecs-nightmare"], difficulties:["Normal","Master"],
@@ -501,7 +501,7 @@ window.RaidsData = (function(){
             "Find the planets that don't belong on their current side, carry them across, and swap them with a partner doing the same from the other direction.",
             "Once all mismatched planets are swapped, defeat more enemies to reveal the color pattern needed on three central plates.",
             "Carry matching planets from the sides to the correct central plate based on that pattern.",
-            "Stand on whichever plate matches the boss's current shield type to deal bonus damage, and rotate to the next one as its shield changes — the sequence always follows a pattern where whichever color appears twice among the three plates goes first and last, so you can call the full rotation order before damage even starts.",
+            "Stand on whichever plate matches the boss's current shield type to deal bonus damage, and rotate to the next one as its shield changes. The sequence always follows a pattern where whichever color appears twice among the three plates goes first and last, so you can call the full rotation order before damage even starts.",
             "Repeat the whole cycle until the boss is defeated."
           ],
           wipe:"Nothing here directly wipes the team, but failing to deal enough damage during a plate rotation means you can't cycle through all of them. Slow, correct swaps beat fast, wrong ones.",
@@ -511,7 +511,7 @@ window.RaidsData = (function(){
           roles:"Two players build the node networks; two more take turns tanking Nezarec's aggro and signaling which safe zone color is needed; everyone else keeps both lanes clear of adds.",
           steps:[
             "Assign two players to build a Light network and a Dark network simultaneously, same node logic as earlier encounters.",
-            "Have two players take turns tanking Nezarec: shoot his chest to take Nezarec's Hatred, pulling his aggro off the team and onto yourself, then shoot one of his shoulders — the color of the resulting blast tells your network builders which Refuge to prepare.",
+            "Have two players take turns tanking Nezarec: shoot his chest to take Nezarec's Hatred, pulling his aggro off the team and onto yourself, then shoot one of his shoulders. The color of the resulting blast tells your network builders which Refuge to prepare.",
             "If his wipe attack goes off before both networks are finished, take Field of Light to a completed Dark node, or Flux of Darkness to a completed Light node, to create a Light's Refuge or Darkness's Refuge matching the color his shoulder revealed, and have the team shelter in it.",
             "Once both networks are complete, group up as he's exposed and unload as much damage as possible before he goes immune.",
             "Reset and repeat: each round gives you less time before his wipe attack triggers, so move faster each time, with the tanks swapping Nezarec's Hatred back and forth to buy extra seconds.",
@@ -594,8 +594,8 @@ window.RaidsData = (function(){
           roles:"Some players clear adds in the two towers; one focuses on finishing the Swordbearer each round; several rotate through the Chalice to stay Enlightened for swords, damage, and Oversoul duty.",
           mapImage:{ url:"https://images.steamusercontent.com/ugc/2041874640882815568/256CF39CEE16D75F4738CB31718E681525F47BD5/", credit:"Map by pryanie", creditUrl:"https://www.reddit.com/r/raidsecrets/comments/16ccxr0/destiny_2_crotas_end_raid_maps_guide_loot_table/" },
           steps:[
-            "The Presence of Crota debuff blocks normal health and shield regeneration for the whole fight — the only way to heal is to hold the Chalice, so pass it around for that too, not just swords and damage.",
-            "Unlike earlier encounters, the Chalice can only be exchanged inside a roaming aura that appears at one of several fixed spots around the arena — watch for it and call out its location so whoever's charged can reach it in time.",
+            "The Presence of Crota debuff blocks normal health and shield regeneration for the whole fight. The only way to heal is to hold the Chalice, so pass it around for that too, not just swords and damage.",
+            "Unlike earlier encounters, the Chalice can only be exchanged inside a roaming aura that appears at one of several fixed spots around the arena. Watch for it and call out its location so whoever's charged can reach it in time.",
             "Clear the Hive Knights in both towers to spawn a Swordbearer in the middle door.",
             "Get Enlightened and defeat the Swordbearer to claim a Hive sword. It takes two to three swords' worth of hits to break Crota's shield.",
             "Once the shield drops, the team piles on damage until Crota resets and the round ends. Any spare Enlightened players beyond what's needed for swords and Oversoul duty can also hit him directly for a free burst of damage.",
@@ -617,14 +617,14 @@ window.RaidsData = (function(){
             "Grab the starting Resonance and deposit it in the central box to begin. This opens one wall door for the side team and one corner door for the corner team.",
             "Fight through rooms toward a Hydra blocking each team's path. Killing it unlocks the next room.",
             "Each team's path ends at an Overload Minotaur. Killing it spawns a Tormentor in the middle room.",
-            "Everyone heads to the middle to kill the Tormentor together — make sure everyone's out of the middle room before it dies, or a Hydra spawns there and traps whoever's still inside until it's killed.",
-            "Killing the Tormentor opens a new wall door and corner door. Progress through them the same way until you reach the room with the totem — that's your sending plate.",
-            "The matching receiving plate isn't just anywhere; it's in one of the two rooms adjacent to the sending plate, either the one before it or the one after.",
+            "Everyone heads to the middle to kill the Tormentor together. Make sure everyone's out of the middle room before it dies, or a Hydra spawns there and traps whoever's still inside until it's killed.",
+            "Killing the Tormentor opens a new wall door and corner door. Progress through them the same way until you reach the room with the totem. That's your sending plate.",
+            "The matching receiving plate is in one of the two rooms next to the sending plate, either the one before it or the one after.",
             "Bounce a signal between the two plates (one player sends, the other receives and sends it back) to generate Resonance on each round-trip.",
             "Collect three Resonance per player, then use them to lock the generator at the totem.",
-            "Once it's locked, a Subjugator spawns in the middle — kill it, then repeat this whole loop until all six generators are locked."
+            "Once it's locked, a Subjugator spawns in the middle. Kill it, then repeat this whole loop until all six generators are locked."
           ],
-          wipe:"Ignoring a plate that's just received a signal spawns a tough enemy in that room instead of progressing, and letting the shared timer expire wipes the team, so always have someone ready to answer a signal. You can only hold three Resonance at once, too — collecting a fourth kills you, so lock or deposit before grabbing more." },
+          wipe:"Ignoring a plate that's just received a signal spawns a tough enemy in that room instead of progressing, and letting the shared timer expire wipes the team, so always have someone ready to answer a signal. You can only hold three Resonance at once, too. Collecting a fourth kills you, so lock or deposit before grabbing more." },
         { name:"Herald of Finality",
           objective:"Shoot the blight in the center to start the fight, then cycle a buff between the center and three zones to expose and damage the boss's head and lock each zone's generator.",
           roles:"Three pairs, one per zone; one player from each pair gets called to the center to expose and damage the boss while their partner handles the zone's generator.",
@@ -633,7 +633,7 @@ window.RaidsData = (function(){
             "Clear enemies in each zone until a tougher enemy appears.",
             "At some point, one player from each pair gets Call to Reckoning and is called to the center.",
             "Those centered players watch for blights spawning in the three outer zones (where their partners stayed) and either shoot them directly or call them out so their partner can.",
-            "Once all three blights are destroyed, the boss's head becomes damageable — the centered players damage it.",
+            "Once all three blights are destroyed, the boss's head becomes damageable. The centered players damage it.",
             "Damaging the head changes their buff into one that reveals which shape their zone's generator needs. They call that out so their partner collects the opposite resonance and locks the generator.",
             "Once all three generators are locked, deposit the remaining resonance in the box at the front of the arena to start the damage phase, then repeat this whole cycle until the boss is dead."
           ],
@@ -665,7 +665,7 @@ window.RaidsData = (function(){
             "Repeat this entire loop (new players get pulled Inside, shapes get traded, both fake-wipes happen again) a total of three times before the encounter ends and the path forward opens."
           ],
           wipe:"Reviving a downed player at the wrong statue kills them again instead of helping, so don't guess: confirm the pedestal before committing. The two fake-wipes are not real wipes by themselves, but running out the ~1-minute timer on the final all-but-one revival (once Catatonic Decimation flips into Imminent End) is a genuine wipe. This encounter punishes under-communication more than almost anything else in the raid, so over-explain what you're holding and what you're missing rather than assume it's obvious.",
-          master:"On Master, the Ogre in each Inside player's isolated room becomes an Unstoppable Champion, and the Outside team's recurring Ogres do too — since who goes Inside is random, everyone should be ready to handle one." },
+          master:"On Master, the Ogre in each Inside player's isolated room becomes an Unstoppable Champion, and the Outside team's recurring Ogres do too. Since who goes Inside is random, everyone should be ready to handle one." },
         { name:"Zenith",
           objective:"Earn Glyphbreaker by standing in the Witness's telegraphed attacks to collect the matching Resonance, use it to crack a glyph, and repeat until all six are gone, then survive a long, mobile damage phase.",
           roles:"Multiple players cycle through collecting Resonance and cracking glyphs; everyone needs to react fast to the boss's periodic pattern challenge.",
@@ -697,7 +697,7 @@ window.RaidsData = (function(){
           roles:"Two pairs head into side rooms carrying a buff; two players hold the middle, clear enemies, and relay callouts.",
           steps:[
             "Defeat the tough enemies that spawn to reveal two buff plates, and send a pair to each side room.",
-            "In each side room, watch for a lit symbol over your Hydra and call it to the other room — then shoot the shield-eye position your counterpart calls back to you, not the one you saw yourself. Repeat this cross-call-and-shoot four times total.",
+            "In each side room, watch for a lit symbol over your Hydra and call it to the other room. Then shoot the shield-eye position your counterpart calls back to you, not the one you saw yourself. Repeat this cross-call-and-shoot four times total.",
             "Meanwhile, the two players in the middle read a set of markers near the central pillar, call out which one is unlit, and the side room players shoot the matching orb in a triangle above their Hydra based on that callout.",
             "Everyone regroups in the middle and clears enemies again, then the two buffed players head back into their side rooms a second time to finish the two remaining shield-eyes, followed by the large central eye on each Hydra.",
             "With every side-room eye destroyed, return to the middle and shoot the matching eyes on the main boss's shield to start the damage phase.",
@@ -736,7 +736,7 @@ window.RaidsData = (function(){
             "Stand together on a marked plate to briefly gain the ability to compare that information, then have whoever can see the ring's color confirm and destroy whichever mine is both active and matching it.",
             "Collect the Chronon it drops and repeat this multiple times to fill the hourglass, while a couple of players handle the boss's dangerous turrets in the background.",
             "Once the hourglass is full, move up to the boss's upper platform.",
-            "Up top, the same three buff types each reveal different cubes at four separate pillars — the player who can see all of them interacts with whichever cube the other two both see, and repeating this across all four pillars exposes the boss's real weak points.",
+            "Up top, the same three buff types each reveal different cubes at four separate pillars. The player who can see all of them interacts with whichever cube the other two both see, and repeating this across all four pillars exposes the boss's real weak points.",
             "With the boss vulnerable, the team unloads damage while one player keeps banking Chronons through a ring to extend the fight, avoiding hazards on the ground and from above."
           ],
           wipe:"Ignoring the boss's turrets or hazard zones during either phase gets people killed fast, and letting the shared resource run dry cuts your damage window short. This fight demands the most multitasking in the raid, so keep your assigned job simple and stick to it." }
@@ -749,7 +749,7 @@ window.RaidsData = (function(){
             "Clear the opening enemies and send a pair into each side room: one player goes inside, the other stays outside in the rotating light.",
             "The inside player sees two glowing positions and calls both to the outside player on the same side; the outside player shoots both on the entrance panel, and one of them lights up again.",
             "That final re-lit call crosses the arena: the left room's inside player shoots whatever the right room's outside player called back, and vice versa.",
-            "After both sides finish a pair of eyes, kill the three Detain Seekers that spawn above each Lens before starting the next relay — a detained inside player can't free themselves.",
+            "After both sides finish a pair of eyes, kill the three Detain Seekers that spawn above each Lens before starting the next relay. A detained inside player can't free themselves.",
             "Once Function Collapse triggers, the two middle players take the plates, read their side's single unlit node (top, left, or right), and call it to that side's inside player to destroy, while also shooting the two nodes called out by the opposite reader.",
             "Finish the remaining outer eyes and both Lens center eyes, then return to the middle and break the boss's two central shield eyes to start damage."
           ],
@@ -759,10 +759,10 @@ window.RaidsData = (function(){
           roles:"Three shooters hold Temporality and fire on cue; one climber reads capsule colors without ever taking a buff; two runners keep collecting and depositing the recorded Chronon sequence.",
           steps:[
             "Reveal the hourglass-ring color and have two runners deposit matching Chronons as a pair, three times total, to lock in a three-color sequence that repeats for the rest of the encounter.",
-            "Send exactly three players to take Temporality from the plates — never the climber — so each shooter points at one of the three fixed towers.",
+            "Send exactly three players to take Temporality from the plates (never the climber), so each shooter points at one of the three fixed towers.",
             "Start the climb; the climber reads the capsule colors and calls them in order to shooter one, two, and three, and each shooter fires at the box height matching that color on their current tower.",
             "Fire the volley together as the fourth Diastole pulse lights, jumping so the suspension doesn't interrupt the shot.",
-            "After each successful volley, Temporalities can stay, swap, or rotate before the next climb and the next three-color call — repeat across all three tiers.",
+            "After each successful volley, Temporalities can stay, swap, or rotate before the next climb and the next three-color call. Repeat across all three tiers.",
             "Keep running the recorded Chronon sequence throughout to avoid running the clock out, and clear Detain Seekers before they reach the runners."
           ],
           wipe:"A fourth player touching a plate creates a duplicate Temporality and stalls the climb outright. Missing the fourth-pulse timing breaks a volley, and improvising a color instead of following the recorded sequence runs the hourglass dry." },
@@ -770,11 +770,11 @@ window.RaidsData = (function(){
           objective:"Use two hoop reads to solve a fixed two-two-one portal color pattern, charge all five portals and clear the Wyverns that spawn, then recharge four of five portals during Alignment to reflect Variable Elimination into the correct copy before clearing three headless copies for the final stand.",
           roles:"Three players hold Temporality and watch the portals; one alignment runner carries the detain; two more carry Chronons and record portal colors.",
           steps:[
-            "Carry one Chronon through the center hoop to reveal which portals need that color, wait for its glow to clear, then read a second color — the one or two portals still unmarked are the third color by elimination.",
+            "Carry one Chronon through the center hoop to reveal which portals need that color, wait for its glow to clear, then read a second color. The one or two portals still unmarked are the third color by elimination.",
             "Carry the correct recorded color through each of the five portals to charge them all, then clear the three Wyverns that spawn once every portal is lit.",
             "Have three players take the Temporality plates; when a named copy starts its attack, the matching Temporality holder aligns at that copy's position while the other two identify which four portals need recharging.",
             "Recharge those four called portals with their recorded colors and leave the fifth alone, then have the alignment runner cross all five charged portals to convert their grenade into a detain and throw it to reflect the attack into the correct copy.",
-            "Focus the unnamed copy specifically — it's the one that actually takes damage — and track it as it teleports between the upper perches.",
+            "Focus the unnamed copy specifically (it's the one that actually takes damage), and track it as it teleports between the upper perches.",
             "When three headless copies appear at the end, split into pairs, use Temporality to find and kill the one matching each pair's buff, then collapse to the center and burst the boss the moment it's exposed."
           ],
           wipe:"Charging a portal with the wrong color is lethal on contact. A missed or late detain throw lets Variable Elimination go unreflected, and leaving any of the three headless copies alive keeps the final boss immune to damage." },
@@ -785,25 +785,25 @@ window.RaidsData = (function(){
             "Clear Banishment every loop: the first selected pair enters a portal together while the outside team clears its entrance Cyclops, then the remaining four players each use a separate central cube.",
             "Send that loop's assigned pair into its side-room door while the rest align a central canister to the color saved from the previous loop, kill the enemy it summons, and deposit the four matching Chronons it drops to fill the hourglass.",
             "Have the room pair clear their boss-specific mechanic and kill the room's echo, earning that boss's Undoing.",
-            "Have the matching Temporality holder hit the newly exposed Temporal Locus's outer shell, then have an unbuffed player shoot the inner core to open a damage window — note the canister color for next loop before the reset.",
+            "Have the matching Temporality holder hit the newly exposed Temporal Locus's outer shell, then have an unbuffed player shoot the inner core to open a damage window. Note the canister color for next loop before the reset.",
             "On later loops, earlier echoes return near the boss; only players holding that boss's Undoing can damage them, and whoever lands the final blow earns the Temporality needed to reopen that boss's Locus again.",
             "Once all three rooms and Loci have cycled through, move to the damage platform pairing a buffed interact-caller with an unbuffed core-breaker on each crystal, then stage for the final climb: killing the lone Harpy grants everyone Banishment, and the team crosses the resulting platforms in a fixed order, one cube per player, before finishing the boss at the top with the same outer-shell, inner-core routine."
           ],
-          wipe:"Sending a Banishment pair through the portal separately locks the second player out. Damaging an echo with the wrong boss's Undoing wastes the kill, and shooting a Locus's outer shell while buffed — instead of the inner core while unbuffed — does nothing, so burning too much time on any of it lets the loop reset before the room or Locus is finished." }
+          wipe:"Sending a Banishment pair through the portal separately locks the second player out. Damaging an echo with the wrong boss's Undoing wastes the kill, and shooting a Locus's outer shell while buffed (instead of the inner core while unbuffed) does nothing, so burning too much time on any of it lets the loop reset before the room or Locus is finished." }
       ] },
     { name:"Pantheon", slug:"pantheon", art:"assets/art/pantheon.jpg", armorSlugs:["pantheos-resplendent"],
-      summary:"Pantheon isn't a traditional raid — it's three ways to fight vaulted raid bosses without running the full raids. Calus Resplendent runs the three Leviathan-era bosses (Argos, Gahlran, Emperor Calus) close to their originals. Morgeth Surpassing takes three bosses from three different raids — Warpriest (King's Fall), Consecrated Mind (Garden of Salvation), Morgeth (Last Wish) — each merged with the non-boss encounter that originally preceded it. The Gauntlet strings all six together and adds a seventh: Insurrection Prime, the returning final boss of the vaulted Scourge of the Past raid.",
+      summary:"Pantheon is three ways to fight vaulted raid bosses without running the full raids. Calus Resplendent runs the three Leviathan-era bosses (Argos, Gahlran, Emperor Calus) close to their originals. Morgeth Surpassing takes three bosses from three different raids (Warpriest (King's Fall), Consecrated Mind (Garden of Salvation), Morgeth (Last Wish)) each merged with the non-boss encounter that originally preceded it. The Gauntlet strings all six together and adds a seventh: Insurrection Prime, the returning final boss of the vaulted Scourge of the Past raid.",
       encounters:[
         { name:"Argos, Planetary Core (Calus Resplendent)",
           objective:"Charge Vex Craniums to match the shield's current combination, shoot down the matching Quantum Mines together to drop the shield and open a damage window, then deal with a guaranteed wipe bomb by destroying weak points on the boss's body.",
           roles:"Three pairs, one per elemental station, each with a runner carrying charged Vex Craniums and a defender holding the platform.",
           steps:[
             "Split into three pairs and take a station each: one per element.",
-            "Keep charging Vex Craniums back-to-back at your station without waiting for them to be needed — you'll often need two of the same element before the encounter's over.",
+            "Keep charging Vex Craniums back-to-back at your station without waiting for them to be needed. You'll often need two of the same element before the encounter's over.",
             "Watch which side of the shield is active and which combination of elements its floating Quantum Mines are asking for.",
-            "Once three players are holding the matching elements, shoot those Quantum Mines down together on a synced countdown — destroying all three at once grants a bonus to the damage phase that follows.",
+            "Once three players are holding the matching elements, shoot those Quantum Mines down together on a synced countdown. Destroying all three at once grants a bonus to the damage phase that follows.",
             "During the damage window, watch for a grabbing net attack that snatches a player away and kills them on a short timer if they're not freed, and shoot down the homing missiles the boss throws before they reach the group.",
-            "At some point regardless of what you do, the boss disengages completely and starts charging a guaranteed wipe attack. One pair of matching weak points (head, arms, or back) lights up — split into two groups of three and each group destroys its side's point before the timer runs out, then go back to charging orbs."
+            "At some point regardless of what you do, the boss disengages completely and starts charging a guaranteed wipe attack. One pair of matching weak points (head, arms, or back) lights up. Split into two groups of three and each group destroys its side's point before the timer runs out, then go back to charging orbs."
           ],
           wipe:"Bringing the wrong combination of charged Vex Craniums wastes that attempt entirely, and you only get a handful of tries before the encounter fails outright, so confirm the shield's combination out loud before committing resources to it. Letting the wipe-bomb timer run out without destroying that cycle's weak points kills the whole team outright." },
         { name:"Gahlran, the Sorrow-Bearer (Calus Resplendent)",
@@ -813,12 +813,12 @@ window.RaidsData = (function(){
             "Split into three pairs and take a section of the arena each, one player starting Blessed and one unblessed.",
             "Enemies in your section can only be damaged by whichever partner currently holds Witch's Blessing, so split kills accordingly.",
             "Before Witch's Blessing's timer runs out, both partners shoot the same point together to safely pass it between them and reset the clock.",
-            "When a shielded crystal spawns in your section, have the Blessed and unblessed player shoot it together immediately — these are a top wipe risk if ignored, so drop what you're doing.",
+            "When a shielded crystal spawns in your section, have the Blessed and unblessed player shoot it together immediately. These are a top wipe risk if ignored, so drop what you're doing.",
             "Once your section's Gahlran's Deception appears, lure it onto the platform in front of your boss copy, then have the Blessed and unblessed player melee it together to break its shield and stun it.",
-            "Wait for your boss copy to finish its fireball attack and its hand to glow, then shoot the hand — its cleaver slam will finish off the stunned Deception if it's positioned on the platform.",
-            "Once every section's Deception is dead, all three copies start channeling. Shoot your copy's hands, then its head, to force it out — two of the three will disappear as fakes, leaving the real boss.",
+            "Wait for your boss copy to finish its fireball attack and its hand to glow, then shoot the hand. Its cleaver slam will finish off the stunned Deception if it's positioned on the platform.",
+            "Once every section's Deception is dead, all three copies start channeling. Shoot your copy's hands, then its head, to force it out. Two of the three will disappear as fakes, leaving the real boss.",
             "Group up on the real boss to deal damage, staying off the ground near him (he can one-shot in melee range) and breaking his hands whenever he goes immune to keep the window open.",
-            "The boss disengages after each damage phase and the fight resets to the enemy-wave stage — return to your sections, resync Witch's Blessing, and repeat. Expect to go through several damage phases before he's dead."
+            "The boss disengages after each damage phase and the fight resets to the enemy-wave stage. Return to your sections, resync Witch's Blessing, and repeat. Expect to go through several damage phases before he's dead."
           ],
           wipe:"Letting Witch's Blessing's timer hit zero kills whoever's holding it, and ignoring a shielded crystal is one of the fastest ways to wipe the whole team, so it always comes before everything else. This fight punishes anyone who lets the Blessing-swap habit slip, even for a few seconds." },
         { name:"Emperor Calus (Calus Resplendent)",
@@ -826,13 +826,13 @@ window.RaidsData = (function(){
           roles:"Three players hold the Throne Room and kill a called-out target; three players survive the Shadow Realm, clear its waves, and farm Force of Will.",
           steps:[
             "Shoot the cup out of Calus's hand to start the fight and clear the first wave of enemies.",
-            "When Calus claps, everyone is pulled into the Shadow Realm — three players immediately cross back out to the Throne Room, three stay behind.",
+            "When Calus claps, everyone is pulled into the Shadow Realm. Three players immediately cross back out to the Throne Room, three stay behind.",
             "Each Shadow Realm player watches for the symbols appearing on Calus's forehead and calls them out as they see them.",
             "The Throne Room team finds the one symbol plate that wasn't called out and kills the enemy standing on it. This is what advances the fight.",
-            "Meanwhile the Shadow Realm team survives several waves of shielded enemies that throw knockback grenades — spread out and call targets by side so nobody gets caught in a blind spot.",
-            "After those waves, Calus starts spitting skulls. Group up and shoot them down with wide-area damage — each one destroyed stacks the team's Force of Will higher.",
+            "Meanwhile the Shadow Realm team survives several waves of shielded enemies that throw knockback grenades. Spread out and call targets by side so nobody gets caught in a blind spot.",
+            "After those waves, Calus starts spitting skulls. Group up and shoot them down with wide-area damage. Each one destroyed stacks the team's Force of Will higher.",
             "Once Force of Will is stacked high enough, the Throne Room team breaks Calus's shield to pull the Shadow Realm team back in, and everyone spreads onto the marked platforms to deal damage.",
-            "Each platform depletes as you damage him — move to the next one once it's used up, and step off briefly if he attacks directly, then get back on as soon as you can.",
+            "Each platform depletes as you damage him. Move to the next one once it's used up, and step off briefly if he attacks directly, then get back on as soon as you can.",
             "If he isn't dead by the time the platforms run out, send players back to the Shadow Realm to farm Force of Will again and repeat the whole cycle."
           ],
           wipe:"Killing the wrong enemy in the Throne Room during a symbol round wipes the team, so always double check which plate wasn't called before committing to a kill. Letting the Shadow Realm's knockback grenades catch you off guard can throw you off the arena entirely." },
@@ -841,63 +841,63 @@ window.RaidsData = (function(){
           roles:"Two teams of three, one per totem room, continuously rotating through holding the Brand of the Unraveler or Weaver, earning the Brand Claimer buff, and depositing Deathsinger's Power.",
           steps:[
             "Split into two groups of three and head to a totem room on each side.",
-            "One player grabs the Brand of the Unraveler or Weaver (whichever matches their room) and stands under the totem, killing enemies there to build Deathsinger's Power — leaving the totem for too long kills the team, and the Brand itself has its own timer that kills its holder if it runs out.",
-            "A teammate kills the room's marked enemy, then the stronger enemy it spawns, to earn the Brand Claimer buff — bring it to the totem holder and steal their Brand off them so they're free to leave.",
+            "One player grabs the Brand of the Unraveler or Weaver (whichever matches their room) and stands under the totem, killing enemies there to build Deathsinger's Power. Leaving the totem for too long kills the team, and the Brand itself has its own timer that kills its holder if it runs out.",
+            "A teammate kills the room's marked enemy, then the stronger enemy it spawns, to earn the Brand Claimer buff. Bring it to the totem holder and steal their Brand off them so they're free to leave.",
             "The freed player carries their Deathsinger's Power to the Warpriest room and deposits it on one of the three plates, staying until it fully drains.",
             "After depositing, that player repeats the same marked-enemy kill in the Warpriest room to earn another Brand Claimer buff, then heads back to their totem room to steal the Brand there and keep the cycle going.",
-            "Once the team's deposited enough, one of the plates turns active — wait until everyone's ready before anyone steps on it, since it starts the damage phase immediately and an early start weakens it.",
+            "Once the team's deposited enough, one of the plates turns active. Wait until everyone's ready before anyone steps on it, since it starts the damage phase immediately and an early start weakens it.",
             "During the damage phase, everyone stacks on whoever's holding the Brand of the Initiate and focuses Warpriest. That Brand also has a timer, so have spare players earn Brand Claimer buffs and steal it back and forth to keep the window open longer.",
-            "When the room starts turning white, stop shooting and get behind one of the three pillars — each one only blocks the wipe attack once before it's gone for good, so don't waste one early.",
+            "When the room starts turning white, stop shooting and get behind one of the three pillars. Each one only blocks the wipe attack once before it's gone for good, so don't waste one early.",
             "Repeat the whole totem-to-plate cycle, including rebuilding toward another damage phase, until he's dead."
           ],
-          wipe:"Leaving the totem unattended or letting either Brand's timer hit zero kills whoever's exposed, and once all three pillars are used up, the room-wide attack has nothing left to hide behind — so pace yourself through those pillars across the whole fight, not just the first phase." },
+          wipe:"Leaving the totem unattended or letting either Brand's timer hit zero kills whoever's exposed, and once all three pillars are used up, the room-wide attack has nothing left to hide behind, so pace yourself through those pillars across the whole fight, not just the first phase." },
         { name:"Consecrated Mind, Sol Inherent (Morgeth Surpassing)",
           objective:"Defend five relay points from being sacrificed to while a runner banks a resource from marked enemies into the center, react to the boss's periodic weak-point callouts, then group up to cleanse and burn it down once the center relay overloads.",
           roles:"Five players each hold a relay; a sixth runs the arena collecting the resource and feeding the center relay.",
           steps:[
-            "At each relay, kill the enemy guarding its tether point to unlock it, then connect the tether back to the relay — everyone in that tether line gets Enlightenment, needed to damage the shielded enemies trying to sacrifice themselves there.",
-            "When the cue to refresh appears, every relay defender reconnects to their own tether point at the same time, while the player at the center relay and the runner do a two-player tether together — done together, this refreshes everyone's Enlightenment at once instead of one at a time.",
+            "At each relay, kill the enemy guarding its tether point to unlock it, then connect the tether back to the relay. Everyone in that tether line gets Enlightenment, needed to damage the shielded enemies trying to sacrifice themselves there.",
+            "When the cue to refresh appears, every relay defender reconnects to their own tether point at the same time, while the player at the center relay and the runner do a two-player tether together. Done together, this refreshes everyone's Enlightenment at once instead of one at a time.",
             "Call out the marked enemy whenever one spawns near your relay so the runner can swing by, clear it, and collect what it drops.",
             "The runner carries what's collected to the center relay and deposits it there, repeating until it's fully charged.",
-            "Through all of this, the boss periodically spits a puddle somewhere in the arena — have a player step into it, then shoot the three weak points it exposes that match the callout (inner or outer). That player can't repeat the puddle again for a couple of minutes, so rotate who takes it.",
-            "Once the center relay is overloaded, the boss is drawn to it — group up in the center and shoot down every weak point it exposes to cleanse it.",
-            "With it cleansed, the boss backs off from the center for the real damage window — focus precision damage on it from range.",
+            "Through all of this, the boss periodically spits a puddle somewhere in the arena. Have a player step into it, then shoot the three weak points it exposes that match the callout (inner or outer). That player can't repeat the puddle again for a couple of minutes, so rotate who takes it.",
+            "Once the center relay is overloaded, the boss is drawn to it. Group up in the center and shoot down every weak point it exposes to cleanse it.",
+            "With it cleansed, the boss backs off from the center for the real damage window. Focus precision damage on it from range.",
             "If it's not dead by the end of that window, go back to defending relays and collecting the resource to force another one."
           ],
           wipe:"Letting enough of the shielded enemies finish sacrificing at an undefended relay wipes the team outright, so a relay going undefended is never just a tempo loss. Missing a weak-point callout, especially during the group cleanse, is one of the easiest ways to stall the whole encounter." },
         { name:"Morgeth, the Spirekeeper (Morgeth Surpassing)",
-          objective:"Collect Taken Strength without overloading, free trapped teammates — which transfers their stacks onto you — so pairs can push into a side realm guided by callouts from the team outside, then finish the cycle and survive a jumping-puzzle gauntlet before the final damage phase.",
+          objective:"Collect Taken Strength without overloading, free trapped teammates (which transfers their stacks onto you), so pairs can push into a side realm guided by callouts from the team outside, then finish the cycle and survive a jumping-puzzle gauntlet before the final damage phase.",
           roles:"Two teams of three collecting and clearing adds on each side; whoever frees a trapped teammate carries zero stacks beforehand and goes with them into the side realm, while everyone still outside reads the symbols behind the boss and calls out which ones to avoid.",
           steps:[
-            "Collect Taken Strength around the arena. Each player can safely hold two stacks, and a third stack kills you and drops everything you're carrying — pick up fresh Taken Strength promptly, since the boss has his own meter that keeps rising for the whole fight regardless of phase.",
-            "When a player holding two stacks gets trapped by the boss, a teammate with zero stacks of their own needs to kill Eye of Riven and use what it drops to free them — freeing someone transfers their stacks onto you, so going in already holding any is how you accidentally kill yourself.",
-            "Freeing a trapped player pulls both of you into a side realm cut off from the rest of the team. Inside, only the player who did the freeing can see which orbs are safe — they'll need to talk their blind partner onto the right ones.",
+            "Collect Taken Strength around the arena. Each player can safely hold two stacks, and a third stack kills you and drops everything you're carrying. Pick up fresh Taken Strength promptly, since the boss has his own meter that keeps rising for the whole fight regardless of phase.",
+            "When a player holding two stacks gets trapped by the boss, a teammate with zero stacks of their own needs to kill Eye of Riven and use what it drops to free them. Freeing someone transfers their stacks onto you, so going in already holding any is how you accidentally kill yourself.",
+            "Freeing a trapped player pulls both of you into a side realm cut off from the rest of the team. Inside, only the player who did the freeing can see which orbs are safe. They'll need to talk their blind partner onto the right ones.",
             "The team still outside watches the wall behind the boss for the symbols that appear and calls them out, since those are the ones to avoid grabbing inside.",
             "Repeat the whole trap-and-free cycle, rotating through pairs, until every player on the team has gone through the side realm.",
-            "Once the last pair is inside, a final stack spawns near the boss — whoever doesn't already have two stacks grabs it to pull him in and start the damage phase right there.",
-            "Focus his exposed weak point while his meter climbs. Partway through, kill the enemy that spawns, grab what it drops, and use it on him before the meter gets dangerously high — this safely ends the phase and sends everyone back to the main arena instead of risking the wipe.",
+            "Once the last pair is inside, a final stack spawns near the boss. Whoever doesn't already have two stacks grabs it to pull him in and start the damage phase right there.",
+            "Focus his exposed weak point while his meter climbs. Partway through, kill the enemy that spawns, grab what it drops, and use it on him before the meter gets dangerously high. This safely ends the phase and sends everyone back to the main arena instead of risking the wipe.",
             "If he isn't dead yet, go back to collecting Taken Strength and running the trap-and-free cycle to force another damage phase.",
-            "Once his health drops low enough, the floor opens into a short jumping-puzzle gauntlet — survive it to reach the final arena.",
+            "Once his health drops low enough, the floor opens into a short jumping-puzzle gauntlet. Survive it to reach the final arena.",
             "In the final arena, spread out and collect every stack of Taken Strength scattered around him (the two-stack rule still applies) before he's vulnerable, then finish him off before his meter runs out."
           ],
-          wipe:"Picking up a third stack of Taken Strength kills you outright, freeing a trapped teammate while already holding stacks of your own can do the same, missing an avoid-callout can wipe whoever's inside the side realm, and letting the boss's meter hit its cap at any point in the fight — not just the final stand — wipes the whole team." },
+          wipe:"Picking up a third stack of Taken Strength kills you outright, freeing a trapped teammate while already holding stacks of your own can do the same, missing an avoid-callout can wipe whoever's inside the side realm, and letting the boss's meter hit its cap at any point in the fight (not just the final stand) wipes the whole team." },
         { name:"Insurrection Prime (The Gauntlet only)",
           objective:"Kill an immune, shielded Berserker to spawn the boss and the tactical map, split into an underground team and a surface team to gather the three Phase Radiance buffs for every player, hunt down more Berserkers to power up a tank and strip the boss's armor, then stun it with the tank and burn down the small target exposed in its chest.",
           roles:"One player reads the map and calls out targets; the rest split between shield-panel snipers, battery runners, and (early on) the underground Phase Radiance team.",
           steps:[
-            "Find the Berserker guarding the start of the fight, get inside its slowing dome, and destroy its two weak points (one on each side) before finishing it off — it drops a battery.",
-            "Carry that battery to the deposit point at the rally flag. Dropping it in spawns the boss and activates the tactical map — holding a battery puts a timer on you, and dropping one locks you out of carrying another for a bit, so don't let the same person try to carry two in a row.",
-            "Split into two teams of three. One heads underground (after clearing whatever's guarding and blocking its entrance) to melee the three safe Phase Radiance terminals there — Angular, Parallel, and Continuous, one per player — and never touch the odd flashing one, which wipes the team instantly.",
-            "Once that team has all three Phase Radiance buffs, swap — they head back to the surface and the other team goes underground to grab their own three, so the fireteam ends up with two players on each of the three.",
+            "Find the Berserker guarding the start of the fight, get inside its slowing dome, and destroy its two weak points (one on each side) before finishing it off. It drops a battery.",
+            "Carry that battery to the deposit point at the rally flag. Dropping it in spawns the boss and activates the tactical map. Holding a battery puts a timer on you, and dropping one locks you out of carrying another for a bit, so don't let the same person try to carry two in a row.",
+            "Split into two teams of three. One heads underground (after clearing whatever's guarding and blocking its entrance) to melee the three safe Phase Radiance terminals there (Angular, Parallel, and Continuous, one per player), and never touch the odd flashing one, which wipes the team instantly.",
+            "Once that team has all three Phase Radiance buffs, swap. They head back to the surface and the other team goes underground to grab their own three, so the fireteam ends up with two players on each of the three.",
             "Everyone with a Phase Radiance buff carries a damaging field that hurts anyone nearby with a different one, so keep same-buff pairs together and different-buff pairs apart from here on.",
-            "While that's happening, hunt down more Berserkers the same way as the opener, and carry what they drop to the deposit points the map calls out — wrong deposits waste the carry, so have the map reader direct everyone to the right spot.",
+            "While that's happening, hunt down more Berserkers the same way as the opener, and carry what they drop to the deposit points the map calls out. Wrong deposits waste the carry, so have the map reader direct everyone to the right spot.",
             "Enough correctly-deposited batteries spawns a vehicle that can stun the boss. Meanwhile, snipers destroy the six armor plates on the boss's body (two each on its knees, arms, and back) with precision weapons, and shoot the glowing canister that appears whenever it goes airborne to cancel its missile barrage.",
             "Once every buff is assigned, the deposits are done, the vehicle has spawned, and every armor plate is down, have the vehicle fire on the boss to stun it and force its chest open.",
-            "Group into your three same-buff pairs, spread those pairs apart from each other, and focus the small target exposed in its chest — not the mech itself.",
+            "Group into your three same-buff pairs, spread those pairs apart from each other, and focus the small target exposed in its chest, not the mech itself.",
             "The boss can pulse mid-phase and reassign some players to a different buff. Check your buff after every pulse and immediately relocate to the matching pair if it's changed, even if you think you didn't move.",
             "If it's not dead after one stun, go back to gathering buffs, batteries, and armor-plate damage to force another damage phase."
           ],
-          wipe:"Touching the odd flashing Phase Radiance terminal wipes the team instantly, and standing next to a teammate with a mismatched buff kills you both — during the damage phase especially, check your buff and your position after every pulse instead of assuming you're still in the right spot." }
+          wipe:"Touching the odd flashing Phase Radiance terminal wipes the team instantly, and standing next to a teammate with a mismatched buff kills you both. During the damage phase especially, check your buff and your position after every pulse instead of assuming you're still in the right spot." }
       ] }
   
   ];

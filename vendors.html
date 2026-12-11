@@ -873,7 +873,7 @@
         '<div class="tw-countdown-label">Xûr has left the Tower. Returns in</div>' +
         '<div class="tw-countdown-digits" id="xur-countdown-digits">--</div>' +
         '<div class="tw-countdown-arrival">Arrives ' + formatDate(arrivalIso) + '</div>' +
-        '<div class="tw-countdown-note">Estimated from his usual Friday reset — sign in and check back once he’s active for his real inventory.</div>' +
+        '<div class="tw-countdown-note">Estimated from his usual Friday reset. Sign in and check back once he’s active for his real inventory.</div>' +
       '</div>';
     const digitsEl = document.getElementById("xur-countdown-digits");
     const target = new Date(arrivalIso).getTime();
@@ -1164,7 +1164,7 @@
       }
 
       statusEl.className = "tw-status";
-      statusEl.textContent = "OK: " + totalCount + " Bright Dust item(s) across " + characters.length + " character(s) — refreshes at daily reset";
+      statusEl.textContent = "OK: " + totalCount + " Bright Dust item(s) across " + characters.length + " character(s). Refreshes at daily reset";
 
       const sortedTypes = Array.from(groups.keys()).sort((a, b) => a.localeCompare(b));
       for (const typeName of sortedTypes){
@@ -1513,7 +1513,7 @@
       gate.style.display = "none";
       pills.style.display = "";
       note.innerHTML = "Signed in as " + (RallyFlagAuth.getDisplayName() || "Bungie.net user") +
-        ' — <a id="vend-signout">sign out</a>';
+        ' (<a id="vend-signout">sign out</a>)';
       document.getElementById("vend-signout").addEventListener("click", () => RallyFlagAuth.signOut());
       views.forEach(v => v.style.display = "");
       const initial = new URLSearchParams(location.search).get("view") || "vanguard";

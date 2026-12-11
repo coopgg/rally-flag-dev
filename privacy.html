@@ -96,10 +96,10 @@
   <h2>RallyBot (Discord)</h2>
   <p>RallyBot posts Destiny 2 rotation info (the Distortion tracker and featured weekly raid/dungeon) to Discord, either when you run a slash command or on a fixed schedule. It's intentionally minimal:</p>
   <ul>
-    <li><strong>No message content access.</strong> RallyBot doesn't request Discord's message content intent — it can't read the messages you send.</li>
-    <li><strong>No stored user data.</strong> When you run <code>/distortion</code> or <code>/thisweek</code>, Discord's own API tells the bot who ran it and where, same as any bot — but RallyBot doesn't log, store, or reuse that. It computes an answer and replies. Nothing about you is written anywhere.</li>
-    <li><strong>The only thing it stores</strong> is which rotation hour/week it last posted about, so it doesn't double-post after a restart — no personal or server data, just two numbers.</li>
-    <li><strong>No third-party sharing.</strong> RallyBot doesn't send any data anywhere except Discord's own API, and it doesn't call Bungie's API either — its rotation data is computed locally from a fixed pattern.</li>
+    <li><strong>No message content access.</strong> RallyBot doesn't request Discord's message content intent, so it can't read the messages you send.</li>
+    <li><strong>No stored user data.</strong> When you run <code>/distortion</code> or <code>/thisweek</code>, Discord's own API tells the bot who ran it and where, same as any bot, but RallyBot doesn't log, store, or reuse that: it computes an answer, replies, and writes nothing about you anywhere.</li>
+    <li><strong>The only thing it stores</strong> is which rotation hour/week it last posted about, so it doesn't double-post after a restart: two numbers, with no personal or server data.</li>
+    <li><strong>No third-party sharing.</strong> RallyBot doesn't send any data anywhere except Discord's own API, and it doesn't call Bungie's API either: its rotation data is computed locally from a fixed pattern.</li>
   </ul>
   <p>To remove RallyBot's access entirely, remove it from your server via Server Settings → Integrations at any time.</p>
 
@@ -107,8 +107,8 @@
   <ul>
     <li>The site itself is static pages plus client-side JavaScript. The one exception is the Locker, which uses two small Cloudflare services described in its own section below.</li>
     <li>Pages that show Destiny data (raids, dungeons, builds, etc.) call Bungie's public API directly from your browser using a shared, non-personal API key. No account or personal info is required to use them.</li>
-    <li>The optional "sign in with Bungie.net" feature on <a href="vendors.html">Vendors</a> uses Bungie's own OAuth login to show your loadouts. The resulting access token is kept in your browser's <code>sessionStorage</code> only — it's never sent to us, because there's no "us" to send it to. It's cleared automatically when you close the tab. (The Locker is different; see below.)</li>
-    <li>We use <a href="https://www.cloudflare.com/web-analytics/" target="_blank" rel="noopener">Cloudflare Web Analytics</a> to see aggregate traffic (page views, referrers, rough location by country). It's cookieless and doesn't fingerprint or track you individually — Cloudflare's own privacy policy covers exactly what it collects. We don't run any other analytics, tracking pixels, or advertising on the site.</li>
+    <li>The optional "sign in with Bungie.net" feature on <a href="vendors.html">Vendors</a> uses Bungie's own OAuth login to show your loadouts. The resulting access token is kept in your browser's <code>sessionStorage</code> only. It's never sent to us, because there's no "us" to send it to. It's cleared automatically when you close the tab. (The Locker is different; see below.)</li>
+    <li>We use <a href="https://www.cloudflare.com/web-analytics/" target="_blank" rel="noopener">Cloudflare Web Analytics</a> to see aggregate traffic (page views, referrers, rough location by country). It's cookieless and doesn't fingerprint or track you individually. Cloudflare's own privacy policy covers exactly what it collects. We don't run any other analytics, tracking pixels, or advertising on the site.</li>
   </ul>
 
   <h2>Locker</h2>

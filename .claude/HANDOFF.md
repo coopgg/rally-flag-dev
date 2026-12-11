@@ -291,6 +291,22 @@ Next promotion range starts at `ed12986`. Before promoting, run `SITE_ROOT=<prod
     Home is the sample of what plain headings look like; say if the rest
     should follow.
 
+164. **Copy pass** (2026-12-11, humanizer rules). Em dashes in visible text
+    (guide data, Public Events, Armor Sets mixer, Privacy, Terms, Vendors,
+    Distortions) became full stops, brackets for paired asides, or a comma
+    before but/and/which/not; 292 → 162 in the ratchet (what's left is code
+    comments and "—" placeholders for empty values). The privacy page's
+    bot bullets were then joined back up, since Impeccable flagged the
+    clipped short-sentence cadence the split left. "Quietly" ×4 (builds),
+    "Pantheon isn't a traditional raid, it's…" and "isn't just anywhere;
+    it's…" rewritten. Home's headline from item 161 ("Everything you need
+    for…", a stock phrase) is now "Destiny 2 raid and dungeon guides, plus
+    what's live this week", the hero 940px wide so it's two lines on
+    desktop. The script lives in the session scratchpad only; the
+    `rally-flag-review` skill carries the rule. The Discord bot's own
+    messages weren't touched. This ends the 157-164 batch: promote it
+    together after the owner checks dev (from dev `0f3b386`).
+
 ## Rescan items (all done and live)
 
 5. Done — see table above.
