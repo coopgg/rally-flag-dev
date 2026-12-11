@@ -334,9 +334,9 @@
       roll.mw.map(m => perkHtml(m.h, ours && ours.names.has(("masterwork: " + m.stat).toLowerCase()), false).replace(esc(DB.items[m.h].n), esc(m.stat))).join("") + "</div>" : "";
     const frame = roll.frame ? '<div class="wl-frame"><img src="' + esc(img((DB.items[roll.frame] || {}).i)) + '" alt="" width="40" height="40"><div><b>' + esc(DB.items[roll.frame].n) + "</b><small>" + esc(DB.items[roll.frame].x || "") + "</small></div></div>" : "";
     const notes = [
-      ours ? '<div class="wl-note ours"><span><strong>Our God Roll</strong> is marked in gold below.</span><a href="god-rolls.html#weapon-' + esc(ours.g.slug) + '">Why this roll →</a></div>' : "",
+      ours ? '<div class="wl-note ours"><span><strong>Our God Roll</strong> is marked in gold below.</span><a href="god-rolls.html#weapon-' + esc(ours.g.slug) + '">Why this roll</a></div>' : "",
       copies ? '<div class="wl-note"><span>' + (mine.length ? "You have " + mine.length + (mine.length === 1 ? " copy" : " copies") + ". Perks on " + (mine.length === 1 ? "it" : "at least one of them") + " (or a free swap) have a dot."
-        : "You don't have a copy of this weapon.") + "</span>" + (mine.length && window.rallyFlagHasLocker && rallyFlagHasLocker() ? '<a href="locker.html?q=' + encodeURIComponent('name:"' + weapon.name.replace(/["“”]/g, "") + '"') + '">Find in Locker →</a>' : "") + "</div>" : ""
+        : "You don't have a copy of this weapon.") + "</span>" + (mine.length && window.rallyFlagHasLocker && rallyFlagHasLocker() ? '<a href="locker.html?q=' + encodeURIComponent('name:"' + weapon.name.replace(/["“”]/g, "") + '"') + '">Find in Locker</a>' : "") + "</div>" : ""
     ].join("");
     $("wl-detail").innerHTML =
       '<button type="button" class="wl-btn wl-back" id="wl-back">← All weapons</button>' +

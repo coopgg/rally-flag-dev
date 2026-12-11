@@ -264,16 +264,16 @@
 <strong>On Master</strong> On Master, the Ogre in each Inside player's isolated room becomes an Unstoppable Champion, and the Outside team's recurring Ogres do too — since who goes Inside is random, everyone should be ready to handle one.
 <a href="puzzle-helper.html?tool=verity-solver">Verity Tools
 Dissection Solver works out the minimum swap sequence for Outside; Fireteam Fashion shows everyone's gear for the Ghost phase.
-Open tool →</a></div><div id="encounter-zenith">5
+Open tool</a></div><div id="encounter-zenith">5
 <h3>Zenith</h3>
 <strong>Objective</strong> Earn Glyphbreaker by standing in the Witness's telegraphed attacks to collect the matching Resonance, use it to crack a glyph, and repeat until all six are gone, then survive a long, mobile damage phase.
 <strong>Roles</strong> Multiple players cycle through collecting Resonance and cracking glyphs; everyone needs to react fast to the boss's periodic pattern challenge.
 <ol><li>Stand in one of the boss's telegraphed arm attacks to reveal which type of Resonance you need to go collect from a different attack.</li><li>Get that Resonance by briefly standing in the correct attack zone without staying so long that you actually get hit by it.</li><li>Return to the first attack and stand in it again to crack that glyph, which grants Glyphbreaker so you can destroy it.</li><li>Try to have a few players ready to destroy glyphs around the same time, since doing so limits how many extra enemies spawn.</li><li>When the boss periodically tests the team with a field of nodes, shoot down the extras so the remaining ones form the shape matching whichever attack was most recently used. Get this wrong and it wipes the team.</li><li>Once all six glyphs are destroyed, a damage phase begins where the boss attacks large sections of the arena in alternating patterns. Stay mobile, and jump clear before his finishing slam.</li></ol>
 <strong>What wipes you</strong> Building the wrong shape during the boss's pattern test wipes the whole team instantly. This one has zero room for guessing, so make sure whoever's calling out the shape is confident before anyone shoots.</div></div><a href="puzzle-helper.html?tool=witness-extra-chest">Witness's Extra Chest
 Note the reference column's shapes at the start, then check all 5 hidden rooms across the raid, and deposit the right shape at whichever 3 turn out active.
-Open tool →</a>
+Open tool</a>
 Armor Sets From This Raid
-<a href="armor-set-bonuses.html?highlight=promised">Promised →</a></section> <p>Stuck on an encounter, or think something here is wrong? <a href="https://discord.gg/9rp2QAfNZs">Ask us in the Rally Flag Discord</a> .</p>
+<a href="armor-set-bonuses.html?highlight=promised">Promised</a></section> <p>Stuck on an encounter, or think something here is wrong? <a href="https://discord.gg/9rp2QAfNZs">Ask us in the Rally Flag Discord</a> .</p>
 </noscript>
 </main>
 
@@ -357,7 +357,7 @@ Armor Sets From This Raid
   const setLinksHtml = raid.armorSlugs.map(slug => {
     const set = setsBySlug[slug];
     const label = set ? set.name : slug;
-    return '<a class="set-link" href="armor-set-bonuses.html?highlight=' + slug + '">' + label + ' \u2192</a>';
+    return '<a class="set-link" href="armor-set-bonuses.html?highlight=' + slug + '">' + label + '</a>';
   }).join("");
 
   function buildEncountersHtml(encounters){
@@ -397,7 +397,7 @@ Armor Sets From This Raid
                   '<div class="puzzle-helper-link-title">' + e.puzzleHelper.title + '</div>' +
                   '<div class="puzzle-helper-link-sub">' + e.puzzleHelper.blurb + '</div>' +
                 '</div>' +
-                '<div class="puzzle-helper-link-arrow">Open tool &rarr;</div>' +
+                '<div class="puzzle-helper-link-arrow">Open tool</div>' +
               '</a>'
             : '';
           return '<div class="block panel-card encounter-card" id="' + encounterAnchorId(e, i) + '">' +
@@ -434,7 +434,7 @@ Armor Sets From This Raid
           '<div class="puzzle-helper-link-title">' + raid.puzzleHelper.title + '</div>' +
           '<div class="puzzle-helper-link-sub">' + raid.puzzleHelper.blurb + '</div>' +
         '</div>' +
-        '<div class="puzzle-helper-link-arrow">Open tool &rarr;</div>' +
+        '<div class="puzzle-helper-link-arrow">Open tool</div>' +
       '</a>'
     : '';
 

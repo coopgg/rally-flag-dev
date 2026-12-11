@@ -127,10 +127,6 @@
   .card-surges .surge-chip.icon-only{ width:30px; height:30px; box-shadow:0 0 0 2px var(--bg); }
   .card-surges .surge-chip img{ width:18px; height:18px; }
   .featured-card .art-thumb{ margin:-16px -18px 14px; aspect-ratio:21/9; }
-  .featured-kind{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.1em;
-    color:var(--text-dim); text-transform:uppercase; margin-bottom:6px; /* repeated on every card: not an accent */
-  }
   .featured-name{ font-family:'Oswald', sans-serif; font-weight:700; font-size:16px; color:var(--text); }
   .featured-set-label{
     font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.1em;
@@ -324,16 +320,15 @@
         const armorLinksHtml = c.armorSlugs.map(slug => {
           const set = setsBySlug[slug];
           const label = set ? set.name : slug;
-          return '<a class="set-link" href="armor-set-bonuses.html?highlight=' + slug + '">' + label + ' \u2192</a>';
+          return '<a class="set-link" href="armor-set-bonuses.html?highlight=' + slug + '">' + label + '</a>';
         }).join("");
         return '<div class="featured-card panel-card' + (isPrediction ? ' predicted' : '') + '">' +
           window.rallyFlagArtThumb(c) +
           // This week's Master surges as corner badges (current week only; Bungie doesn't publish next week's).
           (!isPrediction && kind === "Raid" && window.RallyFlagSurges.hasMaster(c.slug) ? '<div class="surge-row card-surges" data-surges="' + c.slug + '" data-icons-only aria-busy="true"><span class="sr-only">Master surges: </span></div>' : '') +
-          '<div class="featured-kind">' + c.kind + '</div>' +
           '<div class="featured-name">' + c.name + '</div>' +
           (armorLinksHtml ? '<div class="featured-set-label">Armor Set</div><div class="set-links">' + armorLinksHtml + '</div>' : '') +
-          '<a class="featured-link" href="' + c.href + '">View the guide \u2192</a>' +
+          '<a class="featured-link" href="' + c.href + '">View the guide</a>' +
         '</div>';
       }).join("") +
     '</div>';
@@ -358,7 +353,7 @@
     const armorLinksHtml = IRON_BANNER_ARMOR_SLUGS.map(slug => {
       const set = setsBySlug[slug];
       const label = set ? set.name : slug;
-      return '<a class="set-link" href="armor-set-bonuses.html?highlight=' + slug + '">' + label + ' →</a>';
+      return '<a class="set-link" href="armor-set-bonuses.html?highlight=' + slug + '">' + label + '</a>';
     }).join("");
     slotEl.innerHTML =
       '<div class="ib-banner panel-card">' +

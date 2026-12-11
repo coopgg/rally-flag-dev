@@ -122,7 +122,7 @@
         : '<dl class="rr-meta"><div><dt>Fastest</dt><dd data-fastest="' + slug + '">' + (e.fastest ? fmtTime(e.fastest) : "–") + '</dd></div><div data-average="' + slug + '" hidden><dt>Average</dt><dd></dd></div>' +
           "<div><dt>Time played</dt><dd>" + fmtHours(e.seconds) + '</dd></div><div data-sherpas="' + slug + '" hidden><dt>Sherpas</dt><dd></dd></div></dl>' +
           '<p class="rr-line">' + versionsText(e.versions) + "</p>") +
-      '<a class="activity-arrow rr-guide" href="' + window.rallyFlagGuideHref(kind, item.slug) + '">View guide<span class="sr-only">: ' + esc(item.name) + "</span> →</a></div>";
+      '<a class="activity-arrow rr-guide" href="' + window.rallyFlagGuideHref(kind, item.slug) + '">View guide<span class="sr-only">: ' + esc(item.name) + "</span></a></div>";
   }
   function render(r, type, id){
     const idx = window.ActivityIndex, ud = (r.profile.profile && r.profile.profile.data && r.profile.profile.data.userInfo) || {};
@@ -142,7 +142,7 @@
           '<p class="rr-links">Full record on <a href="https://raid.report/' + PLATFORM(type) + "/" + id + '" target="_blank" rel="noopener">raid.report<span class="sr-only"> (opens in a new tab)</span></a> · ' +
           '<a href="https://dungeon.report/' + PLATFORM(type) + "/" + id + '" target="_blank" rel="noopener">dungeon.report<span class="sr-only"> (opens in a new tab)</span></a> · ' +
           '<a href="https://d2lowman.report/report/' + id + '" target="_blank" rel="noopener">d2lowman.report<span class="sr-only"> (opens in a new tab)</span></a>' +
-          ' · <a href="seals.html?p=' + type + "-" + id + '">Their seals\u00a0→</a> · <a href="pvp.html?p=' + type + "-" + id + '">Their PvP\u00a0→</a></p></div>' +
+          ' · <a href="seals.html?p=' + type + "-" + id + '">Their seals</a> · <a href="pvp.html?p=' + type + "-" + id + '">Their PvP</a></p></div>' +
         '<dl class="rr-totals"><div><dt>Raid clears</dt><dd>' + raids.clears.toLocaleString() + "</dd></div><div><dt>Dungeon clears</dt><dd>" + dungeons.clears.toLocaleString() + "</dd></div>" +
           "<div><dt>Time in both</dt><dd>" + fmtHours(raids.seconds + dungeons.seconds) + '</dd></div><div id="rr-sherpa-total" hidden><dt>Sherpas</dt><dd></dd></div></dl>' +
         '<button type="button" class="rr-btn rr-copy" id="rr-copy">Copy link</button></section>' +

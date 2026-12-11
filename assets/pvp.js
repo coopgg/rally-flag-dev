@@ -368,7 +368,7 @@
         '<div class="rr-who"><h2 id="rr-name" tabindex="-1">' + esc(name) + "</h2>" +
           '<p class="rr-chars">' + chars.map(c => esc(CLASSES[c.classType] || "Guardian") + " " + c.light).join(" · ") + "</p>" +
           '<p class="rr-links">Match history on ' + ext("trials.report", "trials.report") + " · " + ext("crucible.report", "crucible.report") +
-          ' · <a href="report.html?p=' + type + "-" + id + '">Their raids &amp; dungeons →</a></p></div>' +
+          ' · <a href="report.html?p=' + type + "-" + id + '">Their raids &amp; dungeons</a></p></div>' +
         '<dl class="rr-totals"><div><dt>Crucible matches</dt><dd>' + num(all.matches) + "</dd></div><div><dt>K/D</dt><dd>" + ratio(all.kd) + "</dd></div>" +
           "<div><dt>Win rate</dt><dd>" + pct(all.rate) + "</dd></div><div><dt>Flawless</dt><dd>" + (flawless == null ? "–" : num(flawless)) + "</dd></div></dl>" +
         '<button type="button" class="rr-btn rr-copy" id="rr-copy">Copy link</button></section>' +

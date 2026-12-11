@@ -278,7 +278,7 @@
 <strong>What wipes you</strong> Missing the bomb detonation window during his wipe attack is an instant wipe, though triggering even just one bomb is enough to stun him and avoid that — triggering more just extends the damage window. Failing to get back into the aura before a triggered bomb detonates kills whoever's still outside it. This is one of the longest fights in the game, so pace your ammo and your patience accordingly.
 <strong>On Master</strong> On Master, the Knights standing on the plates become Overload Taken Hobgoblins.</div></div>
 Armor Sets From This Raid
-<a href="armor-set-bonuses.html?highlight=oryxs-memory">Oryx's Memory →</a></section> <p>Stuck on an encounter, or think something here is wrong? <a href="https://discord.gg/9rp2QAfNZs">Ask us in the Rally Flag Discord</a> .</p>
+<a href="armor-set-bonuses.html?highlight=oryxs-memory">Oryx's Memory</a></section> <p>Stuck on an encounter, or think something here is wrong? <a href="https://discord.gg/9rp2QAfNZs">Ask us in the Rally Flag Discord</a> .</p>
 </noscript>
 </main>
 
@@ -362,7 +362,7 @@ Armor Sets From This Raid
   const setLinksHtml = raid.armorSlugs.map(slug => {
     const set = setsBySlug[slug];
     const label = set ? set.name : slug;
-    return '<a class="set-link" href="armor-set-bonuses.html?highlight=' + slug + '">' + label + ' \u2192</a>';
+    return '<a class="set-link" href="armor-set-bonuses.html?highlight=' + slug + '">' + label + '</a>';
   }).join("");
 
   function buildEncountersHtml(encounters){
@@ -402,7 +402,7 @@ Armor Sets From This Raid
                   '<div class="puzzle-helper-link-title">' + e.puzzleHelper.title + '</div>' +
                   '<div class="puzzle-helper-link-sub">' + e.puzzleHelper.blurb + '</div>' +
                 '</div>' +
-                '<div class="puzzle-helper-link-arrow">Open tool &rarr;</div>' +
+                '<div class="puzzle-helper-link-arrow">Open tool</div>' +
               '</a>'
             : '';
           return '<div class="block panel-card encounter-card" id="' + encounterAnchorId(e, i) + '">' +
@@ -439,7 +439,7 @@ Armor Sets From This Raid
           '<div class="puzzle-helper-link-title">' + raid.puzzleHelper.title + '</div>' +
           '<div class="puzzle-helper-link-sub">' + raid.puzzleHelper.blurb + '</div>' +
         '</div>' +
-        '<div class="puzzle-helper-link-arrow">Open tool &rarr;</div>' +
+        '<div class="puzzle-helper-link-arrow">Open tool</div>' +
       '</a>'
     : '';
 

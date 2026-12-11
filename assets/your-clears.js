@@ -77,7 +77,7 @@
       if (!window.RaidActivities) await load("assets/raid-activities.js");
       if (!window.RaidSeals) await load("assets/raid-seals.js");
       const s = await stats(), e = s.by[slug], seal = (window.RaidSeals || {})[slug], sp = seal && (s.seals || {})[slug];
-      const report = '<a class="yc-link" href="report.html?p=' + esc(s.p) + '">Your full report, with badges →</a>';
+      const report = '<a class="yc-link" href="report.html?p=' + esc(s.p) + '">Your full report, with badges</a>';
       // The activity's seal: "Kingslayer 18 of 21" or "Kingslayer ✓", to Seals & Triumphs.
       const sealHtml = sp ? '<a class="yc-seal" href="seals.html?p=' + esc(s.p) + '">' + (seal.icon ? '<img src="https://www.bungie.net' + esc(seal.icon) + '" alt="" width="22" height="22">' : "") +
         "<span><b>" + esc(seal.title) + "</b> " + (sp[0] >= sp[1] ? "seal done" : sp[0] + " of " + sp[1] + " triumphs") + "</span></a>" : "";

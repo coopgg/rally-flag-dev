@@ -196,7 +196,7 @@
 <ol><li>Defeat a Knight near the center to claim a relic sword.</li><li>Use the sword's correct attack on one of the three miniboss types stationed around the arena: Knight, Wizard, or Shrieker.</li><li>Take the orb it drops to the central pedestal and extinguish it.</li><li>Repeat for the other two minibosses, then damage Zulmak once all three orbs are used.</li><li>Watch for his line-of-fire attack and relocate if it's headed your way.</li><li>When he kneels to charge a crystal, get out of the arena before it detonates, then repeat the whole cycle until he's dead.</li></ol>
 <strong>What wipes you</strong> Staying inside the arena when Zulmak's charged crystal goes off kills anyone still standing there, so always confirm everyone's clear before it detonates.</div>
 Armor Sets From This Dungeon
-<a href="armor-set-bonuses.html?highlight=apostates-blade">Apostate's Blade →</a></section> <p>Stuck on an encounter, or think something here is wrong? <a href="https://discord.gg/9rp2QAfNZs">Ask us in the Rally Flag Discord</a> .</p>
+<a href="armor-set-bonuses.html?highlight=apostates-blade">Apostate's Blade</a></section> <p>Stuck on an encounter, or think something here is wrong? <a href="https://discord.gg/9rp2QAfNZs">Ask us in the Rally Flag Discord</a> .</p>
 </noscript>
 </main>
 
@@ -270,7 +270,7 @@ Armor Sets From This Dungeon
   const setLinksHtml = dungeon.armorSlugs.map(slug => {
     const set = setsBySlug[slug];
     const label = set ? set.name : slug;
-    return '<a class="set-link" href="armor-set-bonuses.html?highlight=' + slug + '">' + label + ' \u2192</a>';
+    return '<a class="set-link" href="armor-set-bonuses.html?highlight=' + slug + '">' + label + '</a>';
   }).join("");
 
   const encountersHtml = dungeon.encounters.length

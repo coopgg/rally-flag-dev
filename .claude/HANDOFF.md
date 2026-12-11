@@ -273,6 +273,24 @@ Next promotion range starts at `ed12986`. Before promoting, run `SITE_ROOT=<prod
     Destiny" block (Bungie's Sept 2026 news; it reads as backstory on the
     Home page).
 
+163. **Template chrome cleanup** (2026-12-11, AI tells research). "→" came
+    off 221 link texts site-wide (and the CSS arrow after every Home
+    Explore card); kept only where it carries meaning: menu paths
+    ("Server Settings → Integrations"), the Tracker's "Tier 5 → set" pill,
+    the Armor Set mixer's chain, code comments. Home's section labels
+    (Explore, Who makes this, Watch live, Site FAQ...) were mono all-caps
+    eyebrows with a rule under them; now real `<h2>`s in Oswald, and the
+    Explore group labels `<h3>`s in plain text. The "Raid"/"Dungeon" label
+    on each This Week / Your Week card is gone (the Raids/Dungeons heading
+    says it). " · " stays: almost every one joins live numbers (Locker,
+    Wrapped, Report). The ratchet in tests/tells-check.js now also counts
+    escaped characters (\u2192, \2192, \u00b7, \u2014): → 12, " · " 185,
+    em dashes 292. Left for the owner: about 85 other mono all-caps label
+    classes across the site (filters, guide blocks, Locker, puzzle
+    helper). They're the HUD look; most label live data or controls.
+    Home is the sample of what plain headings look like; say if the rest
+    should follow.
+
 ## Rescan items (all done and live)
 
 5. Done — see table above.

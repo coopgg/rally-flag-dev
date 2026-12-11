@@ -2521,7 +2521,7 @@
         more = '<ul class="set-pieces">' + pieces.map(i => '<li><button type="button" class="set-piece" data-id="' + i.id + '">' +
             '<img src="' + esc(img(iconOf(i))) + '" alt="" width="32" height="32" loading="lazy"><span><b>' + esc(i.def.n) + "</b><small>" + esc(i.def.y || "") + " · " + esc(ownerLabel(i.owner)) + (i.equipped ? ", equipped" : "") + " · " + i.power + "</small></span></button></li>").join("") + "</ul>" +
           (missingSlots(p).length ? '<p class="set-missing">Missing: ' + esc(missingSlots(p).join(", ")) + "</p>" : "") +
-          (href ? '<a class="set-link" href="' + href + '"' + NEW_TAB + ">Set bonuses →" + NEW_TAB_NOTE + "</a>" : "");
+          (href ? '<a class="set-link" href="' + href + '"' + NEW_TAB + ">Set bonuses" + NEW_TAB_NOTE + "</a>" : "");
       }
       return '<li class="set-row' + (st.active ? " active" : "") + (open ? " open" : "") + '">' +
         '<button type="button" class="set-row-btn" data-set="' + key + '" aria-expanded="' + open + '" aria-controls="' + id + '">' +
@@ -3958,7 +3958,7 @@
     if (item.roll){
       const r = item.roll;
       notes += '<div class="callout godroll"><span><strong>' + (r.full ? "Our God Roll" : r.matched + " of " + r.total + " God Roll perks") + "</strong>" +
-        ' <span class="muted">(gold diamonds below)</span></span><a href="' + PUBLIC_SITE + "god-rolls.html#weapon-" + esc(r.weapon.slug) + '"' + NEW_TAB + ">See our roll →" + NEW_TAB_NOTE + "</a></div>";
+        ' <span class="muted">(gold diamonds below)</span></span><a href="' + PUBLIC_SITE + "god-rolls.html#weapon-" + esc(r.weapon.slug) + '"' + NEW_TAB + ">See our roll" + NEW_TAB_NOTE + "</a></div>";
     }
     const comm = communityMatch(item);
     if (comm){
@@ -3968,7 +3968,7 @@
     if (item.set){
       const p = item.setProgress, ours = item.set.ours;
       notes += '<div class="callout"><span><strong>' + esc(ours ? ours.name : item.set.name) + "</strong> " + p.slots.size + '/5 · <span class="muted">' + esc(setStatus(p).text) + "</span></span>" +
-        (ours ? '<a href="' + setHref(p) + '"' + NEW_TAB + ">Set bonuses →" + NEW_TAB_NOTE + "</a>" : "") + "</div>";
+        (ours ? '<a href="' + setHref(p) + '"' + NEW_TAB + ">Set bonuses" + NEW_TAB_NOTE + "</a>" : "") + "</div>";
     }
 
     const statRows = Object.values(item.stats)

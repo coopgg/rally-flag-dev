@@ -261,7 +261,7 @@
 <ol><li>Damage the boss and clear the enemies that spawn, including a shielded flyer that unlocks the relays.</li><li>Destroy the boss's shoulder or knee to open a portal, sending a pair through to collect motes on that side.</li><li>Destroy the same shoulder or knee again to pull that pair back, then immediately send the next pair through.</li><li>Deposit collected motes into the matching colored relay each time a pair returns, until both relays hit 30.</li><li>When the boss shows a colored symbol, use the matching relay to tether and break it, then immediately switch to the opposite relay to break the second symbol.</li><li>With both symbols broken, group up and unload damage on the boss's stomach before it resets, then repeat the whole cycle.</li></ol>
 <strong>What wipes you</strong> Standing on a platform when the boss destroys it kills you instantly, so use the relay tether to rebuild broken platforms before they're needed again, and always know which platforms are safe before you need to cross them.</div></div>
 Armor Sets From This Raid
-<a href="armor-set-bonuses.html?highlight=kentarch-3">Righteousness →</a></section> <p>Stuck on an encounter, or think something here is wrong? <a href="https://discord.gg/9rp2QAfNZs">Ask us in the Rally Flag Discord</a> .</p>
+<a href="armor-set-bonuses.html?highlight=kentarch-3">Righteousness</a></section> <p>Stuck on an encounter, or think something here is wrong? <a href="https://discord.gg/9rp2QAfNZs">Ask us in the Rally Flag Discord</a> .</p>
 </noscript>
 </main>
 
@@ -345,7 +345,7 @@ Armor Sets From This Raid
   const setLinksHtml = raid.armorSlugs.map(slug => {
     const set = setsBySlug[slug];
     const label = set ? set.name : slug;
-    return '<a class="set-link" href="armor-set-bonuses.html?highlight=' + slug + '">' + label + ' \u2192</a>';
+    return '<a class="set-link" href="armor-set-bonuses.html?highlight=' + slug + '">' + label + '</a>';
   }).join("");
 
   function buildEncountersHtml(encounters){
@@ -385,7 +385,7 @@ Armor Sets From This Raid
                   '<div class="puzzle-helper-link-title">' + e.puzzleHelper.title + '</div>' +
                   '<div class="puzzle-helper-link-sub">' + e.puzzleHelper.blurb + '</div>' +
                 '</div>' +
-                '<div class="puzzle-helper-link-arrow">Open tool &rarr;</div>' +
+                '<div class="puzzle-helper-link-arrow">Open tool</div>' +
               '</a>'
             : '';
           return '<div class="block panel-card encounter-card" id="' + encounterAnchorId(e, i) + '">' +
@@ -422,7 +422,7 @@ Armor Sets From This Raid
           '<div class="puzzle-helper-link-title">' + raid.puzzleHelper.title + '</div>' +
           '<div class="puzzle-helper-link-sub">' + raid.puzzleHelper.blurb + '</div>' +
         '</div>' +
-        '<div class="puzzle-helper-link-arrow">Open tool &rarr;</div>' +
+        '<div class="puzzle-helper-link-arrow">Open tool</div>' +
       '</a>'
     : '';
 

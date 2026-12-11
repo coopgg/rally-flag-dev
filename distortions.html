@@ -178,8 +178,8 @@
     <div class="hud-countdown"><span class="clock" id="countdown">--:--</span> until the shift</div>
     <a href="rotation.html" class="hud-cta" id="cta-btn">Farm at higher tier</a>
     <div class="hud-trail"></div>
-    <a href="#" class="hud-set-link" id="hud-set-link">View set bonuses →</a>
-    <a href="public-events.html" class="hud-set-link">Turn public events Heroic for better loot →</a>
+    <a href="#" class="hud-set-link" id="hud-set-link">View set bonuses</a>
+    <a href="public-events.html" class="hud-set-link">Turn public events Heroic for better loot</a>
     <div class="nine-touched-box" id="nine-touched-box"></div>
   </div>
 </div>
@@ -239,7 +239,7 @@
         '</strong> is active too — head in on normal difficulty (Master isn’t needed), shoot the red corruption node to distort the Lost Sector’s enemies, then defeat <strong>' + nineTouched.boss + '</strong> for the triumph.</div>'
       : "";
     const setLink = document.getElementById("hud-set-link");
-    setLink.textContent = "View " + current.loot + " set bonuses \u2192";
+    setLink.textContent = "View " + current.loot + " set bonuses";
     setLink.href = "armor-set-bonuses.html?highlight=" + current.slug;
 
     const nextGrid = document.getElementById("next-grid");

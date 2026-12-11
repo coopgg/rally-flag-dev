@@ -186,7 +186,7 @@
 <ol><li>Approach the light source in the center to start the fight and spawn three boss copies.</li><li>Collect the correct mote type and cleanse the first plate, then defeat the tough enemy guarding it.</li><li>Repeat for the other two plates. The room gets easier as each boss copy's area clears out.</li><li>Once all three plates are cleansed, regroup in the center to begin the chase.</li><li>Follow the real boss down the long hallway, damaging it throughout but saving your heaviest hits for when it stops at either end.</li><li>Repeat the whole plate-and-chase cycle until it's dead.</li></ol>
 <strong>What wipes you</strong> A stacking debuff builds if you're caught outside the boss's safe zone during the chase, and it kills you at max stacks, so stay in the marked area as you push down the hallway.</div>
 Armor Sets From This Dungeon
-<a href="armor-set-bonuses.html?highlight=coda">CODA →</a></section> <p>Stuck on an encounter, or think something here is wrong? <a href="https://discord.gg/9rp2QAfNZs">Ask us in the Rally Flag Discord</a> .</p>
+<a href="armor-set-bonuses.html?highlight=coda">CODA</a></section> <p>Stuck on an encounter, or think something here is wrong? <a href="https://discord.gg/9rp2QAfNZs">Ask us in the Rally Flag Discord</a> .</p>
 </noscript>
 </main>
 
@@ -260,7 +260,7 @@ Armor Sets From This Dungeon
   const setLinksHtml = dungeon.armorSlugs.map(slug => {
     const set = setsBySlug[slug];
     const label = set ? set.name : slug;
-    return '<a class="set-link" href="armor-set-bonuses.html?highlight=' + slug + '">' + label + ' \u2192</a>';
+    return '<a class="set-link" href="armor-set-bonuses.html?highlight=' + slug + '">' + label + '</a>';
   }).join("");
 
   const encountersHtml = dungeon.encounters.length

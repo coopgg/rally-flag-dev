@@ -201,7 +201,7 @@
 <ol><li>Defeat the enemy carrying the special cannon and take it.</li><li>Fire it into one of the three generators around the stage to release the buff-granting engrams.</li><li>Collect as much of the buff as you safely can and deposit it at the central crystal.</li><li>Repeat activating generators and depositing the buff until enough has been banked to break the boss's shield.</li><li>Unload damage during the short window before the boss resists again and the shield returns.</li><li>Repeat the whole cycle until he's defeated.</li></ol>
 <strong>What wipes you</strong> There's no instant wipe here either, but letting your own Burdened by Riches timer expire mid-run still kills you, so don't hoard more than you can deliver in time.</div>
 Armor Sets From This Dungeon
-<a href="armor-set-bonuses.html?highlight=yearning-echo">Yearning Echo →</a></section> <p>Stuck on an encounter, or think something here is wrong? <a href="https://discord.gg/9rp2QAfNZs">Ask us in the Rally Flag Discord</a> .</p>
+<a href="armor-set-bonuses.html?highlight=yearning-echo">Yearning Echo</a></section> <p>Stuck on an encounter, or think something here is wrong? <a href="https://discord.gg/9rp2QAfNZs">Ask us in the Rally Flag Discord</a> .</p>
 </noscript>
 </main>
 
@@ -275,7 +275,7 @@ Armor Sets From This Dungeon
   const setLinksHtml = dungeon.armorSlugs.map(slug => {
     const set = setsBySlug[slug];
     const label = set ? set.name : slug;
-    return '<a class="set-link" href="armor-set-bonuses.html?highlight=' + slug + '">' + label + ' \u2192</a>';
+    return '<a class="set-link" href="armor-set-bonuses.html?highlight=' + slug + '">' + label + '</a>';
   }).join("");
 
   const encountersHtml = dungeon.encounters.length

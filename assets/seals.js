@@ -131,7 +131,7 @@
     $("sl-out").innerHTML =
       '<section class="sl-player panel-card" aria-labelledby="sl-name"><div><h2 id="sl-name" tabindex="-1">' + esc(name) + "</h2>" +
         '<p class="sl-sub">' + current.filter(x => x.done).length + " of " + current.length + " seals done" + (legacy.length ? " · " + legacy.filter(x => x.done).length + " of " + legacy.length + " legacy" : "") + "</p>" +
-        '<p class="sl-sub"><a class="sl-link" href="report.html?p=' + esc(p) + '">Their raid &amp; dungeon report →</a></p></div>' +
+        '<p class="sl-sub"><a class="sl-link" href="report.html?p=' + esc(p) + '">Their raid &amp; dungeon report</a></p></div>' +
         '<dl class="sl-totals"><div><dt>Triumph score</dt><dd>' + (d.activeScore || 0).toLocaleString() + "</dd></div><div><dt>Lifetime</dt><dd>" + (d.lifetimeScore || 0).toLocaleString() + "</dd></div></dl></section>" +
       '<div class="sl-filters" role="group" aria-label="Show">' + [["progress", "In progress"], ["done", "Done"], ["all", "All"]].map(([k, t]) => '<button type="button" class="sl-chip" data-filter="' + k + '" aria-pressed="' + (filter === k) + '">' + t + "</button>").join("") + "</div>" +
       '<h2 class="sl-h">Seals</h2>' + (cur.length ? '<ul class="sl-grid">' + cur.map(cardHtml).join("") + "</ul>" : '<p class="sl-none">None here.</p>') +

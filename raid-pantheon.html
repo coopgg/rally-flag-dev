@@ -276,7 +276,7 @@
 <ol><li>Find the Berserker guarding the start of the fight, get inside its slowing dome, and destroy its two weak points (one on each side) before finishing it off — it drops a battery.</li><li>Carry that battery to the deposit point at the rally flag. Dropping it in spawns the boss and activates the tactical map — holding a battery puts a timer on you, and dropping one locks you out of carrying another for a bit, so don't let the same person try to carry two in a row.</li><li>Split into two teams of three. One heads underground (after clearing whatever's guarding and blocking its entrance) to melee the three safe Phase Radiance terminals there — Angular, Parallel, and Continuous, one per player — and never touch the odd flashing one, which wipes the team instantly.</li><li>Once that team has all three Phase Radiance buffs, swap — they head back to the surface and the other team goes underground to grab their own three, so the fireteam ends up with two players on each of the three.</li><li>Everyone with a Phase Radiance buff carries a damaging field that hurts anyone nearby with a different one, so keep same-buff pairs together and different-buff pairs apart from here on.</li><li>While that's happening, hunt down more Berserkers the same way as the opener, and carry what they drop to the deposit points the map calls out — wrong deposits waste the carry, so have the map reader direct everyone to the right spot.</li><li>Enough correctly-deposited batteries spawns a vehicle that can stun the boss. Meanwhile, snipers destroy the six armor plates on the boss's body (two each on its knees, arms, and back) with precision weapons, and shoot the glowing canister that appears whenever it goes airborne to cancel its missile barrage.</li><li>Once every buff is assigned, the deposits are done, the vehicle has spawned, and every armor plate is down, have the vehicle fire on the boss to stun it and force its chest open.</li><li>Group into your three same-buff pairs, spread those pairs apart from each other, and focus the small target exposed in its chest — not the mech itself.</li><li>The boss can pulse mid-phase and reassign some players to a different buff. Check your buff after every pulse and immediately relocate to the matching pair if it's changed, even if you think you didn't move.</li><li>If it's not dead after one stun, go back to gathering buffs, batteries, and armor-plate damage to force another damage phase.</li></ol>
 <strong>What wipes you</strong> Touching the odd flashing Phase Radiance terminal wipes the team instantly, and standing next to a teammate with a mismatched buff kills you both — during the damage phase especially, check your buff and your position after every pulse instead of assuming you're still in the right spot.</div></div>
 Armor Sets From This Raid
-<a href="armor-set-bonuses.html?highlight=pantheos-resplendent">Pantheos Resplendent →</a></section> <p>Stuck on an encounter, or think something here is wrong? <a href="https://discord.gg/9rp2QAfNZs">Ask us in the Rally Flag Discord</a> .</p>
+<a href="armor-set-bonuses.html?highlight=pantheos-resplendent">Pantheos Resplendent</a></section> <p>Stuck on an encounter, or think something here is wrong? <a href="https://discord.gg/9rp2QAfNZs">Ask us in the Rally Flag Discord</a> .</p>
 </noscript>
 </main>
 
@@ -360,7 +360,7 @@ Armor Sets From This Raid
   const setLinksHtml = raid.armorSlugs.map(slug => {
     const set = setsBySlug[slug];
     const label = set ? set.name : slug;
-    return '<a class="set-link" href="armor-set-bonuses.html?highlight=' + slug + '">' + label + ' \u2192</a>';
+    return '<a class="set-link" href="armor-set-bonuses.html?highlight=' + slug + '">' + label + '</a>';
   }).join("");
 
   function buildEncountersHtml(encounters){
@@ -400,7 +400,7 @@ Armor Sets From This Raid
                   '<div class="puzzle-helper-link-title">' + e.puzzleHelper.title + '</div>' +
                   '<div class="puzzle-helper-link-sub">' + e.puzzleHelper.blurb + '</div>' +
                 '</div>' +
-                '<div class="puzzle-helper-link-arrow">Open tool &rarr;</div>' +
+                '<div class="puzzle-helper-link-arrow">Open tool</div>' +
               '</a>'
             : '';
           return '<div class="block panel-card encounter-card" id="' + encounterAnchorId(e, i) + '">' +
@@ -437,7 +437,7 @@ Armor Sets From This Raid
           '<div class="puzzle-helper-link-title">' + raid.puzzleHelper.title + '</div>' +
           '<div class="puzzle-helper-link-sub">' + raid.puzzleHelper.blurb + '</div>' +
         '</div>' +
-        '<div class="puzzle-helper-link-arrow">Open tool &rarr;</div>' +
+        '<div class="puzzle-helper-link-arrow">Open tool</div>' +
       '</a>'
     : '';
 

@@ -186,7 +186,7 @@
 <ol><li>Crush the Ghost near the boss to start the encounter, then reveal the illusion to gain Deepsight and spot three connected locations.</li><li>Stand at one location so it glows, then defeat Vorlog, Risen in Heresy while standing inside that glow to reveal a Hive rune there.</li><li>Repeat for the other two locations. The heart location must always be done last in this part of the sequence.</li><li>Enter one of the water chambers to find a Lightbearer, defeat it and its Ghost to claim a Vestige buff, and note the Hive rune symbol in that room.</li><li>Return to the main area, use Deepsight again, and imbue the matching location with the Vestige before its 60-second timer runs out.</li><li>Repeat this chamber-and-imbue process for all three locations, then begin the damage phase.</li><li>Stand inside one of the three locations to drop the boss's shield, then unload damage until it goes immune.</li><li>Repeat the whole rune-and-damage cycle. The required locations shift each round, so re-check with Deepsight every time.</li></ol>
 <strong>What wipes you</strong> Letting a Vestige of Light buff's 60-second timer expire before you imbue the correct location kills whoever's holding it, so always confirm the symbol match through Deepsight before committing to the run back.</div>
 Armor Sets From This Dungeon
-<a href="armor-set-bonuses.html?highlight=taken-king">Taken King →</a></section> <p>Stuck on an encounter, or think something here is wrong? <a href="https://discord.gg/9rp2QAfNZs">Ask us in the Rally Flag Discord</a> .</p>
+<a href="armor-set-bonuses.html?highlight=taken-king">Taken King</a></section> <p>Stuck on an encounter, or think something here is wrong? <a href="https://discord.gg/9rp2QAfNZs">Ask us in the Rally Flag Discord</a> .</p>
 </noscript>
 </main>
 
@@ -260,7 +260,7 @@ Armor Sets From This Dungeon
   const setLinksHtml = dungeon.armorSlugs.map(slug => {
     const set = setsBySlug[slug];
     const label = set ? set.name : slug;
-    return '<a class="set-link" href="armor-set-bonuses.html?highlight=' + slug + '">' + label + ' \u2192</a>';
+    return '<a class="set-link" href="armor-set-bonuses.html?highlight=' + slug + '">' + label + '</a>';
   }).join("");
 
   const encountersHtml = dungeon.encounters.length

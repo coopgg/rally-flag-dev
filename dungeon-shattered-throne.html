@@ -186,7 +186,7 @@
 <ol><li>Chip away at all three Knights' health around the same time rather than killing them one at a time.</li><li>Destroy the protective crystal that spawns near a badly-hurt Knight to strip its shield back off. This also spawns a wave of Taken to deal with.</li><li>Finish off the Knights in close succession so their buffs stack together instead of running out individually.</li><li>With the buff active, unload on Dul Incaru, but return to the central point to cleanse the buff before its timer expires.</li><li>Keep clearing the enemy waves that spawn on the side ledges throughout, since they can overwhelm the team if ignored.</li><li>Repeat the whole Knight-buff-damage cycle until she's dead.</li></ol>
 <strong>What wipes you</strong> Letting the damage buff's timer run out kills whoever's holding it, so always know where the cleansing point is before you commit to a big damage push.</div>
 Armor Sets From This Dungeon
-<a href="armor-set-bonuses.html?highlight=techeuns-regalia">Techeun's Regalia →</a></section> <p>Stuck on an encounter, or think something here is wrong? <a href="https://discord.gg/9rp2QAfNZs">Ask us in the Rally Flag Discord</a> .</p>
+<a href="armor-set-bonuses.html?highlight=techeuns-regalia">Techeun's Regalia</a></section> <p>Stuck on an encounter, or think something here is wrong? <a href="https://discord.gg/9rp2QAfNZs">Ask us in the Rally Flag Discord</a> .</p>
 </noscript>
 </main>
 
@@ -260,7 +260,7 @@ Armor Sets From This Dungeon
   const setLinksHtml = dungeon.armorSlugs.map(slug => {
     const set = setsBySlug[slug];
     const label = set ? set.name : slug;
-    return '<a class="set-link" href="armor-set-bonuses.html?highlight=' + slug + '">' + label + ' \u2192</a>';
+    return '<a class="set-link" href="armor-set-bonuses.html?highlight=' + slug + '">' + label + '</a>';
   }).join("");
 
   const encountersHtml = dungeon.encounters.length

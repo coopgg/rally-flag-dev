@@ -191,7 +191,7 @@
 <ol><li>Destroy the Taken Blight to start the fight, then clear the Acolyte Eyes and Blights that follow.</li><li>Destroy Acolyte Eyes to summon Broken Knights, which spawn Taken totems. Cleanse them into Stasis totems as before.</li><li>Melee a Corrupted Hex-Drinker to pass a short debuff onto it instead of letting it build up on you, and don't let it melee you back.</li><li>When the Imminent Wish timer ends, damage the boss until it drops below a health threshold, forcing it up to the next land mass.</li><li>Repeat this across three rising sections, then reach the final ring of three islands at the top.</li><li>On each island, damage the boss and destroy any Acolyte Eyes you can to extend the window before it moves, and coordinate so your team spreads across all three islands.</li><li>After using all three islands, repeat the loop until the boss reaches its last stretch of health, then finish it off in an untimed final stand.</li></ol>
 <strong>What wipes you</strong> Letting the Hex of Vengeful Corruption debuff run out on you is a personal death sentence, not a team wipe, so pass it off to a Hex-Drinker quickly and don't let one melee you back to reclaim it.</div>
 Armor Sets From This Dungeon
-<a href="armor-set-bonuses.html?highlight=dark-age">Dark Age →</a></section> <p>Stuck on an encounter, or think something here is wrong? <a href="https://discord.gg/9rp2QAfNZs">Ask us in the Rally Flag Discord</a> .</p>
+<a href="armor-set-bonuses.html?highlight=dark-age">Dark Age</a></section> <p>Stuck on an encounter, or think something here is wrong? <a href="https://discord.gg/9rp2QAfNZs">Ask us in the Rally Flag Discord</a> .</p>
 </noscript>
 </main>
 
@@ -265,7 +265,7 @@ Armor Sets From This Dungeon
   const setLinksHtml = dungeon.armorSlugs.map(slug => {
     const set = setsBySlug[slug];
     const label = set ? set.name : slug;
-    return '<a class="set-link" href="armor-set-bonuses.html?highlight=' + slug + '">' + label + ' \u2192</a>';
+    return '<a class="set-link" href="armor-set-bonuses.html?highlight=' + slug + '">' + label + '</a>';
   }).join("");
 
   const encountersHtml = dungeon.encounters.length

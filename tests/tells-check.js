@@ -48,9 +48,9 @@ const RULES = [
 // Template chrome counts across public pages + site scripts. Lower these as
 // the cleanup (HANDOFF items 11-12 of the 157-164 batch) takes them out.
 const RATCHET = {
-  "→ arrows": { re: /→|&rarr;/g, max: 212 },
-  "\" · \" meta separators": { re: / · | &middot; /g, max: 178 },
-  "em dashes": { re: /—|&mdash;/g, max: 290 }
+  "→ arrows": { re: /→|&rarr;|\\u?2192/g, max: 12 },
+  "\" · \" meta separators": { re: / · | &middot; | \\u00b7 /g, max: 185 },
+  "em dashes": { re: /—|&mdash;|\\u2014/g, max: 292 }
 };
 
 let failed = 0;

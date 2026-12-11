@@ -271,9 +271,9 @@
 <ol><li>Whoever is chosen picks up the heart and starts moving. Everyone else needs to stay within its glow or they'll build up a stacking debuff that eventually kills them.</li><li>When the carrier's timer runs low, they'll vanish into another realm, where collecting a set of light beams together can reset their clock once.</li><li>As soon as one carrier disappears, the next player is automatically chosen to pick up the heart and keep moving.</li><li>Clear a path back through the raid toward the Vault section, since the heart carrier can only walk and single-jump.</li><li>Continue the relay of carriers until the heart reaches the altar, which ends the raid automatically.</li></ol>
 <strong>What wipes you</strong> Letting the Creeping Darkness debuff reach its max stack kills whoever's affected, and losing too many carriers to enemies mid-transport can stall the whole relay. Keep the path clear ahead of whoever's currently carrying it.</div></div><a href="puzzle-helper.html?tool=wall-of-wishes">Wall of Wishes Reference
 Look up any of the 15 wishes: plate location, effect, and the button pattern to shoot.
-Open tool →</a>
+Open tool</a>
 Armor Sets From This Raid
-<a href="armor-set-bonuses.html?highlight=great-hunt">Great Hunt →</a></section> <p>Stuck on an encounter, or think something here is wrong? <a href="https://discord.gg/9rp2QAfNZs">Ask us in the Rally Flag Discord</a> .</p>
+<a href="armor-set-bonuses.html?highlight=great-hunt">Great Hunt</a></section> <p>Stuck on an encounter, or think something here is wrong? <a href="https://discord.gg/9rp2QAfNZs">Ask us in the Rally Flag Discord</a> .</p>
 </noscript>
 </main>
 
@@ -357,7 +357,7 @@ Armor Sets From This Raid
   const setLinksHtml = raid.armorSlugs.map(slug => {
     const set = setsBySlug[slug];
     const label = set ? set.name : slug;
-    return '<a class="set-link" href="armor-set-bonuses.html?highlight=' + slug + '">' + label + ' \u2192</a>';
+    return '<a class="set-link" href="armor-set-bonuses.html?highlight=' + slug + '">' + label + '</a>';
   }).join("");
 
   function buildEncountersHtml(encounters){
@@ -397,7 +397,7 @@ Armor Sets From This Raid
                   '<div class="puzzle-helper-link-title">' + e.puzzleHelper.title + '</div>' +
                   '<div class="puzzle-helper-link-sub">' + e.puzzleHelper.blurb + '</div>' +
                 '</div>' +
-                '<div class="puzzle-helper-link-arrow">Open tool &rarr;</div>' +
+                '<div class="puzzle-helper-link-arrow">Open tool</div>' +
               '</a>'
             : '';
           return '<div class="block panel-card encounter-card" id="' + encounterAnchorId(e, i) + '">' +
@@ -434,7 +434,7 @@ Armor Sets From This Raid
           '<div class="puzzle-helper-link-title">' + raid.puzzleHelper.title + '</div>' +
           '<div class="puzzle-helper-link-sub">' + raid.puzzleHelper.blurb + '</div>' +
         '</div>' +
-        '<div class="puzzle-helper-link-arrow">Open tool &rarr;</div>' +
+        '<div class="puzzle-helper-link-arrow">Open tool</div>' +
       '</a>'
     : '';
 
