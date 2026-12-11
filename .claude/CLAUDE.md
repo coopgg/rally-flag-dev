@@ -131,7 +131,7 @@ deleted again; if a promotion range spans them, their add+delete cancels out.)
 - **Canonical tags** match each page's `og:url` (the generated guide pages
   set their own).
 - **Cosmic layer + official art.** `theme.css` ("Cosmic layer") draws the
-  starfield (`body::before`), panel edge/glow and art styles from the theme
+  starfield (`body::before`, Cosmic theme only since HANDOFF item 158), panel edge/glow and art styles from the theme
   tokens. Raids/dungeons carry `art` (pgcrImage path from Bungie's
   DestinyActivityDefinition) in their data files; `rallyFlagArtUrl()` /
   `rallyFlagArtThumb()` in `nav.js` build the URL / card thumbnail. New raid

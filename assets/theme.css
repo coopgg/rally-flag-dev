@@ -522,7 +522,7 @@ footer a{ color:var(--text-dim); text-decoration:underline; text-underline-offse
 footer p{ max-width:560px; margin:10px auto 0; }
 
 /* ---------- Cosmic layer ----------
-   Starfield, see-through panels with a subclass-coloured edge, glow, and
+   Starfield (Cosmic theme only), see-through panels with a subclass-coloured edge, glow, and
    official activity art. Everything is keyed to the theme tokens, so it
    follows the 6 subclass themes and light mode. */
 :root{
@@ -530,7 +530,9 @@ footer p{ max-width:560px; margin:10px auto 0; }
   --edge: color-mix(in srgb, var(--accent) 26%, var(--panel-border));
 }
 [data-mode="light"]{ --star: rgba(30,40,80,0.28); --star-dim: rgba(30,40,80,0.16); }
-body::before{
+/* Stars on the Cosmic theme only (owner, HANDOFF item 158): a starfield
+   behind Solar or Arc is decoration; on Cosmic it is the theme. */
+[data-theme="cosmic"] body::before{
   content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
   background:
     radial-gradient(1px 1px at 12% 18%, var(--star) 50%, transparent 51%),
