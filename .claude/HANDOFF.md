@@ -219,6 +219,17 @@ Next promotion range starts at `ed12986`. Before promoting, run `SITE_ROOT=<prod
 157. Body font Inter → Barlow (owner, 2026-12-11, "Go with Barlow", after comparing Inter/Barlow/Archivo/Saira mock-ups on Home, a guide and This Week). Inter is the first tell on every "AI-made site" list and Impeccable's detector flags it. Barlow is a squared, HUD-like sans that sits with the Oswald headings. Body text is weight 500 (Barlow 400 reads thin on dark); fonts link loads Barlow 400/500/600/700 on every page (templates + generated guides). Stand-in fonts re-measured with fontTools ("Barlow Fallback" Arial/Liberation/Helvetica and "Barlow Fallback Roboto": size-adjust 98%, ascent 102.1%, descent 20.4%; the same method reproduced Inter's 107%): fonts blocked vs loaded, page heights match on Home, This Week, Armor Sets, FAQ, God Rolls, Guides, and within 0.9% on the Vault of Glass guide. Wrapped's share card canvas draws in Barlow too.
 158. Stars on the Cosmic theme only (owner, 2026-12-11: "The star field was supposed to be part of the cosmic" / "Keep stars on Cosmic only"). A starfield behind every theme is one of the AI-site tells (r/VibeCodeDevs thread, Impeccable). theme.css: `[data-theme="cosmic"] body::before`; the other themes keep the soft theme-colour nebula (`body::after`). Part of the "doesn't look AI-made" batch (items 157-164), promoted together after the owner checks each on dev.
 
+159. **Always-featured activities dropped from Home and This Week** (owner,
+    2026-12-11: "We know they are always featured... It is wasted space").
+    The Desert Perpetual and Equilibrium are featured every week, so Home's
+    featured block and This Week (this week + predicted next week) show only
+    the rotating picks; the "Always featured" badge is gone. This Week puts
+    the Raids and Dungeons rows side by side at 900px+ (`.tw-pair`) so the
+    two cards per row keep a normal size. Your Week still lists all six
+    (players track clears there), without the badge.
+    `featuredForWeek` in featured-rotation-data.js is unchanged (the Discord
+    bot uses it). Part of the 157-164 batch.
+
 ## Rescan items (all done and live)
 
 5. Done — see table above.

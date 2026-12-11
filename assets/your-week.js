@@ -138,11 +138,11 @@
     };
     // With a Master version: two rows, N (normal, any clear) and M (Master only).
     const clearsHtml = item => masterOf.has(item.name.toLowerCase()) ? charsHtml(cleared(item), "N") + charsHtml(cleared(item, true), "M") : charsHtml(cleared(item));
-    const group = (label, kind, slugs, list, always) => {
+    const group = (label, kind, slugs, list) => {
       const by = new Map(list.map(x => [x.slug, x]));
       const cards = slugs.map(s => by.get(s)).filter(Boolean).map(item => {
         return '<div class="featured-card panel-card">' + window.rallyFlagArtThumb(item) +
-          '<div class="featured-kind">' + kind + (item.slug === always ? '<span class="featured-always-badge">Always Featured</span>' : "") + "</div>" +
+          '<div class="featured-kind">' + kind + "</div>" +
           '<div class="featured-name">' + esc(item.name) + "</div>" +
           clearsHtml(item) +
           // No Master version: an empty row where it would be, so every card's guide link lines up.
@@ -161,7 +161,7 @@
     };
     const missing = OWNERS.some(o => DATA.history[o.id] == null);
     return '<section class="pg-section" aria-labelledby="yw-h-featured"><h2 class="dlg-label" id="yw-h-featured">Featured this week</h2>' +
-      group("Raids", "Raid", wk.raids, idx.raids, R.ALWAYS_FEATURED_RAID_SLUG) + group("Dungeons", "Dungeon", wk.dungeons, idx.dungeons, R.ALWAYS_FEATURED_DUNGEON_SLUG) +
+      group("Raids", "Raid", wk.raids, idx.raids) + group("Dungeons", "Dungeon", wk.dungeons, idx.dungeons) +
       '<p class="yw-note">✓ Cleared since the weekly reset, ✕ not yet, for your Titan (T), Hunter (H) and Warlock (W). N counts any clear, M only clears on Master. From each character\'s activity history.' + (missing ? " Bungie didn't share some characters' history (a privacy setting can hide it), shown grey with a ?." : "") + "</p></section>" +
       '<section class="pg-section" aria-labelledby="yw-h-rest"><h2 class="dlg-label" id="yw-h-rest">The rest</h2>' +
       rest("Raids", "raid", wk.raids, idx.raids) + rest("Dungeons", "dungeon", wk.dungeons, idx.dungeons) + "</section>";

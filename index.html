@@ -117,6 +117,7 @@
     .feature-art::after{ background:linear-gradient(0deg, var(--bg) 0%, transparent 55%); }
     .feature-body{ position:relative; padding:0 20px 22px; margin-top:-30px; }
     .feature-tiles{ grid-template-columns:1fr 1fr; gap:10px; }
+    .feature-tile:first-child:nth-last-child(odd){ grid-column:1 / -1; } /* odd count: the raid tile takes the full row, no gap */
     .feature-tile-name{ font-size:16px; }
   }
 
@@ -363,12 +364,15 @@
 (function(){
   const F = window.FeaturedRotationData, RAIDS = window.ActivityIndex.raids, DUNGEONS = window.ActivityIndex.dungeons;
   const featured = F.featuredForWeek(F.currentWeekIndex());
-  // Lead with a rotating raid; the always-featured one goes in the tiles.
-  const raid = RAIDS.find(r => r.slug === featured.raids[1]) || RAIDS.find(r => r.slug === featured.raids[0]);
+  // Only the rotating picks: The Desert Perpetual and Equilibrium are
+  // featured every week, so players know (owner, HANDOFF item 159).
+  const rotating = (slugs, always) => slugs.filter(s => s !== always);
+  const raids = rotating(featured.raids, F.ALWAYS_FEATURED_RAID_SLUG), dungeons = rotating(featured.dungeons, F.ALWAYS_FEATURED_DUNGEON_SLUG);
+  const raid = RAIDS.find(r => r.slug === raids[0]);
   if (!raid) return;
   const tiles = [
-    ...featured.raids.filter(s => s !== raid.slug).map(s => ["Featured raid", RAIDS.find(r => r.slug === s), "raid"]),
-    ...featured.dungeons.slice(0, 2).map(s => ["Featured dungeon", DUNGEONS.find(d => d.slug === s), "dungeon"])
+    ...raids.slice(1).map(s => ["Featured raid", RAIDS.find(r => r.slug === s), "raid"]),
+    ...dungeons.map(s => ["Featured dungeon", DUNGEONS.find(d => d.slug === s), "dungeon"])
   ].filter(t => t[1]);
   const ms = F.msUntilNextReset(), days = Math.floor(ms / 864e5), hours = Math.floor(ms / 36e5) % 24;
   const art = window.rallyFlagArtUrl, S = window.RallyFlagSurges;
