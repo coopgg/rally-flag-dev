@@ -278,6 +278,13 @@ change" claims. Test desktop (1280) and phone (390), dark and light.
 (fetches Vercel's rules), `design-taste-frontend` (lint + real-browser
 inspector + critique rubric), `redesign-existing-projects` (audit checklist),
 taste-skill style presets/generators, and 67 `typeui-*` design-system briefs.
+Added 2026-12-11 for the "doesn't look AI-made" work: `impeccable` (24
+design commands incl. critique/audit/clarify/distill, plus a 62-rule
+AI-tell scanner: `.claude/skills/impeccable/scripts/impeccable detect
+<file|url>`), `humanizer` (rewrites copy that reads as AI-written) and
+`ux-microcopy-audit` (buttons, errors, empty states, filler). Impeccable
+flags Inter and the coloured glows; whether to keep them is the owner's
+call, not a bug.
 Sources and hashes are in `skills-lock.json` (`npx skills update`).
 
 The taste inspector's house rules (no monospace labels, no eyebrows, no
