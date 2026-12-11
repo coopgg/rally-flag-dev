@@ -246,6 +246,15 @@ Next promotion range starts at `ed12986`. Before promoting, run `SITE_ROOT=<prod
     Launch-checklist gaps listed in the skill (error tracking, Dependabot,
     per-IP rate limits, slow-network test, README, Cloudflare spend cap).
 
+161. **Home: a headline that says what you get, one main action**
+    (2026-12-11, from the sell-ready research: Christina Brand's rules and
+    the TikTok "overloaded hero"). The h1 was "Rally Flag" (already in the
+    bar) over a one-sentence list of every feature; now "Everything you
+    need for Destiny 2 raid night" plus one short line. The Wrapped
+    banner's button is outlined instead of filled, so the featured guide's
+    "Open the guide" is the only filled button above the fold. The
+    `<title>`, description and og tags are unchanged.
+
 ## Rescan items (all done and live)
 
 5. Done — see table above.
