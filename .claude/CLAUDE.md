@@ -75,11 +75,13 @@ deleted again; if a promotion range spans them, their add+delete cancels out.)
   10-minute handoff lets the tab that started sign-in adopt it. iPhone
   home-screen installs can't share storage with Safari; the manifest uses
   `display: minimal-ui` so the icon opens in Safari.
-- **Body font: `font-family:var(--font-sans)`**, never a bare `'Inter',
-  sans-serif`. The stack adds "Inter Fallback" (Arial/Liberation/Helvetica)
-  and "Inter Fallback Roboto" faces in `theme.css`, size-adjusted to Inter's
-  width, so text wraps the same before and after a late Inter swap (a
-  2→3-line subtitle on Armor Set Bonuses was a 0.56 CLS on slow fonts).
+- **Body font: `font-family:var(--font-sans)`** (Barlow since HANDOFF item
+  157; was Inter), never a bare `'Barlow', sans-serif`. The stack adds
+  "Barlow Fallback" (Arial/Liberation/Helvetica) and "Barlow Fallback
+  Roboto" faces in `theme.css`, size-adjusted to Barlow Medium's width, so
+  text wraps the same before and after a late font swap (a 2→3-line
+  subtitle on Armor Set Bonuses was a 0.56 CLS on slow fonts). Body text
+  is weight 500; Barlow 400 reads thin on dark backgrounds.
 - **Light mode colours:** use `--accent-text` for accent-coloured text and
   `--accent-fill` / `--accent-fill-deep` with `--on-accent` for solid fills.
   Raw `--accent` fails contrast on light backgrounds.
@@ -283,7 +285,7 @@ design commands incl. critique/audit/clarify/distill, plus a 62-rule
 AI-tell scanner: `.claude/skills/impeccable/scripts/impeccable detect
 <file|url>`), `humanizer` (rewrites copy that reads as AI-written) and
 `ux-microcopy-audit` (buttons, errors, empty states, filler). Impeccable
-flags Inter and the coloured glows; whether to keep them is the owner's
+flagged Inter (now Barlow) and the coloured glows; whether to keep them is the owner's
 call, not a bug.
 Sources and hashes are in `skills-lock.json` (`npx skills update`).
 

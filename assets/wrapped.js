@@ -269,7 +269,7 @@
     if (!cardData) return;
     const track = $("wr-track");
     if (!track) return;
-    try { await Promise.all(["700 100px Oswald", "600 100px Oswald", "500 40px Inter", "600 40px Inter", "500 30px 'JetBrains Mono'"].map(f => document.fonts.load(f))); } catch (e){}
+    try { await Promise.all(["700 100px Oswald", "600 100px Oswald", "500 40px Barlow", "600 40px Barlow", "500 30px 'JetBrains Mono'"].map(f => document.fonts.load(f))); } catch (e){}
     track.classList.toggle("square", shape === "square");
     [...track.children].forEach((cv, k) => paint(cv, LOOP[k], 0.5));
     // Keep the same theme in the middle (the cards change size with the shape).
@@ -366,7 +366,7 @@
     g.fillStyle = A; round(0, 0, tw, thh, thh / 2); g.fill();
     g.fillStyle = ink(A); g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(tt, (S ? 32 : 24), thh / 2 + 3); g.textBaseline = "alphabetic"; g.restore();
     y += thh + (S ? 40 : 30);
-    if (S && r.title.why){ text(r.title.why, M, y + 8, "500 {} Inter, Arial, sans-serif", 36, "#d4d7de", wide); y += 30; }
+    if (S && r.title.why){ text(r.title.why, M, y + 8, "500 {} Barlow, Arial, sans-serif", 36, "#d4d7de", wide); y += 30; }
 
     // Hero: total hours, huge, with PvE / PvP beside it.
     const hs = r.hoursSplit;
@@ -374,8 +374,8 @@
     echo(n(r.hours), M, y, S ? 260 : 190, S ? 560 : 430, B, 3, S ? 10 : 8);
     g.font = fit(n(r.hours), "700 {} Oswald, sans-serif", S ? 260 : 190, S ? 560 : 430); const hx = M + g.measureText(n(r.hours)).width + 36;
     text("TOTAL HOURS", hx, y - (S ? 150 : 110), "700 {} Oswald, sans-serif", S ? 44 : 34, A, Wd - M - hx);
-    if (hs){ text("PvE " + n(hs.pve) + "h", hx, y - (S ? 80 : 58), "600 {} Inter, Arial, sans-serif", S ? 40 : 30, "#ffffff", Wd - M - hx); text("PvP " + n(hs.pvp) + "h", hx, y - (S ? 22 : 14), "600 {} Inter, Arial, sans-serif", S ? 40 : 30, "#ffffff", Wd - M - hx); }
-    else text("played", hx, y - 22, "600 {} Inter, Arial, sans-serif", S ? 40 : 30, "#ffffff", Wd - M - hx);
+    if (hs){ text("PvE " + n(hs.pve) + "h", hx, y - (S ? 80 : 58), "600 {} Barlow, Arial, sans-serif", S ? 40 : 30, "#ffffff", Wd - M - hx); text("PvP " + n(hs.pvp) + "h", hx, y - (S ? 22 : 14), "600 {} Barlow, Arial, sans-serif", S ? 40 : 30, "#ffffff", Wd - M - hx); }
+    else text("played", hx, y - 22, "600 {} Barlow, Arial, sans-serif", S ? 40 : 30, "#ffffff", Wd - M - hx);
 
     // Tiles: loud fills, alternating.
     const lowman = r.lowman ? r.lowman.total : null;
@@ -391,7 +391,7 @@
       const x = M + (i % cols) * (tw2 + gap), yy = y + Math.floor(i / cols) * (th2 + gap), [bg, fg] = fills[i % fills.length];
       if (bg){ g.fillStyle = bg; round(x, yy, tw2, th2, 28); g.fill(); } else { g.strokeStyle = A; g.lineWidth = 4; round(x + 2, yy + 2, tw2 - 4, th2 - 4, 26); g.stroke(); }
       text(value, x + 28, yy + (S ? 112 : 96), "700 {} Oswald, sans-serif", S ? 92 : 76, fg, tw2 - 56);
-      text(label, x + 28, yy + (S ? 162 : 140), "600 {} Inter, Arial, sans-serif", S ? 32 : 26, fg, tw2 - 56);
+      text(label, x + 28, yy + (S ? 162 : 140), "600 {} Barlow, Arial, sans-serif", S ? 32 : 26, fg, tw2 - 56);
     });
     y += Math.ceil(shown.length / cols) * (th2 + gap);
 
@@ -409,10 +409,10 @@
       for (const [label, value] of lines){
         if (y + 52 > room) break;
         text(label.toUpperCase(), M, y, "700 {} Oswald, sans-serif", 30, A);
-        text(value, M, y + 52, "600 {} Inter, Arial, sans-serif", 42, "#ffffff", wide);
+        text(value, M, y + 52, "600 {} Barlow, Arial, sans-serif", 42, "#ffffff", wide);
         y += 116;
       }
-      if (best){ g.fillStyle = rgba(A, 0.16); round(M, y - 18, wide, 76, 38); g.fill(); text("More " + best[1] + " than " + t.percent[best[0]] + "% of players looked up on Rally Flag", M + 30, y + 30, "600 {} Inter, Arial, sans-serif", 30, "#ffffff", wide - 60); }
+      if (best){ g.fillStyle = rgba(A, 0.16); round(M, y - 18, wide, 76, 38); g.fill(); text("More " + best[1] + " than " + t.percent[best[0]] + "% of players looked up on Rally Flag", M + 30, y + 30, "600 {} Barlow, Arial, sans-serif", 30, "#ffffff", wide - 60); }
     }
     text("rallyflag.gg/wrapped", M, Ht - (S ? 80 : 60), "700 {} Oswald, sans-serif", S ? 42 : 34, "#ffffff");
     const all = [["Total hours played", n(r.hours)]].concat(shown);
