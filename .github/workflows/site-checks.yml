@@ -38,6 +38,9 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run check
+      # AI-made tells (Impeccable's detector + Rally Flag's own rules +
+      # the template-chrome ratchet): see tests/tells-check.js.
+      - run: npm run tells
       # The Locker's behaviour (moves, loadouts, DIM import/apply, sync,
       # maintenance) against sample data, a mocked Bungie and the workers'
       # own code: see tests/locker-check.mjs.

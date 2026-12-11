@@ -230,6 +230,22 @@ Next promotion range starts at `ed12986`. Before promoting, run `SITE_ROOT=<prod
     `featuredForWeek` in featured-rotation-data.js is unchanged (the Discord
     bot uses it). Part of the 157-164 batch.
 
+160. **Rally Flag review skill + AI-tells check** (owner, 2026-12-11).
+    `.claude/skills/rally-flag-review/SKILL.md`: owner decisions it never
+    flags (subclass themes, stars on Cosmic, Barlow, squircles, HUD look on
+    live data), the no-over-explaining rule, AI tells (template chrome,
+    copy, code), sell-ready checks and the launch checklist from the
+    owner's "you vibe coded an app, but did you…" video with Rally Flag's
+    status. `tests/tells-check.js` (`npm run tells`, in Site checks):
+    Impeccable's detector over every public page (63 known findings
+    accepted in `ALLOWED`, each with its reason), own rules and a ratchet
+    (→ 212, " · " 178, em dashes 290; items 163-164 lower them). It found a
+    leftover `console.log` on God Rolls (removed) and a 🐞 in the dev-only
+    Debug menu entry. Open owner questions: keep the themes' coloured glows
+    (`dark-glow`, every page) and Distortions' looping shine sweep?
+    Launch-checklist gaps listed in the skill (error tracking, Dependabot,
+    per-IP rate limits, slow-network test, README, Cloudflare spend cap).
+
 ## Rescan items (all done and live)
 
 5. Done — see table above.

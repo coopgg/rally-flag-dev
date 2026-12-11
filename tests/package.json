@@ -4,7 +4,8 @@
   "description": "Dev-only browser checks for the Rally Flag site (see tests/README.md).",
   "scripts": {
     "check": "node site-check.js",
-    "locker": "node locker-check.mjs"
+    "locker": "node locker-check.mjs",
+    "tells": "node tells-check.js"
   },
   "devDependencies": {
     "axe-core": "4.10.2",

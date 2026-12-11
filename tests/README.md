@@ -63,6 +63,16 @@ pass is left to the daily live check.
 Live Bungie data is fetched during the run, so a Bungie outage can show up
 as a failure; re-run before digging in.
 
+## AI-made tells
+
+`tells-check.js` (`npm run tells`, also run by the Site checks workflow;
+static, no browser, a few seconds) runs Impeccable's detector
+(`.claude/skills/impeccable`) over every public page, fails on any finding
+not listed with its reason in `ALLOWED`, checks Rally Flag's own rules (no
+`console.log`, emoji, vague buttons, "Made with love" or "Always featured")
+and keeps a ratchet on → arrows, " · " separators and em dashes: the counts
+may only go down. The reading half is the `rally-flag-review` skill.
+
 ## The Locker's behaviour
 
 `locker-check.mjs` (`npm run locker`, also run by the Site checks workflow)
