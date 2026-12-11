@@ -754,7 +754,7 @@ await section("Master surges", async () => {
   // Every raid card, as if each had a Master version this week: the row reads right and passes axe.
   await tw.evaluate(() => document.querySelectorAll("#featured-raids-content .featured-card").forEach(c => c.querySelector(".featured-name").insertAdjacentHTML("afterend", '<div class="surge-row t-row" data-surges="kings-fall" aria-busy="true"></div>')));
   await tw.evaluate(() => window.RallyFlagSurges.fill()); await tw.waitForTimeout(300);
-  check("surges: a surge row with names renders as element pills", await tw.locator('#featured-raids-content .t-row .surge-chip.surge-void:not(.icon-only)').count() === 3);
+  check("surges: a surge row with names renders as element pills", await tw.locator('#featured-raids-content .t-row .surge-chip.surge-void:not(.icon-only)').count() === await tw.locator("#featured-raids-content .featured-card").count());
   await tw.context_.close();
   const home = await open({ url: BASE + "index.html", ready: "#feature .feature-tile", milestones: ms });
   await home.evaluate(() => { document.querySelector(".feature-tile-name").insertAdjacentHTML("afterend", '<span class="surge-row tile-surges" data-surges="vault-of-glass" data-icons-only aria-busy="true"></span>'); window.RallyFlagSurges.fill(); });
