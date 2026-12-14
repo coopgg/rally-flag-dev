@@ -1782,7 +1782,7 @@
   const MW_LEVEL = new Map();
   OD.mwLevels.forEach((hs, lv) => hs.forEach(h => MW_LEVEL.set(h, lv)));
   // lock: armor bucket -> the piece every set must use; skip: pieces no set may use; menu: the open piece ("build:id").
-  const opt = { charId: null, exotic: "any", set: "", setN: 2, set2: "", mins: {}, mods: 5, mw: true, fragEl: null, fragSel: null, tune: true, lock: {}, skip: [], menu: "", sort: "total", shown: 25, open: "", results: null, reach: null, running: false, note: "" };
+  const opt = { charId: null, exotic: "any", set: "", setN: 2, set2: "", mins: {}, mods: 5, mw: true, minTier: 0, legacy: true, blues: false, fragEl: null, fragSel: null, tune: true, lock: {}, skip: [], menu: "", sort: "total", shown: 25, open: "", results: null, reach: null, running: false, note: "" };
   const armorBuckets = () => BUCKETS.filter(b => b.kind === "armor").map(b => b.hash);
   const statVec = i => ARMOR_STATS.map(h => (i.stats[h] || {}).value || 0);
   function optPool(cls){
@@ -1802,6 +1802,7 @@
     for (const h of sel){ const f = FRAGMENT[h] || {}; for (const st in f){ const k = ARMOR_STATS.indexOf(+st); if (k >= 0) v[k] += f[st]; } }
     return v;
   }
+  const optAllowed = i => (i.def.r !== 4 || opt.blues) && (i.tier ? i.tier >= opt.minTier : opt.legacy);
   const fragSel = () => opt.fragSel || equippedFrags(opt.charId).sel;
   const fragEffect = h => Object.entries(FRAGMENT[h] || {}).map(([st, v]) => (v > 0 ? "+" : "−") + Math.abs(v) + " " + statName(+st)).join(", ");
   // A piece's stats for the search: without its stat mods when the search
@@ -1887,7 +1888,9 @@
     const o = ownerOf(opt.charId), cls = o.cls, mins = ARMOR_STATS.map(h => Math.max(0, Math.min(OPT_MAX, +opt.mins[h] || 0)));
     const t0 = performance.now(), maxMods = opt.mods;
     const skip = new Set(opt.skip), lockIds = new Set(Object.values(opt.lock));
-    let pool = optPool(cls).filter(i => !skip.has(i.id));
+    // Armor filters (pieces you always use stay in): lowest tier for Armor 3.0,
+    // older armor without a tier, Rare (blue) armor.
+    let pool = optPool(cls).filter(i => !skip.has(i.id) && (lockIds.has(i.id) || optAllowed(i)));
     if (opt.exotic === "none") pool = pool.filter(i => i.def.r !== 6);
     else if (opt.exotic !== "any") pool = pool.filter(i => i.def.r !== 6 || i.def.n === opt.exotic);
     // Wanted set bonuses: the first set (2 or 4 pieces) and, with a 2-piece, a second set's 2-piece.
@@ -1975,6 +1978,7 @@
       .concat(wanted.map(w => setLabel(w[0]) + " " + w[1] + "-piece"))
       .concat([maxMods ? "Up to " + maxMods + " stat mods" : "No stat mods"])
       .concat(opt.mw ? ["Masterworked"] : [], opt.tune ? ["Tuning mods"] : [], frag.some(Boolean) ? ["Fragments: " + frag.map((v, k) => v ? statName(ARMOR_STATS[k]) + " " + (v > 0 ? "+" : "−") + Math.abs(v) : "").filter(Boolean).join(", ")] : [],
+        opt.minTier > 1 ? ["Tier " + opt.minTier + (opt.minTier < 5 ? "+" : "")] : [], opt.legacy ? [] : ["No older armor"], opt.blues ? ["Blues"] : [],
         lockIds.size ? ["Always using " + lockIds.size] : [], skip.size ? ["Leaving out " + skip.size] : []);
     return { builds: main.best, reach, used, note: "Checked " + all + " armor pieces (" + kept + " after dropping ones another piece beats on every stat) in " + (ms < 1000 ? ms + "ms" : (ms / 1000).toFixed(1) + "s") + "." + (main.stopped ? " Stopped after 8 seconds: add minimums or pick an Exotic to narrow it down." : "") };
   }
@@ -2084,6 +2088,10 @@
       '<div class="ab-field ab-checks"><label class="opt-check"><input type="checkbox" id="opt-mw"' + (opt.mw ? " checked" : "") + "> Count armor as masterworked</label>" +
         '<label class="opt-check"><input type="checkbox" id="opt-tune"' + (opt.tune ? " checked" : "") + "> Use tuning mods (Tier 5 armor)</label>" +
         "</div>" + frags +
+      '<details class="ab-field ab-filters"' + (opt.filtersOpen || opt.minTier > 1 || !opt.legacy || opt.blues ? " open" : "") + "><summary class=\"ab-label\">Armor filters</summary><div class=\"ab-filter-body\">" +
+        '<label class="opt-check">Lowest tier <select class="chip chip-select" id="opt-tier">' + [[0, "Any"], [2, "Tier 2+"], [3, "Tier 3+"], [4, "Tier 4+"], [5, "Tier 5 only"]].map(([v, n]) => '<option value="' + v + '"' + (opt.minTier === v ? " selected" : "") + ">" + n + "</option>").join("") + "</select></label>" +
+        '<label class="opt-check"><input type="checkbox" id="opt-legacy"' + (opt.legacy ? " checked" : "") + "> Older armor (no tier)</label>" +
+        '<label class="opt-check"><input type="checkbox" id="opt-blues"' + (opt.blues ? " checked" : "") + "> Rare (blue) armor</label></div></details>" +
       pins +
       '<div class="ab-go"><button type="button" class="locker-btn ab-find" id="opt-go"' + (opt.running ? ' aria-disabled="true"' : "") + ">" + (opt.running ? "Searching…" : "Find the best armor") + "</button>" +
         '<span class="muted opt-note" role="status">' + (opt.results ? esc(opt.results.note) : "") + "</span></div>" +
@@ -2170,6 +2178,10 @@
     $("opt-mods").addEventListener("change", e => { opt.mods = +e.target.value; });
     $("opt-mw").addEventListener("change", e => { opt.mw = e.target.checked; });
     $("opt-tune").addEventListener("change", e => { opt.tune = e.target.checked; });
+    box.querySelector(".ab-filters").addEventListener("toggle", e => { opt.filtersOpen = e.target.open; });
+    $("opt-tier").addEventListener("change", e => { opt.minTier = +e.target.value; });
+    $("opt-legacy").addEventListener("change", e => { opt.legacy = e.target.checked; });
+    $("opt-blues").addEventListener("change", e => { opt.blues = e.target.checked; });
     box.querySelectorAll("[data-opt-frag-el]").forEach(b => b.addEventListener("click", () => {
       const el = b.dataset.optFragEl, eq = equippedFrags(opt.charId);
       if (el === (opt.fragEl || eq.el)) return;

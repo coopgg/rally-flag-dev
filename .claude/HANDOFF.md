@@ -484,6 +484,15 @@ Next promotion range starts at `ed12986`. Before promoting, run `SITE_ROOT=<prod
     `fragmentElements` (element -> every fragment hash). Tests:
     locker-check Builder.
 
+176. **Builder: armor filters** (owner, 2026-12-14: "Go with what's
+    next"). An "Armor filters" fold (`.ab-filters`, stays open once
+    opened, `opt.filtersOpen`): lowest tier for Armor 3.0 (Any, Tier 2+
+    ... Tier 5 only; `opt.minTier`), older armor without a tier
+    (`opt.legacy`, on), Rare (blue) armor (`opt.blues`, off, as in
+    D2ArmorPicker). `optAllowed` filters the search's pool; pieces set to
+    "Always use it" stay in. Active filters show in the used-settings
+    strip. Tests: locker-check Builder.
+
 ## Rescan items (all done and live)
 
 5. Done — see table above.

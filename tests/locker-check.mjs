@@ -1135,6 +1135,13 @@ await section("Builder", async () => {
   v = await axe(p); check("builder: pinned and left-out pieces pass axe", !v.length, v.join(", "));
   await p.click("[data-opt-unskip]"); await p.waitForTimeout(600); await p.click(".opt-pin[data-opt-unlock]"); await p.waitForTimeout(600);
   check("builder: both undo", await p.locator(".opt-pin").count() === 0);
+  // Armor filters: lowest tier and older (untiered) armor.
+  await p.click(".ab-filters summary"); await p.uncheck("#opt-legacy"); await p.selectOption("#opt-tier", "3");
+  await p.click("#opt-go"); await p.waitForSelector(rows);
+  const used = await p.$$eval(".ab-used li", l => l.map(x => x.textContent));
+  check("builder: armor filters narrow the search and show in the strip", used.includes("Tier 3+") && used.includes("No older armor") && await p.isVisible("#opt-blues") &&
+    /Checked \d+ armor pieces/.test(await p.textContent(".opt-note")), used.join(" / "));
+  await p.selectOption("#opt-tier", "0"); await p.check("#opt-legacy");
   // Set bonuses: what each set gets, two 2-pieces at once, and a strip of what the search used.
   check("builder: the results list what the search used", (await p.$$eval(".ab-used li", l => l.map(x => x.textContent))).includes("Up to 5 stat mods"));
   const setOpts = await p.$$eval("#opt-set option", o => o.slice(1).map(x => [x.value, x.textContent]));
