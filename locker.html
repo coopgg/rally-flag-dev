@@ -626,6 +626,10 @@
   .opt-piece > span{ display:flex; flex-direction:column; min-width:0; }
   .opt-piece b{ font-weight:600; overflow-wrap:anywhere; }
   .opt-piece small{ color:var(--text-dim); font-size:12px; }
+  /* Rarity like the Locker's tiles: the Exotic's gold edge and name, Legendary's purple edge. */
+  .opt-piece.tier-6 img{ border-color:var(--tier-6); box-shadow:0 0 0 1px var(--tier-6); }
+  .opt-piece.tier-6 b{ color:var(--tier-6-text); }
+  .opt-piece.tier-5 img{ border-color:var(--tier-5); }
   /* New since last visit: a small dot, first of the top-right badges. */
   .tile-new{ align-self:center; width:10px; height:10px; border-radius:50%; background:#4fd1ff; box-shadow:0 0 0 2px rgba(0,0,0,0.7); }
   /* Armor: stat total on the left of the Power strip. */

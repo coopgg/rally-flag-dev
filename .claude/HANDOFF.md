@@ -371,7 +371,7 @@ Next promotion range starts at `ed12986`. Before promoting, run `SITE_ROOT=<prod
     search unchanged, mods reach past the armor alone, up to on all six,
     real-path Equip sends one stat mod per piece). Next: step 2 (fragments
     from the equipped subclass, lock/exclude pieces), step 3 (exotic class
-    item perks, wasted stats, legacy armor toggle), and a menu entry.
+    item perks, wasted stats, legacy armor toggle), and a menu entry. Same day (owner: Fortune's Favor + Atheon's Memory "not showing them as exotic"): the search was right, the results just drew every piece alike; `.opt-piece` now takes `tierClass` (gold edge and name for the Exotic, purple edge for Legendary, "(Exotic)" for screen readers).
 
 ## Rescan items (all done and live)
 

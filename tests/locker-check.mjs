@@ -1029,6 +1029,7 @@ await section("Loadouts", async () => {
   if (exo.length){
     await p.selectOption("#opt-exotic", exo[0][0]); await p.click("#opt-go"); await p.waitForSelector(".opt-build");
     check("optimizer: a chosen Exotic is in every result", (await p.$$eval(".opt-build", b => b.map(x => x.textContent))).every(t => t.includes(exo[0][1])));
+    check("optimizer: the Exotic is marked as one, like the Locker's tiles", (await p.$$eval(".opt-build", b => b.map(x => [...x.querySelectorAll(".opt-piece.tier-6 b")].map(e => e.textContent)))).every(n => n.length === 1 && n[0].startsWith(exo[0][1]) && n[0].includes("(Exotic)")));
     await p.selectOption("#opt-exotic", "none"); await p.click("#opt-go"); await p.waitForSelector(".opt-build");
     check("optimizer: No Exotic leaves them all out", (await p.$$eval(".opt-build", b => b.map(x => x.textContent))).every(t => !exo.some(([, n]) => t.includes(n))));
   }
