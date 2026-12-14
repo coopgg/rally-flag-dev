@@ -468,6 +468,22 @@ Next promotion range starts at `ed12986`. Before promoting, run `SITE_ROOT=<prod
     always use / leave out counts), like D2AP's summary. Tests:
     locker-check Builder.
 
+175. **Builder: fragment picker by element** (owner, 2026-12-14: "Go with
+    what's next"). "Count your fragments" (a checkbox for the equipped
+    subclass's fragments) is now a picker like D2ArmorPicker's Stat-Boost
+    fragments: element chips (Arc, Solar, Void, Stasis, Strand,
+    Prismatic), that element's stat fragments as toggles (`.ab-frag`,
+    icon, name, "+10 Weapons"), the sum underneath. It starts on the
+    equipped subclass's element and fragments; picking others offers
+    "Use equipped" (`opt.fragEl` / `opt.fragSel`, null = equipped). The
+    used-settings strip names the fragment totals. Bug found on the way:
+    Stasis fragments ("Whisper of ...", plug category
+    `shared.stasis.trinkets`) were missing from the fragment stats, so a
+    Stasis subclass's +10s/-10s didn't count; build-optimizer-data.py now
+    reads them (58 stat fragments, was 51) and writes
+    `fragmentElements` (element -> every fragment hash). Tests:
+    locker-check Builder.
+
 ## Rescan items (all done and live)
 
 5. Done — see table above.

@@ -1113,12 +1113,17 @@ await section("Builder", async () => {
   check("builder: Save as loadout stores the 5 pieces", optSaved.items.length === 5 && /^Optimized /.test(optSaved.name) && (await p.evaluate(() => JSON.parse(localStorage.getItem("rallyflag_locker_loadouts:demo")).length)) === before + 1);
   // Fragments on the equipped subclass count; a piece can be always used or left out (and undone).
   await p.click("#opt-go"); await p.waitForSelector(rows);
-  if (await p.$("#opt-frags")){
+  const onFrags = await p.locator('.ab-frag[aria-pressed="true"]').count();
+  if (onFrags){
     const withF = await p.$$eval(rows + ":first-child td.ab-stat", s => s.map(x => x.textContent).join(" "));
-    await p.uncheck("#opt-frags"); await p.click("#opt-go"); await p.waitForTimeout(500);
+    check("builder: the equipped subclass's stat fragments start picked, with what they add", /your equipped fragments/.test(await p.textContent(".ab-frag-sum")) && /[+−]10/.test(await p.textContent(".ab-frag-sum")));
+    await p.locator('.ab-frag[aria-pressed="true"]').first().click(); await p.click("#opt-go"); await p.waitForTimeout(500);
     const noF = await p.$$eval(rows + ":first-child td.ab-stat", s => s.map(x => x.textContent).join(" "));
-    check("builder: fragments on the equipped subclass change the totals, and can be turned off", /Count your fragments \(.+[+−]10/.test(await p.textContent("label:has(#opt-frags)")) && withF !== noF, withF + " vs " + noF);
-    await p.check("#opt-frags"); await p.click("#opt-go"); await p.waitForSelector(rows);
+    check("builder: turning a fragment off changes the totals and offers the equipped ones back", withF !== noF && await p.locator('.ab-frag[aria-pressed="true"]').count() === onFrags - 1 && await p.isVisible("#opt-frag-reset"), withF + " vs " + noF);
+    await p.click('[data-opt-frag-el="stasis"]');
+    check("builder: each element lists its stat fragments (Stasis's Whispers too)", (await p.$$eval(".ab-frag b", b => b.map(x => x.textContent))).filter(n => /^Whisper of/.test(n)).length >= 5 && await p.locator('.ab-frag[aria-pressed="true"]').count() === 0);
+    await p.click("#opt-frag-reset"); await p.click("#opt-go"); await p.waitForSelector(rows);
+    check("builder: Use equipped puts them back", await p.locator('.ab-frag[aria-pressed="true"]').count() === onFrags);
   } else check("builder: the sample character has fragments with stats", false);
   await p.locator("[data-opt-open]").nth(1).click();
   const pinKey = await p.getAttribute("[data-opt-piece]", "data-opt-piece"), pinId = pinKey.split(":")[1];

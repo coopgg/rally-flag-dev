@@ -1782,24 +1782,28 @@
   const MW_LEVEL = new Map();
   OD.mwLevels.forEach((hs, lv) => hs.forEach(h => MW_LEVEL.set(h, lv)));
   // lock: armor bucket -> the piece every set must use; skip: pieces no set may use; menu: the open piece ("build:id").
-  const opt = { charId: null, exotic: "any", set: "", setN: 2, set2: "", mins: {}, mods: 5, mw: true, frags: true, tune: true, lock: {}, skip: [], menu: "", sort: "total", shown: 25, open: "", results: null, reach: null, running: false, note: "" };
+  const opt = { charId: null, exotic: "any", set: "", setN: 2, set2: "", mins: {}, mods: 5, mw: true, fragEl: null, fragSel: null, tune: true, lock: {}, skip: [], menu: "", sort: "total", shown: 25, open: "", results: null, reach: null, running: false, note: "" };
   const armorBuckets = () => BUCKETS.filter(b => b.kind === "armor").map(b => b.hash);
   const statVec = i => ARMOR_STATS.map(h => (i.stats[h] || {}).value || 0);
   function optPool(cls){
     return ITEMS.filter(i => i.def.t === 2 && armorBuckets().includes(i.def.b) && (i.def.c === cls || i.def.c === 3));
   }
-  // What the fragments on a character's equipped subclass add to (or take from) its stats.
-  function fragmentStats(charId){
-    const v = ARMOR_STATS.map(() => 0), sc = subclassesOf(charId).find(x => x.equipped);
-    let n = 0;
-    if (sc) for (const h of plugsOf(sc.id)){
-      const f = FRAGMENT[h];
-      if (!f) continue;
-      n++;
-      for (const st in f){ const k = ARMOR_STATS.indexOf(+st); if (k >= 0) v[k] += f[st]; }
-    }
-    return { v, n };
+  // Fragments: picked by element (D2ArmorPicker's Stat-Boost fragments),
+  // starting from the ones on the character's equipped subclass.
+  const FRAG_EL = {};
+  for (const el in OD.fragmentElements || {}) for (const h of OD.fragmentElements[el]) FRAG_EL[h] = el;
+  const ELEMENTS = [["arc", "Arc"], ["solar", "Solar"], ["void", "Void"], ["stasis", "Stasis"], ["strand", "Strand"], ["prismatic", "Prismatic"]];
+  function equippedFrags(charId){
+    const sc = subclassesOf(charId).find(x => x.equipped), plugs = sc ? plugsOf(sc.id) : [];
+    return { el: plugs.map(h => FRAG_EL[h]).find(Boolean) || "arc", sel: plugs.filter(h => FRAGMENT[h]) };
   }
+  function fragVec(sel){
+    const v = ARMOR_STATS.map(() => 0);
+    for (const h of sel){ const f = FRAGMENT[h] || {}; for (const st in f){ const k = ARMOR_STATS.indexOf(+st); if (k >= 0) v[k] += f[st]; } }
+    return v;
+  }
+  const fragSel = () => opt.fragSel || equippedFrags(opt.charId).sel;
+  const fragEffect = h => Object.entries(FRAGMENT[h] || {}).map(([st, v]) => (v > 0 ? "+" : "−") + Math.abs(v) + " " + statName(+st)).join(", ");
   // A piece's stats for the search: without its stat mods when the search
   // places them, and fully masterworked when that's counted (mwNeed: levels to go).
   // A piece's tuning socket and the tuning mods it offers (the fitted one counts too).
@@ -1916,7 +1920,7 @@
     }
     // One search: keep the `keep` best by score(totals after mods, spare mods);
     // bound(cur, k) is the most any set through this branch could score.
-    const frag = opt.frags ? fragmentStats(opt.charId).v : ARMOR_STATS.map(() => 0);
+    const frag = fragVec(fragSel());
     async function search(mins, keep, score, bound, ms){
       const best = [], cur = frag.slice(), curUp = frag.slice(), picks = [], t1 = performance.now();
       let curBonus = 0;
@@ -1970,7 +1974,7 @@
     const used = [needExo ? opt.exotic : opt.exotic === "none" ? "No Exotic" : "Any Exotic"]
       .concat(wanted.map(w => setLabel(w[0]) + " " + w[1] + "-piece"))
       .concat([maxMods ? "Up to " + maxMods + " stat mods" : "No stat mods"])
-      .concat(opt.mw ? ["Masterworked"] : [], opt.tune ? ["Tuning mods"] : [], opt.frags && frag.some(Boolean) ? ["Fragments"] : [],
+      .concat(opt.mw ? ["Masterworked"] : [], opt.tune ? ["Tuning mods"] : [], frag.some(Boolean) ? ["Fragments: " + frag.map((v, k) => v ? statName(ARMOR_STATS[k]) + " " + (v > 0 ? "+" : "−") + Math.abs(v) : "").filter(Boolean).join(", ")] : [],
         lockIds.size ? ["Always using " + lockIds.size] : [], skip.size ? ["Leaving out " + skip.size] : []);
     return { builds: main.best, reach, used, note: "Checked " + all + " armor pieces (" + kept + " after dropping ones another piece beats on every stat) in " + (ms < 1000 ? ms + "ms" : (ms / 1000).toFixed(1) + "s") + "." + (main.stopped ? " Stopped after 8 seconds: add minimums or pick an Exotic to narrow it down." : "") };
   }
@@ -2050,7 +2054,15 @@
     const locks = armorBuckets().filter(b => opt.lock[b] && byId(opt.lock[b])), skips = opt.skip.filter(byId);
     const pins = (locks.length ? '<div class="ab-field"><span class="ab-label">Always use</span><div class="ab-chips">' + locks.map(b => '<button type="button" class="chip opt-pin" data-opt-unlock="' + b + '"><span>' + esc(byId(opt.lock[b]).def.n) + '</span><span aria-hidden="true">×</span><span class="sr-only"> (stop always using it)</span></button>').join("") + "</div></div>" : "") +
       (skips.length ? '<div class="ab-field"><span class="ab-label">Leave out</span><div class="ab-chips">' + skips.map(id => '<button type="button" class="chip opt-pin" data-opt-unskip="' + id + '"><span>' + esc(byId(id).def.n) + '</span><span aria-hidden="true">×</span><span class="sr-only"> (use it again)</span></button>').join("") + "</div></div>" : "");
-    const fr = fragmentStats(o.id), frText = fr.v.map((v, k) => v ? statName(ARMOR_STATS[k]) + " " + (v > 0 ? "+" : "−") + Math.abs(v) : "").filter(Boolean).join(", ");
+    const eq = equippedFrags(o.id), fEl = opt.fragEl || eq.el, fSel = fragSel(), fv = fragVec(fSel);
+    const isEq = !opt.fragSel || (opt.fragSel.length === eq.sel.length && opt.fragSel.every(h => eq.sel.includes(h)));
+    const fList = [...new Map(Object.keys(FRAGMENT).map(Number).filter(h => FRAG_EL[h] === fEl && DB.items[h]).map(h => [DB.items[h].n, h])).values()].sort((a, b) => DB.items[a].n.localeCompare(DB.items[b].n));
+    const frText = fv.map((v, k) => v ? statName(ARMOR_STATS[k]) + " " + (v > 0 ? "+" : "−") + Math.abs(v) : "").filter(Boolean).join(", ");
+    const frags = '<div class="ab-field"><span class="ab-label" id="ab-frag">Fragments</span>' +
+      '<div class="ab-chips" role="group" aria-label="Fragment element">' + ELEMENTS.map(([k, n]) => '<button type="button" class="chip" data-opt-frag-el="' + k + '" aria-pressed="' + (k === fEl) + '">' + n + "</button>").join("") + "</div>" +
+      '<div class="ab-frags" role="group" aria-labelledby="ab-frag">' + fList.map(h => '<button type="button" class="ab-frag" data-opt-frag="' + h + '" aria-pressed="' + fSel.includes(h) + '">' +
+        (DB.items[h].i ? '<img src="' + esc(img(DB.items[h].i)) + '" alt="" width="28" height="28" loading="lazy">' : "") + "<span><b>" + esc(DB.items[h].n) + "</b><small>" + esc(fragEffect(h)) + "</small></span></button>").join("") + "</div>" +
+      '<p class="ab-frag-sum muted">' + (frText ? esc(frText) : "No stat changes") + (isEq ? " (your equipped fragments)" : ' <button type="button" class="act-btn" id="opt-frag-reset">Use equipped</button>') + "</p></div>";
     // After a search, how high each stat can go (a line kept for every stat so the grid stays even).
     const reach = h => { const v = opt.reach && opt.reach[ARMOR_STATS.indexOf(h)]; return '<small class="opt-reach">' + (opt.reach && v != null ? "up to " + v : "") + "</small>"; };
     const side = '<div class="ab-side panel-card">' +
@@ -2071,7 +2083,7 @@
         [0, 1, 2, 3, 4, 5].map(k => '<option value="' + k + '"' + (opt.mods === k ? " selected" : "") + ">" + (k ? "Up to " + k : "None") + "</option>").join("") + "</select></div>" +
       '<div class="ab-field ab-checks"><label class="opt-check"><input type="checkbox" id="opt-mw"' + (opt.mw ? " checked" : "") + "> Count armor as masterworked</label>" +
         '<label class="opt-check"><input type="checkbox" id="opt-tune"' + (opt.tune ? " checked" : "") + "> Use tuning mods (Tier 5 armor)</label>" +
-        (frText ? '<label class="opt-check"><input type="checkbox" id="opt-frags"' + (opt.frags ? " checked" : "") + "> Count your fragments (" + esc(frText) + ")</label>" : "") + "</div>" +
+        "</div>" + frags +
       pins +
       '<div class="ab-go"><button type="button" class="locker-btn ab-find" id="opt-go"' + (opt.running ? ' aria-disabled="true"' : "") + ">" + (opt.running ? "Searching…" : "Find the best armor") + "</button>" +
         '<span class="muted opt-note" role="status">' + (opt.results ? esc(opt.results.note) : "") + "</span></div>" +
@@ -2134,7 +2146,7 @@
     const box = $("view-builder");
     if (!DB || !OWNERS.length){ box.innerHTML = ""; return; }
     const was = box.contains(document.activeElement) ? document.activeElement : null;
-    const keep = was && (was.id ? "#" + was.id : ["data-opt-char", "data-opt-exo", "data-opt-sort", "data-opt-open", "data-opt-piece", "data-opt-equip", "data-opt-save"].map(a => was.hasAttribute(a) ? "[" + a + '="' + was.getAttribute(a) + '"]' : "").find(Boolean));
+    const keep = was && (was.id ? "#" + was.id : ["data-opt-char", "data-opt-exo", "data-opt-frag-el", "data-opt-frag", "data-opt-sort", "data-opt-open", "data-opt-piece", "data-opt-equip", "data-opt-save"].map(a => was.hasAttribute(a) ? "[" + a + '="' + was.getAttribute(a) + '"]' : "").find(Boolean));
     box.innerHTML = builderHtml();
     wireBuilder(box);
     const t = keep && box.querySelector(keep); if (t) t.focus();
@@ -2143,7 +2155,7 @@
     const again = sel => { renderBuilder(); const t = sel && box.querySelector(sel); if (t) t.focus(); };
     box.querySelectorAll("[data-opt-char]").forEach(b => b.addEventListener("click", () => {
       if (opt.charId === b.dataset.optChar) return;
-      opt.charId = b.dataset.optChar; opt.exotic = "any"; opt.set = ""; opt.set2 = ""; opt.results = null; opt.reach = null; opt.lock = {}; opt.skip = []; opt.menu = ""; opt.open = "";
+      opt.charId = b.dataset.optChar; opt.exotic = "any"; opt.set = ""; opt.set2 = ""; opt.fragEl = null; opt.fragSel = null; opt.results = null; opt.reach = null; opt.lock = {}; opt.skip = []; opt.menu = ""; opt.open = "";
       again('[data-opt-char="' + opt.charId + '"]');
     }));
     if (!$("opt-go")) return;
@@ -2158,7 +2170,19 @@
     $("opt-mods").addEventListener("change", e => { opt.mods = +e.target.value; });
     $("opt-mw").addEventListener("change", e => { opt.mw = e.target.checked; });
     $("opt-tune").addEventListener("change", e => { opt.tune = e.target.checked; });
-    if ($("opt-frags")) $("opt-frags").addEventListener("change", e => { opt.frags = e.target.checked; });
+    box.querySelectorAll("[data-opt-frag-el]").forEach(b => b.addEventListener("click", () => {
+      const el = b.dataset.optFragEl, eq = equippedFrags(opt.charId);
+      if (el === (opt.fragEl || eq.el)) return;
+      opt.fragEl = el; opt.fragSel = el === eq.el ? null : [];
+      again('[data-opt-frag-el="' + el + '"]');
+    }));
+    box.querySelectorAll("[data-opt-frag]").forEach(b => b.addEventListener("click", () => {
+      const h = +b.dataset.optFrag, sel = fragSel().slice(), k = sel.indexOf(h);
+      if (k >= 0) sel.splice(k, 1); else sel.push(h);
+      opt.fragSel = sel;
+      again('[data-opt-frag="' + h + '"]');
+    }));
+    if ($("opt-frag-reset")) $("opt-frag-reset").addEventListener("click", () => { opt.fragEl = null; opt.fragSel = null; again('[data-opt-frag-el][aria-pressed="true"]'); });
     // The number box and the slider (stops every 5, marks every 50) move together.
     const setMin = (h, v, from) => {
       v = Math.max(0, Math.min(OPT_MAX, Math.round(+v || 0)));
