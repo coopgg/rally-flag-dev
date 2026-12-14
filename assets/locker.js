@@ -1885,7 +1885,7 @@
     const skip = new Set(opt.skip), lockIds = new Set(Object.values(opt.lock));
     let pool = optPool(cls).filter(i => !skip.has(i.id));
     if (opt.exotic === "none") pool = pool.filter(i => i.def.r !== 6);
-    else if (opt.exotic !== "any") pool = pool.filter(i => i.def.r !== 6 || String(i.hash) === opt.exotic);
+    else if (opt.exotic !== "any") pool = pool.filter(i => i.def.r !== 6 || i.def.n === opt.exotic);
     const setHash = opt.set, setN = setHash ? opt.setN : 0, needExo = opt.exotic !== "any" && opt.exotic !== "none";
     const all = pool.length;
     // Per slot, drop pieces beaten (or tied) on every stat by another piece
@@ -2016,7 +2016,12 @@
     const o = ownerOf(opt.charId);
     if (!o) return "";
     const pool = optPool(o.cls);
-    const exos = [...new Map(pool.filter(i => i.def.r === 6).map(i => [String(i.hash), i.def.n])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
+    // One button per Exotic, by name: copies (other versions, class items'
+    // perk rolls) all go in, and the search uses whichever copy fits best.
+    const slotOrder = armorBuckets();
+    const exos = [...new Map(pool.filter(i => i.def.r === 6).sort((a, b) => slotOrder.indexOf(a.def.b) - slotOrder.indexOf(b.def.b) || a.def.n.localeCompare(b.def.n)).map(i => [i.def.n, i])).values()];
+    if (opt.exotic !== "any" && opt.exotic !== "none" && !exos.some(i => i.def.n === opt.exotic)) opt.exotic = "any";
+    const exoBtn = (val, label, inner) => '<button type="button" class="' + (inner ? "ab-exo" : "chip") + '" data-opt-exo="' + esc(val) + '" aria-pressed="' + (opt.exotic === val) + '"' + (inner ? ' aria-label="' + esc(label) + '" title="' + esc(label) + '"' : "") + ">" + (inner || esc(label)) + "</button>";
     const sets = [...new Map(pool.filter(i => i.set).map(i => [String(i.set.hash), (i.set.ours && i.set.ours.name) || i.set.name])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
     const byId = id => ITEMS.find(i => i.id === id);
     const locks = armorBuckets().filter(b => opt.lock[b] && byId(opt.lock[b])), skips = opt.skip.filter(byId);
@@ -2031,8 +2036,10 @@
         return '<div class="opt-min"><label class="opt-min-name" for="opt-min-' + h + '">' + statIconHtml(h) + "<span>" + esc(statName(h)) + '</span></label><input type="number" inputmode="numeric" min="0" max="200" step="5" id="opt-min-' + h + '" value="' + v + '" data-opt-min="' + h + '">' + reach(h) +
           '<input type="range" class="opt-slide" min="0" max="200" step="5" value="' + v + '" data-opt-slide="' + h + '" aria-label="' + esc(statName(h)) + ' slider" style="--fill:' + (v / 2) + "%;--reach:" + (r != null ? Math.min(200, r) / 2 : 100) + '%">' +
           '<span class="opt-ticks" aria-hidden="true"><span>0</span><span>50</span><span>100</span><span>150</span><span>200</span></span></div>'; }).join("") + "</div></div>" +
-      '<div class="ab-field"><label class="ab-label" for="opt-exotic">Exotic</label><select class="chip chip-select" id="opt-exotic"><option value="any">Any (or none)</option><option value="none">No Exotic</option>' +
-        exos.map(([h, n]) => '<option value="' + h + '"' + (opt.exotic === h ? " selected" : "") + ">" + esc(n) + "</option>").join("") + "</select></div>" +
+      '<div class="ab-field"><span class="ab-label" id="ab-exo">Exotic</span><div class="ab-exos" role="group" aria-labelledby="ab-exo">' +
+        '<div class="ab-chips">' + exoBtn("any", "Any (or none)") + exoBtn("none", "No Exotic") + "</div>" +
+        (exos.length ? '<div class="ab-exo-grid">' + exos.map(i => exoBtn(i.def.n, i.def.n, '<img src="' + esc(img(i.def.i)) + '" alt="" width="40" height="40" loading="lazy">')).join("") + "</div>" : "") +
+        (opt.exotic !== "any" && opt.exotic !== "none" ? '<span class="ab-exo-name">' + esc(opt.exotic) + "</span>" : "") + "</div></div>" +
       '<div class="ab-field"><label class="ab-label" for="opt-set">Set bonus</label><div class="ab-chips"><select class="chip chip-select" id="opt-set"><option value="">Any</option>' + sets.map(([h, n]) => '<option value="' + h + '"' + (opt.set === h ? " selected" : "") + ">" + esc(n) + "</option>").join("") + "</select>" +
         '<select class="chip chip-select" id="opt-setn" aria-label="Pieces of that set"' + (opt.set ? "" : " disabled") + '><option value="2"' + (opt.setN === 2 ? " selected" : "") + '>2-piece</option><option value="4"' + (opt.setN === 4 ? " selected" : "") + ">4-piece</option></select></div></div>" +
       '<div class="ab-field"><label class="ab-label" for="opt-mods">Stat mods</label><select class="chip chip-select" id="opt-mods">' +
@@ -2099,7 +2106,7 @@
     const box = $("view-builder");
     if (!DB || !OWNERS.length){ box.innerHTML = ""; return; }
     const was = box.contains(document.activeElement) ? document.activeElement : null;
-    const keep = was && (was.id ? "#" + was.id : ["data-opt-char", "data-opt-sort", "data-opt-open", "data-opt-piece", "data-opt-equip", "data-opt-save"].map(a => was.hasAttribute(a) ? "[" + a + '="' + was.getAttribute(a) + '"]' : "").find(Boolean));
+    const keep = was && (was.id ? "#" + was.id : ["data-opt-char", "data-opt-exo", "data-opt-sort", "data-opt-open", "data-opt-piece", "data-opt-equip", "data-opt-save"].map(a => was.hasAttribute(a) ? "[" + a + '="' + was.getAttribute(a) + '"]' : "").find(Boolean));
     box.innerHTML = builderHtml();
     wireBuilder(box);
     const t = keep && box.querySelector(keep); if (t) t.focus();
@@ -2111,9 +2118,11 @@
       opt.charId = b.dataset.optChar; opt.exotic = "any"; opt.set = ""; opt.results = null; opt.reach = null; opt.lock = {}; opt.skip = []; opt.menu = ""; opt.open = "";
       again('[data-opt-char="' + opt.charId + '"]');
     }));
-    const ex = $("opt-exotic"); if (!ex) return;
-    ex.value = opt.exotic;
-    ex.addEventListener("change", () => { opt.exotic = ex.value; });
+    if (!$("opt-go")) return;
+    box.querySelectorAll("[data-opt-exo]").forEach(b => b.addEventListener("click", () => {
+      opt.exotic = b.dataset.optExo;
+      again('[data-opt-exo="' + CSS.escape(opt.exotic) + '"]');
+    }));
     $("opt-set").addEventListener("change", e => { opt.set = e.target.value; $("opt-setn").disabled = !opt.set; });
     $("opt-setn").addEventListener("change", e => { opt.setN = +e.target.value; });
     $("opt-mods").addEventListener("change", e => { opt.mods = +e.target.value; });

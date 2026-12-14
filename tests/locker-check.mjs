@@ -1061,18 +1061,21 @@ await section("Builder", async () => {
   await p.click("#opt-go"); await p.waitForTimeout(800);
   check("builder: impossible minimums say so", /No armor set meets/.test(await p.textContent("#view-builder")));
   for (const h of statIds) await p.fill("#opt-min-" + h, "0");
-  const exo = await p.$$eval("#opt-exotic option", o => o.slice(2).map(x => [x.value, x.textContent]));
+  const exo = await p.$$eval(".ab-exo[data-opt-exo]", o => o.map(x => [x.dataset.optExo, x.dataset.optExo]));
+  check("builder: one Exotic button per Exotic, with its icon", exo.length > 0 && new Set(exo.map(x => x[0])).size === exo.length && await p.locator(".ab-exo img").count() === exo.length);
   if (exo.length){
-    await p.selectOption("#opt-exotic", exo[0][0]); await p.click("#opt-go"); await p.waitForSelector(rows);
+    await p.locator(".ab-exo").first().click();
+    check("builder: picking an Exotic names it and marks its button", await p.getAttribute(".ab-exo >> nth=0", "aria-pressed") === "true" && await p.textContent(".ab-exo-name") === exo[0][1]);
+    await p.click("#opt-go"); await p.waitForSelector(rows);
     check("builder: a chosen Exotic is in every result", (await rowNames(p)).every(t => t.includes(exo[0][1])));
     check("builder: the Exotic is marked as one, like the Locker's tiles", (await p.$$eval(rows, b => b.map(x => [...x.querySelectorAll(".ab-icons img.tier-6")].map(e => e.alt)))).every(n => n.length === 1 && n[0].startsWith(exo[0][1]) && n[0].includes("(Exotic)")) &&
       (await p.$$eval(".opt-piece.tier-6 b", b => b.map(e => e.textContent))).every(n => n.startsWith(exo[0][1]) && n.includes("(Exotic)")));
-    await p.selectOption("#opt-exotic", "none"); await p.click("#opt-go"); await p.waitForSelector(rows);
+    await p.click('[data-opt-exo="none"]'); await p.click("#opt-go"); await p.waitForSelector(rows);
     check("builder: No Exotic leaves them all out", (await rowNames(p)).every(t => !exo.some(([, n]) => t.includes(n))));
   }
   // Stat mods and masterworking (D2ArmorPicker's maths): no mods and no masterworking is the bare search;
   // with them, a stat past what the armor has alone is met with mods, and every stat says how high it can go.
-  await p.selectOption("#opt-exotic", "any"); await p.selectOption("#opt-mods", "0"); await p.uncheck("#opt-mw"); await p.uncheck("#opt-tune");
+  await p.click('[data-opt-exo="any"]'); await p.selectOption("#opt-mods", "0"); await p.uncheck("#opt-mw"); await p.uncheck("#opt-tune");
   await p.click("#opt-go"); await p.waitForSelector(rows);
   const bare = Math.max(...await firstStats(p));
   check("builder: with no stat mods and no masterworking, results have neither", await p.locator(".ab-modlist").count() === 0 && !/masterwork it/.test(await p.textContent(".ab-main")));

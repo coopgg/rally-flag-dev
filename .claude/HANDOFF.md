@@ -444,6 +444,17 @@ Next promotion range starts at `ed12986`. Before promoting, run `SITE_ROOT=<prod
     id) plus Balanced (build-locker-demo.js; locker-demo.json patched to
     match, 9 pieces). Tests: locker-check Builder.
 
+173. **Builder: Exotic icon grid, one per Exotic** (owner, 2026-12-14: "your
+    drop-down included duplicates. I only want to show one exotic in the
+    grid and then choose the best for the stats we're choosing"). The
+    Exotic dropdown (one entry per item hash, so versions and Exotic class
+    item rolls repeated) is now "Any (or none)" / "No Exotic" chips plus
+    an icon grid (`.ab-exo-grid`, slot order, then name), one button per
+    Exotic name (`data-opt-exo`, `aria-pressed`, the name in a line under
+    it). `opt.exotic` is the name; the search keeps every copy with that
+    name and uses whichever fits the stats best. Tests: locker-check
+    Builder.
+
 ## Rescan items (all done and live)
 
 5. Done — see table above.

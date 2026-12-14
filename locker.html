@@ -651,6 +651,15 @@
   .opt-ticks span:nth-child(4){ left:75%; } .opt-ticks span:nth-child(5){ left:100%; }
   /* Bungie's stat icons are white: dark ones on light backgrounds. */
   [data-mode="light"] .ab-view .stat-ico{ filter:brightness(0); opacity:0.7; }
+  /* Exotics: Any / No Exotic, then one icon per Exotic you own (slot order). */
+  .ab-exos{ display:flex; flex-direction:column; gap:8px; }
+  .ab-exo-grid{ display:grid; grid-template-columns:repeat(auto-fill, 44px); gap:6px; }
+  .ab-exo{ width:44px; height:44px; padding:0; border-radius:8px; border:2px solid transparent; background:none; cursor:pointer; opacity:0.75; }
+  .ab-exo img{ display:block; width:40px; height:40px; border-radius:6px; }
+  .ab-exo:hover{ opacity:1; }
+  .ab-exo[aria-pressed="true"]{ opacity:1; border-color:var(--accent); box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
+  .ab-exo:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  .ab-exo-name{ font-size:13px; font-weight:600; color:var(--text); }
   .ab-checks{ gap:2px; }
   .ab-go{ display:flex; flex-direction:column; align-items:stretch; gap:6px; }
   .ab-find{ width:100%; justify-content:center; }
