@@ -338,7 +338,8 @@ Next promotion range starts at `ed12986`. Before promoting, run `SITE_ROOT=<prod
     were a "MASTER SURGES" mono label plus named pills under the meta line;
     the tiles under it and This Week already show them as corner icon
     badges. Now the big card does too (top right, 32px, named for screen
-    readers and in the tooltip). Test: locker-check "Master surges".
+    readers and in the tooltip). Test: locker-check "Master surges". Promoted: dev 1c6e84a..9741af6 → prod d5ef04d
+    (index.html only, clean; prod 27/27). Next promotion starts from 9741af6.
 
 ## Rescan items (all done and live)
 
