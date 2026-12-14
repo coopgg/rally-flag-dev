@@ -328,6 +328,11 @@ Next promotion range starts at `ed12986`. Before promoting, run `SITE_ROOT=<prod
     with the old card. The Discord bot's distortion message is
     unchanged.
 
+    **Promoted 157-165 together** (owner, 2026-12-14: "promote all the
+    changes"): dev 0f3b386..1c6e84a → prod d4d9550 (66 files, clean;
+    prod 27/27, live 25/25; IndexNow accepted). Next promotion starts
+    from 1c6e84a.
+
 ## Rescan items (all done and live)
 
 5. Done — see table above.
