@@ -133,6 +133,18 @@ function addItem(itemHash, ownerId, opts = {}){
   }
   const rolled = rollSockets(d, opts.want || []);
   sockets[id] = { sockets: rolled.out };
+  // Tier 5 armor offers tuning mods for one Tuned stat (from the instance
+  // id, like the tier, so the rest of the sample stays the same) plus
+  // Balanced Tuning, as Bungie's reusable plugs list them.
+  if (d.itemType === 2 && tier === 5){
+    const k = rolled.out.findIndex(x => (def(x.plugHash) || {}).displayProperties?.name === "Empty Tuning Mod Socket");
+    const set = k >= 0 && PLUGSETS["1155052024"];
+    if (set){
+      const tuned = ARMOR_STATS[Number(id.slice(-6)) * 5 % 6];
+      rolled.pools[k] = set.reusablePlugItems.map(p => def(p.plugItemHash)).filter(x => x && (x.displayProperties.name === "Balanced Tuning" ||
+        (x.investmentStats || []).some(st => st.statTypeHash === tuned && st.value > 0))).map(x => ({ plugItemHash: x.hash, canInsert: true, enabled: true }));
+    }
+  }
   if (Object.keys(rolled.pools).length) reusablePlugs[id] = { plugs: rolled.pools };
   const state = (rand() < 0.35 ? 4 : 0) | (rand() < 0.4 ? 1 : 0); // masterworked / locked
   const item = { itemHash: d.hash, itemInstanceId: id, quantity: 1, bindStatus: 0, location: ownerId ? 1 : 2, bucketHash: ownerId ? bucketOf(d) : BUCKET.vault, transferStatus: 0, lockable: true, state };

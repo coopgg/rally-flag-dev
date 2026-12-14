@@ -422,6 +422,28 @@ Next promotion range starts at `ed12986`. Before promoting, run `SITE_ROOT=<prod
     grey past it (`--fill` / `--reach`). Enter on a slider searches.
     Test: locker-check Builder.
 
+172. **Builder: tuning mods** (owner, 2026-12-14: "Do the mods"). Tier 5
+    armor's tuning socket takes one mod: "+Tuned / -X" (+5 / -5) or
+    Balanced Tuning (+1 to the piece's 3 lowest stats). Which ones a piece
+    offers is its tuning socket's reusable plugs (component 310), the way
+    DIM reads them (`getArmor3TuningStat` / LO mappers: the enabled plugs
+    of the socket whose plug category is the tuning mods'); the fitted one
+    counts too (`tuneOpts`). With "Use tuning mods (Tier 5 armor)" on (the
+    default) the search takes the fitted tuning mod off, then per set
+    (`tunePlan`): +5s into stats still under their minimums, taken from
+    stats with room to spare, kept only when that saves stat mods; then
+    each piece left gets whatever scores best without needing more mods
+    (usually Balanced). Bounds use each piece's best case (`up`, `upSum`);
+    pieces with different tuning options never drop each other. Results:
+    "Tuning ×N" in the Mods column (names in the tooltip), the mod on each
+    piece and a Tuning line in the opened set; Equip puts them in with
+    InsertSocketPlugFree (a piece the set leaves untuned gets the empty
+    plug). Saved loadouts don't carry tuning (each piece offers its own).
+    Numbers: `tuning` / `balanced` / `tuningEmpty` in optimizer-data.js.
+    Sample data: Tier 5 armor offers one Tuned stat (from the instance
+    id) plus Balanced (build-locker-demo.js; locker-demo.json patched to
+    match, 9 pieces). Tests: locker-check Builder.
+
 ## Rescan items (all done and live)
 
 5. Done — see table above.

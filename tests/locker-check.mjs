@@ -1072,14 +1072,31 @@ await section("Builder", async () => {
   }
   // Stat mods and masterworking (D2ArmorPicker's maths): no mods and no masterworking is the bare search;
   // with them, a stat past what the armor has alone is met with mods, and every stat says how high it can go.
-  await p.selectOption("#opt-exotic", "any"); await p.selectOption("#opt-mods", "0"); await p.uncheck("#opt-mw");
+  await p.selectOption("#opt-exotic", "any"); await p.selectOption("#opt-mods", "0"); await p.uncheck("#opt-mw"); await p.uncheck("#opt-tune");
   await p.click("#opt-go"); await p.waitForSelector(rows);
   const bare = Math.max(...await firstStats(p));
   check("builder: with no stat mods and no masterworking, results have neither", await p.locator(".ab-modlist").count() === 0 && !/masterwork it/.test(await p.textContent(".ab-main")));
+  // Tuning (Tier 5): a stat past what the armor alone reaches, met with a "+X / -Y" tuning mod.
+  // (On the sample Warlock: a Tier 5 piece tuned to a stat its best sets lack.)
+  const homeChar = await p.getAttribute('[data-opt-char][aria-pressed="true"]', "data-opt-char");
+  await p.locator("[data-opt-char]").last().click(); await p.check("#opt-mw");
+  await p.click("#opt-go"); await p.waitForTimeout(400);
+  const reachOff = await p.$$eval(".opt-reach", r => r.map(x => +x.textContent.replace(/\D/g, "")));
+  await p.check("#opt-tune"); await p.click("#opt-go"); await p.waitForTimeout(400);
+  const reachOn = await p.$$eval(".opt-reach", r => r.map(x => +x.textContent.replace(/\D/g, "")));
+  const tk = reachOn.findIndex((v, k) => v >= reachOff[k] + 5);
+  check("builder: tuning mods raise how high a stat can go", tk >= 0 && reachOn.every((v, k) => v >= reachOff[k]), reachOff.join(",") + " -> " + reachOn.join(","));
+  if (tk >= 0){
+    await p.fill("#opt-min-" + statIds[tk], String(reachOn[tk])); await p.click("#opt-go"); await p.waitForSelector(rows);
+    check("builder: a set that needs one names its tuning mod", (await firstStats(p)).length >= 1 && /^Tuning\+\S+ \/ -/.test((await p.textContent(".opt-tune-line")) || "") && /Tuning ×\d/.test(await p.textContent(rows + ":first-child .ab-mods")), await p.textContent(".ab-detail"));
+    await p.fill("#opt-min-" + statIds[tk], "0");
+  }
+  await p.click('[data-opt-char="' + homeChar + '"]'); await p.uncheck("#opt-mw"); await p.uncheck("#opt-tune");
+  await p.click("#opt-go"); await p.waitForSelector(rows);
   await p.selectOption("#opt-mods", "5"); await p.check("#opt-mw");
   await p.fill("#opt-min-" + firstStat, String(Math.min(200, bare + 20))); await p.click("#opt-go"); await p.waitForSelector(rows);
   const modded = await firstStats(p);
-  check("builder: stat mods reach a stat the armor alone can't, and the results list them", modded.every(v => v >= Math.min(200, bare + 20)) && await p.locator(rows + ":first-child .ab-modlist").count() === 1 && await p.locator(".opt-mods-line").count() === 1, modded.join(",") + " vs " + bare);
+  check("builder: stat mods reach a stat the armor alone can't, and the results list them", modded.every(v => v >= Math.min(200, bare + 20)) && await p.locator(rows + ":first-child .ab-modlist").count() === 1 && await p.locator(".opt-mods-line:not(.opt-tune-line)").count() === 1, modded.join(",") + " vs " + bare);
   const reach = await p.$$eval(".opt-reach", r => r.map(x => x.textContent));
   check("builder: every stat says how high it can go", reach.length === 6 && reach.every(t => /^up to \d+$/.test(t)) && +reach[0].replace(/\D/g, "") >= Math.min(200, bare + 20), reach.join(" | "));
   await p.fill("#opt-min-" + firstStat, "0"); await p.click("#opt-go"); await p.waitForSelector(rows);
@@ -1119,10 +1136,13 @@ await section("Builder", async () => {
   await rp.click("#opt-go"); await rp.waitForSelector(rows);
   const rBare = Math.max(...await firstStats(rp));
   await rp.fill("#opt-min-" + firstStat, String(Math.min(200, rBare + 20))); await rp.click("#opt-go"); await rp.waitForSelector(rows);
-  const want = (await rp.textContent(".opt-mods-line")).match(/\+\d+( ×\d)?/g).reduce((n, m) => n + (+(m.split("×")[1] || 1)), 0);
+  const want = (await rp.textContent(".opt-mods-line:not(.opt-tune-line)")).match(/\+\d+( ×\d)?/g).reduce((n, m) => n + (+(m.split("×")[1] || 1)), 0);
   rp.calls.length = 0;
   await rp.click('[data-opt-equip="0"]'); await idle(rp);
   const put = rp.calls.filter(c => c.ep === "InsertSocketPlugFree" && STAT_MODS.has(+c.body.plug.plugItemHash));
+  const TUNE = await rp.evaluate(() => Object.keys(RallyFlagOptimizerData.tuning).concat(RallyFlagOptimizerData.balanced).map(Number));
+  const tuned = (await rp.textContent(".opt-tune-line").catch(() => "")) || "";
+  check("builder: Equip puts the set's tuning mods in", !tuned || rp.calls.some(c => c.ep === "InsertSocketPlugFree" && TUNE.includes(+c.body.plug.plugItemHash)), tuned);
   check("builder: Equip puts the set's stat mods in, on different pieces", put.length >= want && new Set(put.map(c => c.body.itemId)).size === put.length && /Equipped the optimized armor/.test(await toastText(rp)), want + " wanted, " + put.length + " sent; " + await toastText(rp));
   await rp.context_.close();
 });
