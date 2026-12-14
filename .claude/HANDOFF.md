@@ -348,6 +348,31 @@ Next promotion range starts at `ed12986`. Before promoting, run `SITE_ROOT=<prod
     The time is a corner badge (mono, like the surge icons). Phones: two
     columns, the next hour takes the full row (odd count, like Home).
 
+168. **Armor optimizer step 1: D2ArmorPicker's maths** (owner, 2026-12-14,
+    from a Discord request: "I'm just trying to use 1 site instead of
+    multiple"; picked step 1 of 3). Two new options in the Locker's
+    optimizer (Loadouts tab), on by default like D2ArmorPicker: "Stat mods:
+    up to N" (0-5) and "Count armor as masterworked". With mods on, each
+    piece's stat mods come off first and the search adds the ones a set
+    needs (+10, or +5 when 5 or less is missing; one per piece); with
+    masterworking on, an Armor 3.0 piece below level 5 gets the missing
+    levels on its 3 lowest stats ("Upgrade Armor... improving its 3 lowest
+    stats by 1") and shows "masterwork it". Numbers from Bungie's full
+    item definitions (the lite table has no stat values): `STAT_MOD` (12
+    mods, +10 for 3 energy / +5 for 1) and `MW_LEVEL` (48 v460 masterwork
+    plugs, 8 per level 0-5) in locker.js; re-check them if Bungie changes
+    armor. Legacy (Armor 2.0) pieces count as they are. After each search,
+    each stat shows "up to N": the same search, maximising that stat with
+    the other minimums kept and spare mods put into it (1.5s each). Equip
+    then puts the mods in (`applyOptMods`: the general mod socket of each
+    piece, a socket already holding a wanted mod keeps it, stat mods it
+    doesn't want come out); refusals (energy) are counted in the toast.
+    Save as loadout keeps the mods. Tests: locker-check Loadouts (bare
+    search unchanged, mods reach past the armor alone, up to on all six,
+    real-path Equip sends one stat mod per piece). Next: step 2 (fragments
+    from the equipped subclass, lock/exclude pieces), step 3 (exotic class
+    item perks, wasted stats, legacy armor toggle), and a menu entry.
+
 ## Rescan items (all done and live)
 
 5. Done — see table above.

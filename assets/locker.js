@@ -1750,24 +1750,61 @@
     return saved.name + " saved" + (empty ? " with " + empty + " empty slot" + (empty === 1 ? "" : "s") : "") + ".";
   }
 
-  // ---------------- armor optimizer (like DIM's Loadout Optimizer) ----------------
+  // ---------------- armor optimizer (like DIM's Loadout Optimizer and D2ArmorPicker) ----------------
   // For one character: every armor set you could wear (one piece per slot,
   // at most one Exotic), from anywhere, that meets your stat minimums, an
   // optional Exotic and an optional 2- or 4-piece set bonus; the 10 with the
-  // highest stat total (each stat counts up to 200). Pieces another piece in
-  // the same slot beats on every stat are dropped first, then a depth-first
-  // search skips any branch that can't reach the minimums or the top 10.
-  // Stats are as Bungie reports them now, mods already on a piece included.
-  const OPT_MAX = 200, OPT_KEEP = 10;
-  const opt = { charId: null, exotic: "any", set: "", setN: 2, mins: {}, results: null, running: false, note: "" };
+  // highest stat total (each stat counts up to 200). With stat mods allowed,
+  // the stat mods already on each piece are taken off and the search adds
+  // the ones each set needs (+10 or +5, one per piece); with masterworking
+  // counted, unfinished Armor 3.0 pieces count as fully masterworked. Pieces
+  // another piece in the same slot beats on every stat are dropped first,
+  // then a depth-first search skips any branch that can't reach the
+  // minimums or the top 10. After it, the same search finds how high each
+  // stat can go while the other minimums hold ("up to").
+  // Armor 3.0 numbers from Bungie's full item definitions (the lite table
+  // the Locker downloads has no stat values): the 12 stat mods (+10 for 3
+  // energy, +5 for 1) and the masterwork plugs by level; each level adds 1
+  // to the piece's 3 lowest stats ("Upgrade Armor", up to 5).
+  const OPT_MAX = 200, OPT_KEEP = 10, OPT_MW = 5;
+  const STAT_MOD = { 4183296050: [2996146975, 10], 1180408010: [392767087, 10], 4204488676: [1943323491, 10], 1435557120: [1735777505, 10], 2724608735: [144602215, 10], 4287799666: [4244567218, 10],
+    1703647492: [2996146975, 5], 2532323436: [392767087, 5], 1237786518: [1943323491, 5], 4021790309: [1735777505, 5], 350061697: [144602215, 5], 2639422088: [4244567218, 5] };
+  const MOD_FOR = {};
+  for (const h in STAT_MOD){ const [st, v] = STAT_MOD[h]; (MOD_FOR[st] = MOD_FOR[st] || {})[v] = +h; }
+  const MW_LEVEL = new Map();
+  [[788990507, 1283668727, 1431426106, 1582132965, 2024015888, 2183487823, 2416688579, 3266153492], [788990506, 1283668726, 1431426107, 1582132964, 2024015889, 2183487822, 2416688578, 3266153493],
+    [788990505, 1283668725, 1431426104, 1582132967, 2024015890, 2183487821, 2416688577, 3266153494], [788990504, 1283668724, 1431426105, 1582132966, 2024015891, 2183487820, 2416688576, 3266153495],
+    [788990511, 1283668723, 1431426110, 1582132961, 2024015892, 2183487819, 2416688583, 3266153488], [788990510, 1283668722, 1431426111, 1582132960, 2024015893, 2183487818, 2416688582, 3266153489]]
+    .forEach((hs, lv) => hs.forEach(h => MW_LEVEL.set(h, lv)));
+  const opt = { charId: null, exotic: "any", set: "", setN: 2, mins: {}, mods: 5, mw: true, results: null, reach: null, running: false, note: "" };
   const armorBuckets = () => BUCKETS.filter(b => b.kind === "armor").map(b => b.hash);
   const statVec = i => ARMOR_STATS.map(h => (i.stats[h] || {}).value || 0);
   function optPool(cls){
     return ITEMS.filter(i => i.def.t === 2 && armorBuckets().includes(i.def.b) && (i.def.c === cls || i.def.c === 3));
   }
+  // A piece's stats for the search: without its stat mods when the search
+  // places them, and fully masterworked when that's counted (mwNeed: levels to go).
+  function optStats(i){
+    const s = statVec(i);
+    if (opt.mods) for (const h of i.plugs) if (STAT_MOD[h]) s[ARMOR_STATS.indexOf(STAT_MOD[h][0])] -= STAT_MOD[h][1];
+    let mwNeed = 0;
+    const lv = opt.mw ? i.plugs.map(h => MW_LEVEL.get(h)).find(v => v != null) : null;
+    if (lv != null && lv < OPT_MW){
+      mwNeed = OPT_MW - lv;
+      s.map((v, k) => [v, k]).sort((a, b) => a[0] - b[0]).slice(0, 3).forEach(([, k]) => { s[k] += mwNeed; });
+    }
+    return { s, mwNeed };
+  }
+  // Stat mods to reach the minimums from totals t: +10s, and a +5 when 5 or less is missing.
+  const modsNeeded = (t, mins) => t.reduce((n, v, k) => n + (mins[k] > v ? Math.ceil((mins[k] - v) / 10) : 0), 0);
+  function modPlan(t, mins){
+    const out = t.slice(), list = [];
+    out.forEach((v, k) => { let d = mins[k] - v; while (d > 0){ const add = d > 5 ? 10 : 5; list.push(MOD_FOR[ARMOR_STATS[k]][add]); out[k] += add; d -= add; } });
+    return { out, list };
+  }
   async function runOptimizer(){
     const o = ownerOf(opt.charId), cls = o.cls, mins = ARMOR_STATS.map(h => Math.max(0, Math.min(OPT_MAX, +opt.mins[h] || 0)));
-    const t0 = performance.now();
+    const t0 = performance.now(), maxMods = opt.mods;
     let pool = optPool(cls);
     if (opt.exotic === "none") pool = pool.filter(i => i.def.r !== 6);
     else if (opt.exotic !== "any") pool = pool.filter(i => i.def.r !== 6 || String(i.hash) === opt.exotic);
@@ -1776,12 +1813,12 @@
     // Per slot, drop pieces beaten (or tied) on every stat by another piece
     // of the same kind (Exotic or not, in the wanted set or not).
     const slots = armorBuckets().map(b => {
-      const list = pool.filter(i => i.def.b === b).map(i => ({ i, s: statVec(i), exo: i.def.r === 6, inSet: !!(setHash && i.set && String(i.set.hash) === setHash), here: i.owner === opt.charId }));
+      const list = pool.filter(i => i.def.b === b).map(i => { const st = optStats(i); return { i, s: st.s, mwNeed: st.mwNeed, exo: i.def.r === 6, inSet: !!(setHash && i.set && String(i.set.hash) === setHash), here: i.owner === opt.charId }; });
       const kept = list.filter(a => !list.some(b2 => b2 !== a && b2.exo === a.exo && b2.inSet === a.inSet && b2.s.every((v, k) => v >= a.s[k]) && (b2.s.some((v, k) => v > a.s[k]) || (b2.here && !a.here) || (b2.here === a.here && b2.i.id < a.i.id))));
       return kept.sort((a, b2) => b2.s.reduce((x, y) => x + y, 0) - a.s.reduce((x, y) => x + y, 0));
     });
     const missing = armorBuckets().filter((b, k) => !slots[k].length);
-    if (missing.length) return { builds: [], note: "Your " + o.name + " has no " + missing.map(b => BUCKETS.find(x => x.hash === b).label.toLowerCase()).join(", ") + " to choose from." };
+    if (missing.length) return { builds: [], reach: null, note: "Your " + o.name + " has no " + missing.map(b => BUCKETS.find(x => x.hash === b).label.toLowerCase()).join(", ") + " to choose from." };
     // Bounds for the slots still to fill: best value per stat, best total, and whether the wanted Exotic / set pieces are still possible.
     const n = slots.length, remMax = [], remTotal = [], remExo = [], remSet = [];
     for (let k = n; k >= 0; k--){
@@ -1791,38 +1828,74 @@
       remExo[k] = remExo[k + 1] || slots[k].some(c => c.exo);
       remSet[k] = remSet[k + 1] + (slots[k].some(c => c.inSet) ? 1 : 0);
     }
-    const best = []; // { score, here, picks, totals }, best first
-    const cur = ARMOR_STATS.map(() => 0), picks = [];
-    let nodes = 0, stopped = false;
-    const scoreOf = v => v.reduce((x, y) => x + Math.min(y, OPT_MAX), 0);
-    const worst = () => best.length < OPT_KEEP ? -1 : best[best.length - 1].score;
-    async function dfs(k, exoUsed, setCount){
-      if (k === n){
-        if (needExo && !exoUsed) return;
-        if (setCount < setN) return;
-        if (cur.some((v, s) => v < mins[s])) return;
-        const score = scoreOf(cur), here = picks.filter(c => c.here).length;
-        if (best.length >= OPT_KEEP && (score < worst() || (score === worst() && here <= best[best.length - 1].here))) return;
-        best.push({ score, here, picks: picks.slice(), totals: cur.slice() });
-        best.sort((a, b) => b.score - a.score || b.here - a.here);
-        if (best.length > OPT_KEEP) best.pop();
-        return;
+    // One search: keep the `keep` best by score(totals after mods, spare mods);
+    // bound(cur, k) is the most any set through this branch could score.
+    async function search(mins, keep, score, bound, ms){
+      const best = [], cur = ARMOR_STATS.map(() => 0), picks = [], t1 = performance.now();
+      let nodes = 0, stopped = false;
+      const worst = () => best.length < keep ? -1 : best[best.length - 1].score;
+      async function dfs(k, exoUsed, setCount){
+        if (k === n){
+          if ((needExo && !exoUsed) || setCount < setN) return;
+          const need = modsNeeded(cur, mins);
+          if (need > maxMods) return;
+          const plan = modPlan(cur, mins), sc = score(plan.out, maxMods - need), here = picks.filter(c => c.here).length;
+          if (best.length >= keep && (sc < worst() || (sc === worst() && here <= best[best.length - 1].here))) return;
+          best.push({ score: sc, here, picks: picks.slice(), totals: plan.out, mods: plan.list });
+          best.sort((a, b) => b.score - a.score || b.here - a.here);
+          if (best.length > keep) best.pop();
+          return;
+        }
+        for (const c of slots[k]){
+          if (c.exo && exoUsed) continue;
+          if (++nodes % 20000 === 0){ await sleep(0); if (performance.now() - t1 > ms){ stopped = true; return; } }
+          if (stopped) return;
+          for (let s = 0; s < cur.length; s++) cur[s] += c.s[s];
+          const eu = exoUsed || c.exo, sc = setCount + (c.inSet ? 1 : 0);
+          const ok = modsNeeded(cur.map((v, s) => v + remMax[k + 1][s]), mins) <= maxMods && sc + remSet[k + 1] >= setN && (!needExo || eu || remExo[k + 1]) &&
+            (best.length < keep || bound(cur, k + 1) >= worst());
+          if (ok){ picks.push(c); await dfs(k + 1, eu, sc); picks.pop(); }
+          for (let s = 0; s < cur.length; s++) cur[s] -= c.s[s];
+        }
       }
-      for (const c of slots[k]){
-        if (c.exo && exoUsed) continue;
-        if (++nodes % 20000 === 0){ await sleep(0); if (performance.now() - t0 > 8000){ stopped = true; return; } }
-        if (stopped) return;
-        for (let s = 0; s < cur.length; s++) cur[s] += c.s[s];
-        const eu = exoUsed || c.exo, sc = setCount + (c.inSet ? 1 : 0);
-        const ok = cur.every((v, s) => v + remMax[k + 1][s] >= mins[s]) && sc + remSet[k + 1] >= setN && (!needExo || eu || remExo[k + 1]) &&
-          (best.length < OPT_KEEP || cur.reduce((x, y) => x + y, 0) + remTotal[k + 1] >= worst());
-        if (ok){ picks.push(c); await dfs(k + 1, eu, sc); picks.pop(); }
-        for (let s = 0; s < cur.length; s++) cur[s] -= c.s[s];
-      }
+      await dfs(0, false, 0);
+      return { best, stopped };
     }
-    await dfs(0, false, 0);
+    const main = await search(mins, OPT_KEEP, t => t.reduce((x, y) => x + Math.min(y, OPT_MAX), 0),
+      (cur, k) => cur.reduce((x, y) => x + y, 0) + remTotal[k] + 10 * maxMods, 8000);
+    // How high each stat can go with the other minimums kept (spare mods go into it).
+    const reach = [];
+    for (let s = 0; s < ARMOR_STATS.length; s++){
+      const m = mins.slice(); m[s] = 0;
+      const r = await search(m, 1, (t, spare) => Math.min(OPT_MAX, t[s] + 10 * spare), (cur, k) => cur[s] + remMax[k][s] + 10 * maxMods, 1500);
+      reach.push(r.best.length ? r.best[0].score : null);
+    }
     const kept = slots.reduce((x, l) => x + l.length, 0), ms = Math.round(performance.now() - t0);
-    return { builds: best, note: "Checked " + all + " armor pieces (" + kept + " after dropping ones another piece beats on every stat) in " + (ms < 1000 ? ms + "ms" : (ms / 1000).toFixed(1) + "s") + "." + (stopped ? " Stopped after 8 seconds: add minimums or pick an Exotic to narrow it down." : "") };
+    main.best.forEach(b => { b.withMods = maxMods > 0; });
+    return { builds: main.best, reach, note: "Checked " + all + " armor pieces (" + kept + " after dropping ones another piece beats on every stat) in " + (ms < 1000 ? ms + "ms" : (ms / 1000).toFixed(1) + "s") + "." + (main.stopped ? " Stopped after 8 seconds: add minimums or pick an Exotic to narrow it down." : "") };
+  }
+  // Equip's second half: the build's stat mods, one per piece's general mod
+  // socket (a socket already holding one it wants keeps it; stat mods it
+  // doesn't want come out, since the search took them off).
+  async function applyOptMods(items, mods, charId){
+    const failed = [], left = mods.slice();
+    const slots = items.map(i => ({ i, k: plugsOf(i.id).findIndex(h => kindOf(h) === "General Armor Mod") })).filter(x => x.k >= 0);
+    const want = new Map();
+    for (const x of slots){ const j = left.indexOf(plugsOf(x.i.id)[x.k]); if (j >= 0){ want.set(x, left[j]); left.splice(j, 1); } }
+    // Then empty sockets and ones holding a stat mod, before ones holding some other mod.
+    const free = x => { const h = plugsOf(x.i.id)[x.k]; return isEmptyPlug(h) || !!STAT_MOD[h]; };
+    for (const x of slots.filter(x => !want.has(x)).sort((a, b) => free(b) - free(a))){
+      const h = plugsOf(x.i.id)[x.k];
+      want.set(x, left.length ? left.shift() : STAT_MOD[h] ? emptyPlug("General Armor Mod") || h : h);
+    }
+    for (const [x, h] of want) if (plugsOf(x.i.id)[x.k] !== h) await setSockets(x.i.id, charId, { [x.k]: h }, failed, true);
+    return { failed, unplaced: left.length };
+  }
+  // "Weapons +10 ×2, Class +5"
+  function modSummary(list){
+    const c = new Map();
+    for (const h of list){ const [st, v] = STAT_MOD[h]; const key = (DB.stats[st] || "") + " +" + v; c.set(key, (c.get(key) || 0) + 1); }
+    return esc([...c].map(([k, n]) => k + (n > 1 ? " ×" + n : "")).join(", "));
   }
   function optimizerHtml(){
     if (!opt.charId || !ownerOf(opt.charId)) opt.charId = (OWNERS.slice().sort((a, b) => b.played - a.played)[0] || {}).id;
@@ -1835,19 +1908,25 @@
     const results = opt.results ? (opt.results.builds.length ? '<ol class="opt-results">' + opt.results.builds.map((b, k) =>
       '<li class="opt-build"><div class="opt-stats">' + b.totals.map((v, s) => '<span class="opt-stat' + (v > OPT_MAX ? " over" : "") + '" title="' + esc(DB.stats[ARMOR_STATS[s]] || "") + '">' + statIcon(ARMOR_STATS[s]) + '<span class="sr-only">' + esc(DB.stats[ARMOR_STATS[s]] || "") + " </span>" + v + "</span>").join("") +
         '<span class="opt-total">Total ' + b.score + "</span></div>" +
-        '<div class="opt-pieces">' + b.picks.map(c => '<span class="opt-piece"><img src="' + esc(img(iconOf(c.i))) + '" alt="" width="36" height="36" loading="lazy"><span><b>' + esc(c.i.def.n) + "</b><small>" + esc(ownerLabel(c.i.owner)) + (c.i.equipped ? ", equipped" : "") + "</small></span></span>").join("") + "</div>" +
+        '<div class="opt-pieces">' + b.picks.map(c => '<span class="opt-piece"><img src="' + esc(img(iconOf(c.i))) + '" alt="" width="36" height="36" loading="lazy"><span><b>' + esc(c.i.def.n) + "</b><small>" + esc(ownerLabel(c.i.owner)) + (c.i.equipped ? ", equipped" : "") + (c.mwNeed ? ", masterwork it" : "") + "</small></span></span>").join("") + "</div>" +
+        (b.mods.length ? '<p class="opt-mods"><span class="opt-label">Stat mods</span>' + modSummary(b.mods) + "</p>" : "") +
         '<div class="act-row"><button type="button" class="act-btn" data-opt-equip="' + k + '">Equip on your ' + esc(o.name) + '<span class="sr-only"> (build ' + (k + 1) + ")</span></button>" +
         '<button type="button" class="act-btn" data-opt-save="' + k + '">Save as loadout<span class="sr-only"> (build ' + (k + 1) + ")</span></button></div></li>").join("") + "</ol>"
       : '<p class="muted">No armor set meets those minimums. Lower one and try again.</p>') : "";
+    // After a search, how high each stat can go (a line kept for every stat so the grid stays even).
+    const reach = h => { const v = opt.reach && opt.reach[ARMOR_STATS.indexOf(h)]; return opt.reach ? '<small class="opt-reach">' + (v != null ? "up to " + v : "") + "</small>" : ""; };
     return '<section class="lo-section" aria-labelledby="lo-h-opt"><h2 class="dlg-label" id="lo-h-opt">Armor optimizer</h2>' +
-      '<p class="muted lo-help">The best armor for a character from everything you own: set the stats you need, pick an Exotic or set bonus if you want one, and get the 10 sets with the highest stat total. Stats are as Bungie reports them now, mods on each piece included.</p>' +
+      '<p class="muted lo-help">The best armor for a character from everything you own: set the stats you need, pick an Exotic or set bonus if you want one, and get the 10 sets with the highest stat total. Equip puts the stat mods in too.</p>' +
       '<div class="opt-form">' +
         '<div class="opt-row" role="group" aria-label="For"><span class="opt-label">For</span>' + OWNERS.map(x => '<button type="button" class="chip" data-opt-char="' + x.id + '" aria-pressed="' + (x.id === opt.charId) + '">' + esc(x.name) + "</button>").join("") + "</div>" +
         '<div class="opt-row"><label class="opt-label" for="opt-exotic">Exotic</label><select class="chip chip-select" id="opt-exotic"><option value="any">Any (or none)</option><option value="none">No Exotic</option>' +
           exos.map(([h, n]) => '<option value="' + h + '"' + (opt.exotic === h ? " selected" : "") + ">" + esc(n) + "</option>").join("") + "</select></div>" +
         '<div class="opt-row"><label class="opt-label" for="opt-set">Set bonus</label><select class="chip chip-select" id="opt-set"><option value="">Any</option>' + sets.map(([h, n]) => '<option value="' + h + '"' + (opt.set === h ? " selected" : "") + ">" + esc(n) + "</option>").join("") + "</select>" +
           '<select class="chip chip-select" id="opt-setn" aria-label="Pieces of that set"' + (opt.set ? "" : " disabled") + '><option value="2"' + (opt.setN === 2 ? " selected" : "") + '>2-piece</option><option value="4"' + (opt.setN === 4 ? " selected" : "") + ">4-piece</option></select></div>" +
-        '<div class="opt-mins" role="group" aria-label="Minimum stats">' + ARMOR_STATS.map(h => '<label class="opt-min">' + statIcon(h) + "<span>" + esc(DB.stats[h] || "") + '</span><input type="number" inputmode="numeric" min="0" max="200" step="5" id="opt-min-' + h + '" value="' + (opt.mins[h] || 0) + '" data-opt-min="' + h + '" aria-label="' + esc(DB.stats[h] || "") + ' at least"></label>').join("") + "</div>" +
+        '<div class="opt-row"><label class="opt-label" for="opt-mods">Stat mods</label><select class="chip chip-select" id="opt-mods">' +
+          [0, 1, 2, 3, 4, 5].map(k => '<option value="' + k + '"' + (opt.mods === k ? " selected" : "") + ">" + (k ? "Up to " + k : "None") + "</option>").join("") + "</select>" +
+          '<label class="opt-check"><input type="checkbox" id="opt-mw"' + (opt.mw ? " checked" : "") + "> Count armor as masterworked</label></div>" +
+        '<div class="opt-mins" role="group" aria-label="Minimum stats">' + ARMOR_STATS.map(h => '<label class="opt-min">' + statIcon(h) + "<span>" + esc(DB.stats[h] || "") + '</span><input type="number" inputmode="numeric" min="0" max="200" step="5" id="opt-min-' + h + '" value="' + (opt.mins[h] || 0) + '" data-opt-min="' + h + '" aria-label="' + esc(DB.stats[h] || "") + ' at least">' + reach(h) + "</label>").join("") + "</div>" +
         '<div class="act-row"><button type="button" class="act-btn" id="opt-go"' + (opt.running ? ' aria-disabled="true"' : "") + ">" + (opt.running ? "Searching…" : "Find the best armor") + "</button>" +
           (opt.results ? '<span class="muted opt-note" role="status">' + esc(opt.results.note) + "</span>" : '<span class="muted opt-note" role="status"></span>') + "</div>" +
       "</div>" + results + "</section>";
@@ -1856,7 +1935,7 @@
     const again = sel => { renderLoadouts(); const t = sel && box.querySelector(sel); if (t) t.focus(); };
     box.querySelectorAll("[data-opt-char]").forEach(b => b.addEventListener("click", () => {
       if (opt.charId === b.dataset.optChar) return;
-      opt.charId = b.dataset.optChar; opt.exotic = "any"; opt.set = ""; opt.results = null;
+      opt.charId = b.dataset.optChar; opt.exotic = "any"; opt.set = ""; opt.results = null; opt.reach = null;
       again('[data-opt-char="' + opt.charId + '"]');
     }));
     const ex = $("opt-exotic"); if (!ex) return;
@@ -1864,12 +1943,14 @@
     ex.addEventListener("change", () => { opt.exotic = ex.value; });
     $("opt-set").addEventListener("change", e => { opt.set = e.target.value; $("opt-setn").disabled = !opt.set; });
     $("opt-setn").addEventListener("change", e => { opt.setN = +e.target.value; });
+    $("opt-mods").addEventListener("change", e => { opt.mods = +e.target.value; });
+    $("opt-mw").addEventListener("change", e => { opt.mw = e.target.checked; });
     box.querySelectorAll("[data-opt-min]").forEach(inp => inp.addEventListener("input", () => { opt.mins[inp.dataset.optMin] = Math.max(0, Math.min(OPT_MAX, +inp.value || 0)); }));
     $("opt-go").addEventListener("click", async () => {
       if (opt.running) return;
       opt.running = true; again("#opt-go");
-      try { opt.results = await runOptimizer(); }
-      catch (e){ opt.results = { builds: [], note: "Couldn't search: " + ((e && e.message) || e) }; }
+      try { opt.results = await runOptimizer(); opt.reach = opt.results.reach; }
+      catch (e){ opt.results = { builds: [], note: "Couldn't search: " + ((e && e.message) || e) }; opt.reach = null; }
       opt.running = false;
       again(opt.results.builds.length ? '[data-opt-equip="0"]' : "#opt-go");
     });
@@ -1877,15 +1958,23 @@
     box.querySelectorAll("[data-opt-equip]").forEach(b => b.addEventListener("click", () => {
       const build = buildOf(b), o = ownerOf(opt.charId);
       if (!build || busyNotice()) return;
-      const items = build.picks.map(c => c.i);
-      run("Equipping the optimized armor on your " + o.name, "Equipped the optimized armor on your " + o.name + ".", () => equipSet(items, o.id));
+      const items = build.picks.map(c => c.i), mw = build.picks.filter(c => c.mwNeed).length;
+      let note = "";
+      run("Equipping the optimized armor on your " + o.name, () => "Equipped the optimized armor on your " + o.name + "." + note, async () => {
+        await equipSet(items, o.id);
+        if (build.withMods){
+          const r = await applyOptMods(items, build.mods, o.id), bad = r.failed.length + r.unplaced;
+          if (bad) note += " " + bad + " stat mod" + (bad === 1 ? "" : "s") + " didn't go in: not enough armor energy, or no mod socket.";
+        }
+        if (mw) note += " Masterwork " + (mw === 1 ? "the marked piece" : "the " + mw + " marked pieces") + " to get these stats.";
+      });
     }));
     box.querySelectorAll("[data-opt-save]").forEach(b => b.addEventListener("click", () => {
       const build = buildOf(b), o = ownerOf(opt.charId);
       if (!build) return;
       const all = readLoadouts();
       const name = "Optimized " + o.name + " armor " + (all.filter(x => /^Optimized /.test(x.name)).length + 1);
-      const lo = { id: Date.now().toString(36), name, cls: o.cls, items: build.picks.map(c => ({ id: c.i.id, hash: c.i.hash })), subclass: null, artifact: null, mods: [], cosmetics: {} };
+      const lo = { id: Date.now().toString(36), name, cls: o.cls, items: build.picks.map(c => ({ id: c.i.id, hash: c.i.hash })), subclass: null, artifact: null, mods: build.mods.slice(), cosmetics: {} };
       all.push(lo); writeLoadouts(all); loOpen = "r-" + lo.id;
       renderLoadoutCount(); again('[data-lo-pick="r-' + lo.id + '"]');
       toast("Saved as " + name + ". Rename it from its details.", "ok");

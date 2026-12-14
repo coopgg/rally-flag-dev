@@ -197,7 +197,7 @@ deleted again; if a promotion range spans them, their add+delete cancels out.)
   Share links (`?share=<id>`, HANDOFF item 55) use the same Worker's
   `shares` table; opening one needs no sign-in. Search filters, bulk
   actions, perk/mod switching and the loadout editor: HANDOFF item 56.
-  Armor optimizer: HANDOFF item 60. God Rolls tab + links from
+  Armor optimizer: HANDOFF items 60 and 168 (stat mods, masterworking, "up to"). God Rolls tab + links from
   god-rolls.html (wish list, `?q=` search): HANDOFF item 79. Materials, touch long-press/swipe,
   keyboard shortcuts and the Compare bottom drawer (`showDialog`; the
   dialog's `close` event is async): HANDOFF item 64.

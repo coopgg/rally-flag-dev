@@ -1020,9 +1020,11 @@ await section("Loadouts", async () => {
   const topFirst = await p.$$eval(".opt-build .opt-stat:first-child", t => Math.max(...t.map(x => +x.textContent.replace(/\D/g, ""))));
   await p.fill("#opt-min-" + firstStat, String(topFirst)); await p.click("#opt-go"); await p.waitForTimeout(800);
   check("optimizer: every result meets the minimums", await p.locator(".opt-build").count() >= 1 && (await p.$$eval(".opt-build .opt-stat:first-child", t => t.map(x => +x.textContent.replace(/\D/g, "")))).every(v => v >= topFirst));
-  await p.fill("#opt-min-" + firstStat, "200"); await p.click("#opt-go"); await p.waitForTimeout(800);
+  const statIds = await p.$$eval("[data-opt-min]", i => i.map(x => x.dataset.optMin));
+  for (const h of statIds) await p.fill("#opt-min-" + h, "200");
+  await p.click("#opt-go"); await p.waitForTimeout(800);
   check("optimizer: impossible minimums say so", /No armor set meets/.test(await p.textContent("#view-loadouts")));
-  await p.fill("#opt-min-" + firstStat, "0");
+  for (const h of statIds) await p.fill("#opt-min-" + h, "0");
   const exo = await p.$$eval("#opt-exotic option", o => o.slice(2).map(x => [x.value, x.textContent]));
   if (exo.length){
     await p.selectOption("#opt-exotic", exo[0][0]); await p.click("#opt-go"); await p.waitForSelector(".opt-build");
@@ -1030,6 +1032,19 @@ await section("Loadouts", async () => {
     await p.selectOption("#opt-exotic", "none"); await p.click("#opt-go"); await p.waitForSelector(".opt-build");
     check("optimizer: No Exotic leaves them all out", (await p.$$eval(".opt-build", b => b.map(x => x.textContent))).every(t => !exo.some(([, n]) => t.includes(n))));
   }
+  // Stat mods and masterworking (D2ArmorPicker's maths): no mods and no masterworking is the old search;
+  // with them, a stat past what the armor has alone is met with mods, and every stat says how high it can go.
+  await p.selectOption("#opt-exotic", "any"); await p.selectOption("#opt-mods", "0"); await p.uncheck("#opt-mw");
+  await p.click("#opt-go"); await p.waitForSelector(".opt-build");
+  const bare = await p.$$eval(".opt-build .opt-stat:first-child", t => Math.max(...t.map(x => +x.textContent.replace(/\D/g, ""))));
+  check("optimizer: with no stat mods and no masterworking, results have neither", await p.locator(".opt-mods").count() === 0 && !/masterwork it/.test(await p.textContent(".opt-results")));
+  await p.selectOption("#opt-mods", "5"); await p.check("#opt-mw");
+  await p.fill("#opt-min-" + firstStat, String(Math.min(200, bare + 20))); await p.click("#opt-go"); await p.waitForSelector(".opt-build");
+  const modded = await p.$$eval(".opt-build .opt-stat:first-child", t => t.map(x => +x.textContent.replace(/\D/g, "")));
+  check("optimizer: stat mods reach a stat the armor alone can't, and the results list them", modded.every(v => v >= Math.min(200, bare + 20)) && await p.locator(".opt-build:first-child .opt-mods").count() === 1, modded.join(",") + " vs " + bare);
+  const reach = await p.$$eval(".opt-reach", r => r.map(x => x.textContent));
+  check("optimizer: every stat says how high it can go", reach.length === 6 && reach.every(t => /^up to \d+$/.test(t)) && +reach[0].replace(/\D/g, "") >= Math.min(200, bare + 20), reach.join(" | "));
+  await p.fill("#opt-min-" + firstStat, "0"); await p.click("#opt-go"); await p.waitForSelector(".opt-build");
   await p.waitForTimeout(800); // let the results and toast finish fading in (axe flaked mid-transition)
   v = await axe(p); check("optimizer passes axe", !v.length, v.join(", "));
   await p.click('[data-opt-equip="0"]'); await idle(p);
@@ -1039,6 +1054,19 @@ await section("Loadouts", async () => {
   const optSaved = await p.evaluate(() => JSON.parse(localStorage.getItem("rallyflag_locker_loadouts:demo")).slice(-1)[0]);
   check("optimizer: Save as loadout stores the 5 pieces", optSaved.items.length === 5 && /^Optimized /.test(optSaved.name) && (await p.evaluate(() => JSON.parse(localStorage.getItem("rallyflag_locker_loadouts:demo")).length)) === before + 1);
   await p.click('[data-lo-del="' + optSaved.id + '"]');
+  // Real path: Equip with stat mods sends them to Bungie, one per piece.
+  const STAT_MODS = new Set([4183296050, 1180408010, 4204488676, 1435557120, 2724608735, 4287799666, 1703647492, 2532323436, 1237786518, 4021790309, 350061697, 2639422088]);
+  const rp = await open({ real: true, hash: "#loadouts" });
+  await rp.waitForSelector("#opt-go");
+  await rp.click("#opt-go"); await rp.waitForSelector(".opt-build");
+  const rBare = await rp.$$eval(".opt-build .opt-stat:first-child", t => Math.max(...t.map(x => +x.textContent.replace(/\D/g, ""))));
+  await rp.fill("#opt-min-" + firstStat, String(Math.min(200, rBare + 20))); await rp.click("#opt-go"); await rp.waitForSelector(".opt-build");
+  const want = (await rp.textContent(".opt-build:first-child .opt-mods")).match(/\+\d+( ×\d)?/g).reduce((n, m) => n + (+(m.split("×")[1] || 1)), 0);
+  rp.calls.length = 0;
+  await rp.click('[data-opt-equip="0"]'); await idle(rp);
+  const put = rp.calls.filter(c => c.ep === "InsertSocketPlugFree" && STAT_MODS.has(+c.body.plug.plugItemHash));
+  check("optimizer: Equip puts the set's stat mods in, on different pieces", put.length >= want && new Set(put.map(c => c.body.itemId)).size === put.length && /Equipped the optimized armor/.test(await toastText(rp)), want + " wanted, " + put.length + " sent; " + await toastText(rp));
+  await rp.context_.close();
   await p.click('[data-lo-pick="r-' + id + '"]');
   const del = p.locator("[data-lo-del]").first(); await del.click();
   check("loadouts: one tap deletes, with Undo in the toast", await p.locator('[data-lo-pick^="r-"]').count() === 0 && /^Deleted /.test(await p.textContent("#locker-toast")) && await p.isVisible("#locker-toast .toast-action"));
