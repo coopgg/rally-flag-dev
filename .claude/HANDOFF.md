@@ -341,6 +341,13 @@ Next promotion range starts at `ed12986`. Before promoting, run `SITE_ROOT=<prod
     readers and in the tooltip). Test: locker-check "Master surges". Promoted: dev 1c6e84a..9741af6 → prod d5ef04d
     (index.html only, clean; prod 27/27). Next promotion starts from 9741af6.
 
+167. **Distortions' Up next tiles match Home's** (owner, 2026-12-14: "make
+    the Up next tiles on Distortions match too"). Same parts as Home's
+    feature tiles: label line (the armor set, 13px dim) over the name
+    (Oswald 19px), Home's lighter scrim, 110px tall, 170px grid minimum.
+    The time is a corner badge (mono, like the surge icons). Phones: two
+    columns, the next hour takes the full row (odd count, like Home).
+
 ## Rescan items (all done and live)
 
 5. Done — see table above.
