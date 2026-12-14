@@ -2117,7 +2117,7 @@
     return '<div class="ab">' + side + '<div class="ab-main">' + main + "</div></div>";
   }
   function builderHtml(){
-    const mode = '<div class="ab-chips ab-mode" role="group" aria-label="Builder"><button type="button" class="chip" data-ab-mode="find" aria-pressed="' + (opt.mode !== "similar") + '">Best armor for your stats</button>' +
+    const mode = '<div class="ab-chips ab-mode" role="group" aria-label="Builder"><button type="button" class="chip" data-ab-mode="find" aria-pressed="' + (opt.mode !== "similar") + '">Find a build</button>' +
       '<button type="button" class="chip" data-ab-mode="similar" aria-pressed="' + (opt.mode === "similar") + '">Similar armor</button></div>';
     return mode + (opt.mode === "similar" ? similarHtml() : findHtml());
   }
