@@ -394,6 +394,25 @@ Next promotion range starts at `ed12986`. Before promoting, run `SITE_ROOT=<prod
     tuning mods), several set bonuses at once with perk names, a fragment
     picker by element, armor filters (legacy, blues, sunset).
 
+170. **Armor builder: its own Locker tab** (owner, 2026-12-14: "I want
+    someone who knows how to use d2armorpicker to come into our site and
+    feel like they can build craft just as easily"; chose an own tab).
+    `locker.html#builder` (tab "Builder", menu "Armor builder" under
+    Locker in Loadouts). Settings left (`.ab-side`: character, one stat
+    a row with "up to N", Exotic, set bonus, stat mods, masterwork,
+    fragments, Always use / Leave out chips, Find the best armor),
+    results right (`.ab-main`): a sortable table (`table.ab-table`, each
+    stat and Total header sorts; rows: piece icons with the Exotic gold,
+    six stats, total, stat mods as "+20" per stat), 25 a page with Show
+    more, top 200 kept (`OPT_KEEP`). A row's chevron opens its pieces
+    (tap one for Always use / Leave out), mods, Equip and Save; the best
+    set opens after a search and focus goes to its Equip. Stacks at
+    1000px; at 700px rows become cards. Light mode darkens Bungie's
+    white stat icons (`.stat-ico`). The old optimizer card on Loadouts
+    is gone. Tests: locker-check Builder section (and Design). Still to
+    do from the D2AP comparison: tuning mods, several set bonuses with
+    perk names, fragment picker by element, armor filters.
+
 ## Rescan items (all done and live)
 
 5. Done — see table above.

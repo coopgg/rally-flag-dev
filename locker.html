@@ -184,9 +184,10 @@
   .view-tab[aria-selected="true"]{ color:var(--accent-text); border-bottom-color:var(--accent); }
   .view-tab span{ font-family:var(--font-sans); font-weight:500; font-size:13px; letter-spacing:0; color:var(--text-dim); margin-left:4px; }
   .view-tab{ white-space:nowrap; }
-  /* Four tabs fit a 360px phone on one line. */
+  /* Five tabs: on a phone the row scrolls sideways on its own (the page never does). */
   @media (max-width:640px){
-    .view-tabs{ gap:0; }
+    .view-tabs{ gap:0; overflow-x:auto; scrollbar-width:none; }
+    .view-tabs::-webkit-scrollbar{ display:none; }
     .view-tab{ font-size:13.5px; letter-spacing:0.02em; padding:10px 6px; }
     .view-tab span{ font-size:12px; margin-left:3px; }
   }
@@ -597,10 +598,6 @@
   .farm-note{ font-size:13px; color:var(--text-dim); }
   #junk-row{ margin-top:8px; }
   /* Armor optimizer (Loadouts tab) */
-  .opt-form{ display:flex; flex-direction:column; gap:10px; max-width:900px; }
-  .opt-row{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-  .opt-label{ font-size:13px; color:var(--text-dim); min-width:64px; }
-  .opt-row select{ max-width:260px; }
   /* Six stats: 3 × 2 (2 × 3 on phones), every box the same width. */
   .opt-mins{ display:grid; grid-template-columns:repeat(3, minmax(0, 190px)); gap:8px 16px; }
   @media (max-width:640px){ .opt-mins{ grid-template-columns:repeat(2, minmax(0, 1fr)); } }
@@ -612,20 +609,86 @@
   .opt-check{ display:inline-flex; align-items:center; gap:6px; font-size:13px; color:var(--text-dim); min-height:32px; }
   .opt-min{ flex-wrap:wrap; }
   .opt-reach{ flex-basis:100%; min-height:15px; line-height:15px; text-align:right; font-size:12px; color:var(--text-dim); font-variant-numeric:tabular-nums; }
-  .opt-mods{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; margin:0; font-size:13px; }
-  .opt-results{ list-style:none; margin:12px 0 0; padding:0; display:flex; flex-direction:column; gap:8px; max-width:900px; }
-  .opt-build{ display:flex; flex-direction:column; gap:8px; padding:10px 12px; border:1px solid var(--panel-border); border-radius:10px; background:var(--panel); }
-  .opt-stats{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; font-variant-numeric:tabular-nums; font-size:14px; font-weight:600; }
-  .opt-stat{ display:inline-flex; align-items:center; gap:4px; }
-  .opt-stat img{ width:16px; height:16px; }
-  .opt-stat.over{ color:var(--text-dim); }
-  .opt-total{ margin-left:auto; color:var(--accent-text); }
   .opt-pieces{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 160px), 1fr)); gap:6px; }
   .opt-piece{ display:flex; align-items:center; gap:8px; min-width:0; font:inherit; font-size:13px; text-align:left; color:inherit; background:none; border:1px solid transparent; border-radius:8px; padding:4px; margin:-4px; cursor:pointer; }
   .opt-piece:hover, .opt-piece[aria-expanded="true"]{ border-color:var(--panel-border); background:color-mix(in srgb, var(--text) 5%, transparent); }
   .opt-piece-menu{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:8px 10px; border-radius:8px; background:color-mix(in srgb, var(--text) 5%, transparent); font-size:13px; }
   .opt-piece-menu > span{ flex:1 1 100%; }
   .opt-pin{ display:inline-flex; align-items:center; gap:8px; }
+  /* ---------- Builder tab: settings left, results table right ---------- */
+  .ab-view{ padding-top:16px; }
+  .ab{ display:grid; grid-template-columns:minmax(300px, 340px) minmax(0, 1fr); gap:20px; align-items:start; }
+  .ab-side{ display:flex; flex-direction:column; gap:14px; padding:16px; }
+  .ab-field{ display:flex; flex-direction:column; gap:6px; }
+  .ab-label{ font-size:13px; font-weight:600; color:var(--text-dim); }
+  .ab-chips{ display:flex; flex-wrap:wrap; gap:6px; }
+  .ab-side select{ max-width:100%; }
+  /* One stat a row, like D2ArmorPicker's list: name, the target, how high it can go. */
+  .ab-side .opt-mins{ grid-template-columns:1fr; gap:6px; }
+  .ab-side .opt-min{ flex-wrap:nowrap; }
+  .ab-side .opt-reach{ flex:0 0 62px; text-align:right; }
+  /* Bungie's stat icons are white: dark ones on light backgrounds. */
+  [data-mode="light"] .ab-view .stat-ico{ filter:brightness(0); opacity:0.7; }
+  .ab-checks{ gap:2px; }
+  .ab-go{ display:flex; flex-direction:column; align-items:stretch; gap:6px; }
+  .ab-find{ width:100%; justify-content:center; }
+  .ab-main{ min-width:0; }
+  .ab-empty{ margin:6px 0 0; max-width:60ch; font-size:14px; }
+  .ab-head{ display:flex; align-items:baseline; flex-wrap:wrap; gap:6px 12px; margin:2px 0 8px; font-size:13px; }
+  .ab-count{ font-family:'Oswald', sans-serif; font-weight:600; font-size:18px; margin:0; color:var(--text); }
+  .ab-table{ width:100%; border-collapse:separate; border-spacing:0; font-variant-numeric:tabular-nums; font-size:14px; }
+  .ab-table th{ font-size:12px; font-weight:600; color:var(--text-dim); text-align:right; padding:0 6px 6px; white-space:nowrap; border-bottom:1px solid var(--panel-border); }
+  .ab-table th.ab-armor{ text-align:left; }
+  .ab-sort{ display:inline-flex; align-items:center; justify-content:flex-end; gap:4px; min-height:28px; min-width:28px; padding:2px 6px; border:1px solid transparent; border-radius:6px; background:none; color:inherit; font:inherit; cursor:pointer; }
+  .ab-sort:hover{ color:var(--text); border-color:var(--panel-border); }
+  .ab-sort[aria-pressed="true"]{ color:var(--accent-text); border-color:color-mix(in srgb, var(--accent) 45%, var(--edge)); }
+  .ab-sort img{ width:16px; height:16px; }
+  .ab-table td{ padding:6px; text-align:right; border-bottom:1px solid var(--panel-border); vertical-align:middle; }
+  .ab-table tr.ab-row:hover td{ background:color-mix(in srgb, var(--text) 4%, transparent); }
+  .ab-table tr.open td{ border-bottom-color:transparent; background:color-mix(in srgb, var(--text) 5%, transparent); }
+  .ab-table td.ab-armor{ text-align:left; }
+  .ab-icons{ display:inline-flex; gap:3px; }
+  .ab-icons img{ width:32px; height:32px; border:1px solid var(--panel-border); background:#1a1f2b; display:block; }
+  .ab-icons img.tier-6{ border-color:var(--tier-6); box-shadow:0 0 0 1px var(--tier-6); }
+  .ab-icons img.tier-5{ border-color:var(--tier-5); }
+  .ab-table td.ab-stat{ font-weight:600; }
+  .ab-table td.ab-stat.over{ color:var(--text-dim); }
+  .ab-table td.sorted{ color:var(--accent-text); }
+  .ab-table td.ab-total{ font-weight:700; }
+  .ab-cell-label{ display:none; }
+  .ab-mods .ab-modlist{ display:inline-flex; flex-wrap:wrap; justify-content:flex-end; gap:2px 8px; font-size:13px; }
+  .ab-mod{ display:inline-flex; align-items:center; gap:2px; white-space:nowrap; }
+  .ab-mod img{ width:14px; height:14px; }
+  .ab-more{ width:36px; }
+  .ab-open{ display:inline-grid; place-items:center; width:32px; height:32px; border-radius:8px; border:1px solid var(--panel-border); background:none; color:var(--text); cursor:pointer; }
+  .ab-open svg{ transition:transform 0.15s ease; }
+  .ab-open[aria-expanded="true"] svg{ transform:rotate(180deg); }
+  .ab-detail td{ text-align:left; padding:4px 10px 14px; background:color-mix(in srgb, var(--text) 5%, transparent); }
+  .ab-detail .opt-pieces{ margin:4px 0 10px; }
+  .ab-detail .opt-piece-menu{ margin-bottom:10px; }
+  .opt-mods-line{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; margin:0 0 10px; font-size:13px; }
+  .ab-pager{ display:flex; justify-content:center; margin-top:12px; }
+  /* Narrower: settings above results; each result row becomes a small card. */
+  @media (max-width:1000px){
+    .ab{ grid-template-columns:1fr; }
+    .ab-side .opt-mins{ grid-template-columns:repeat(3, minmax(0, 1fr)); column-gap:18px; }
+  }
+  @media (max-width:700px){
+    .ab-side .opt-mins{ grid-template-columns:1fr; }
+    .ab-table thead{ display:none; }
+    .ab-table, .ab-table tbody{ display:block; }
+    .ab-table tr.ab-row{ display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)) auto; gap:6px 4px; padding:10px 0; border-bottom:1px solid var(--panel-border); }
+    .ab-table tr.ab-row td{ border:0; padding:0; background:none; }
+    .ab-table td.ab-armor{ grid-column:1 / 7; }
+    .ab-table td.ab-more{ grid-column:7; grid-row:1; }
+    .ab-table td.ab-stat{ grid-row:2; text-align:left; display:flex; align-items:center; gap:3px; }
+    .ab-table td.ab-total{ grid-row:3; grid-column:1 / 4; text-align:left; }
+    .ab-table td.ab-mods{ grid-row:3; grid-column:4 / 8; }
+    .ab-cell-label{ display:inline-flex; align-items:center; margin-right:4px; }
+    .ab-table tr.ab-row:hover td{ background:none; }
+    .ab-table tr.ab-detail{ display:block; }
+    .ab-table tr.ab-detail td{ display:block; padding:4px 0 14px; background:none; border-bottom:1px solid var(--panel-border); }
+  }
   .opt-piece img{ width:36px; height:36px; flex:none; border:1px solid var(--panel-border); background:#1a1f2b; }
   .opt-piece > span{ display:flex; flex-direction:column; min-width:0; }
   .opt-piece b{ font-weight:600; overflow-wrap:anywhere; }
@@ -989,6 +1052,7 @@
     <div class="view-tabs" role="tablist" aria-label="Locker views">
       <button class="view-tab" type="button" role="tab" id="tab-gear" aria-controls="view-gear" aria-selected="true">Gear</button>
       <button class="view-tab" type="button" role="tab" id="tab-loadouts" aria-controls="view-loadouts" aria-selected="false" tabindex="-1">Loadouts <span id="lo-count"></span></button>
+      <button class="view-tab" type="button" role="tab" id="tab-builder" aria-controls="view-builder" aria-selected="false" tabindex="-1">Builder</button>
       <button class="view-tab" type="button" role="tab" id="tab-sets" aria-controls="view-sets" aria-selected="false" tabindex="-1">Armor Sets <span id="sets-count"></span></button>
       <button class="view-tab" type="button" role="tab" id="tab-godrolls" aria-controls="view-godrolls" aria-selected="false" tabindex="-1">God Rolls <span id="godrolls-count"></span></button>
     </div>
@@ -1049,6 +1113,8 @@
     </div>
 
     <div id="view-loadouts" class="lo-view" role="tabpanel" aria-labelledby="tab-loadouts" hidden></div>
+
+    <div id="view-builder" class="ab-view" role="tabpanel" aria-labelledby="tab-builder" hidden></div>
 
     <div id="view-sets" role="tabpanel" aria-labelledby="tab-sets" hidden>
       <p class="sets-intro" id="sets-hint"></p>

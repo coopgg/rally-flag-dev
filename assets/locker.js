@@ -219,8 +219,8 @@
     saveTags();
     tagsChanged();
   }
-  // Which view is open: gear (default), loadouts (#loadouts) or armor sets (#sets).
-  const VIEWS = ["gear", "loadouts", "sets", "godrolls"];
+  // Which view is open: gear (default), loadouts (#loadouts), the armor builder (#builder), armor sets (#sets) or God Rolls (#godrolls).
+  const VIEWS = ["gear", "loadouts", "builder", "sets", "godrolls"];
   function showView(name, focus){
     if (!VIEWS.includes(name)) name = "gear";
     for (const v of VIEWS){
@@ -230,6 +230,7 @@
     }
     $("locker-search").parentElement.hidden = name !== "gear"; // search is for gear
     if (name === "loadouts" && DB) renderLoadouts();
+    if (name === "builder" && DB) renderBuilder();
     if (focus) $("tab-" + name).focus();
     history.replaceState(null, "", location.pathname + location.search + (name === "gear" ? "" : "#" + name));
   }
@@ -653,6 +654,7 @@
     renderJunk();
     renderLoadoutCount();
     if (loadoutsShown()) renderLoadouts();
+    if (builderShown()) renderBuilder();
   }
 
   // ---------------- junk cleanup ----------------
@@ -804,7 +806,7 @@
     if (tagsMoved) writeTagState(merged.tags || {});
     writeSyncMeta({ version, deleted: merged.deleted, dirty });
     if (tagsMoved) render(); // tiles, filters and junk counts show tags
-    else if (changed){ renderLoadoutCount(); if (loadoutsShown()) renderLoadouts(); }
+    else if (changed){ renderLoadoutCount(); if (loadoutsShown()) renderLoadouts(); if (builderShown()) renderBuilder(); }
   }
   async function pullLoadouts(){
     if (!syncOn() || syncBusy) return;
@@ -903,6 +905,7 @@
     SHARES.asked = true;
     try { SHARES.count = (await syncFetch("GET", null, "shares")).data.count || 0; } catch (e){ SHARES.count = null; return; }
     if (loadoutsShown()) renderLoadouts();
+    if (builderShown()) renderBuilder();
   }
   async function deleteShares(){
     const { data } = await syncFetch("DELETE", null, "shares");
@@ -1767,7 +1770,7 @@
   // tools/build-optimizer-data.py from Bungie's full item definitions.
   // Stat mods: +10 for 3 energy, +5 for 1. Masterwork: each level adds 1 to
   // the piece's 3 lowest stats ("Upgrade Armor", up to 5).
-  const OPT_MAX = 200, OPT_KEEP = 10, OPT_MW = 5;
+  const OPT_MAX = 200, OPT_KEEP = 200, OPT_MW = 5;
   const OD = window.RallyFlagOptimizerData || { statMods: {}, mwLevels: [], fragments: {} };
   const STAT_MOD = OD.statMods, FRAGMENT = OD.fragments;
   const MOD_FOR = {};
@@ -1775,7 +1778,7 @@
   const MW_LEVEL = new Map();
   OD.mwLevels.forEach((hs, lv) => hs.forEach(h => MW_LEVEL.set(h, lv)));
   // lock: armor bucket -> the piece every set must use; skip: pieces no set may use; menu: the open piece ("build:id").
-  const opt = { charId: null, exotic: "any", set: "", setN: 2, mins: {}, mods: 5, mw: true, frags: true, lock: {}, skip: [], menu: "", results: null, reach: null, running: false, note: "" };
+  const opt = { charId: null, exotic: "any", set: "", setN: 2, mins: {}, mods: 5, mw: true, frags: true, lock: {}, skip: [], menu: "", sort: "total", shown: 25, open: "", results: null, reach: null, running: false, note: "" };
   const armorBuckets = () => BUCKETS.filter(b => b.kind === "armor").map(b => b.hash);
   const statVec = i => ARMOR_STATS.map(h => (i.stats[h] || {}).value || 0);
   function optPool(cls){
@@ -1906,68 +1909,120 @@
     for (const [x, h] of want) if (plugsOf(x.i.id)[x.k] !== h) await setSockets(x.i.id, charId, { [x.k]: h }, failed, true);
     return { failed, unplaced: left.length };
   }
-  // "Weapons +10 ×2, Class +5"
-  function modSummary(list){
-    const c = new Map();
-    for (const h of list){ const [st, v] = STAT_MOD[h]; const key = (DB.stats[st] || "") + " +" + v; c.set(key, (c.get(key) || 0) + 1); }
-    return esc([...c].map(([k, n]) => k + (n > 1 ? " ×" + n : "")).join(", "));
+  // ---------------- the Builder tab (#builder): settings left, results right ----------------
+  // Laid out for people who know D2ArmorPicker: stat targets with how high
+  // each can go, then a sortable table, one row per armor set with its
+  // stats, total and the stat mods it uses; a row opens to its pieces,
+  // Equip and Save. Tapping a piece there always uses it or leaves it out.
+  const OPT_PAGE = 25;
+  const statName = h => DB.stats[h] || "";
+  const statIconHtml = (h, size = 16) => (DB.statIcons || {})[h] ? '<img class="stat-ico" src="' + esc(img(DB.statIcons[h])) + '" alt="" width="' + size + '" height="' + size + '">' : "";
+  // A set's stat mods as what they add per stat ("+20"), with every mod in the tooltip.
+  function modCells(list){
+    const per = ARMOR_STATS.map(() => [0, 0]);
+    for (const h of list){ const [st, v] = STAT_MOD[h]; const k = ARMOR_STATS.indexOf(st); per[k][0] += v; per[k][1]++; }
+    return per.map((x, k) => x[0] ? '<span class="ab-mod" title="' + esc(statName(ARMOR_STATS[k]) + ": " + x[1] + " mod" + (x[1] > 1 ? "s" : "")) + '">' + statIconHtml(ARMOR_STATS[k], 14) +
+      '<span class="sr-only">' + esc(statName(ARMOR_STATS[k])) + " </span>+" + x[0] + "</span>" : "").join("");
   }
-  function optimizerHtml(){
+  const buildKey = b => b.picks.map(c => c.i.id).join("-");
+  function sortedBuilds(){
+    const list = opt.results ? opt.results.builds.slice() : [];
+    const by = opt.sort, val = b => by === "total" ? b.score : b.totals[by];
+    return list.sort((a, b) => val(b) - val(a) || b.score - a.score || b.here - a.here);
+  }
+  function builderHtml(){
     if (!opt.charId || !ownerOf(opt.charId)) opt.charId = (OWNERS.slice().sort((a, b) => b.played - a.played)[0] || {}).id;
     const o = ownerOf(opt.charId);
     if (!o) return "";
     const pool = optPool(o.cls);
     const exos = [...new Map(pool.filter(i => i.def.r === 6).map(i => [String(i.hash), i.def.n])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
     const sets = [...new Map(pool.filter(i => i.set).map(i => [String(i.set.hash), (i.set.ours && i.set.ours.name) || i.set.name])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
-    const statIcon = h => (DB.statIcons || {})[h] ? '<img src="' + esc(img(DB.statIcons[h])) + '" alt="" width="16" height="16">' : "";
-    const results = opt.results ? (opt.results.builds.length ? '<ol class="opt-results">' + opt.results.builds.map((b, k) =>
-      '<li class="opt-build"><div class="opt-stats">' + b.totals.map((v, s) => '<span class="opt-stat' + (v > OPT_MAX ? " over" : "") + '" title="' + esc(DB.stats[ARMOR_STATS[s]] || "") + '">' + statIcon(ARMOR_STATS[s]) + '<span class="sr-only">' + esc(DB.stats[ARMOR_STATS[s]] || "") + " </span>" + v + "</span>").join("") +
-        '<span class="opt-total">Total ' + b.score + "</span></div>" +
-        '<div class="opt-pieces">' + b.picks.map(c => { const key = k + ":" + c.i.id;
-          return '<button type="button" class="opt-piece ' + tierClass(c.i.def) + '" data-opt-piece="' + key + '" aria-expanded="' + (opt.menu === key) + '"><img src="' + esc(img(iconOf(c.i))) + '" alt="" width="36" height="36" loading="lazy"><span><b>' + esc(c.i.def.n) + (c.exo ? '<span class="sr-only"> (Exotic)</span>' : "") + "</b><small>" + esc(ownerLabel(c.i.owner)) + (c.i.equipped ? ", equipped" : "") + (c.locked ? ", always used" : "") + (c.mwNeed ? ", masterwork it" : "") + "</small></span></button>"; }).join("") + "</div>" +
-        (opt.menu.startsWith(k + ":") ? pieceMenu(b.picks.find(c => k + ":" + c.i.id === opt.menu)) : "") +
-        (b.mods.length ? '<p class="opt-mods"><span class="opt-label">Stat mods</span>' + modSummary(b.mods) + "</p>" : "") +
-        '<div class="act-row"><button type="button" class="act-btn" data-opt-equip="' + k + '">Equip on your ' + esc(o.name) + '<span class="sr-only"> (build ' + (k + 1) + ")</span></button>" +
-        '<button type="button" class="act-btn" data-opt-save="' + k + '">Save as loadout<span class="sr-only"> (build ' + (k + 1) + ")</span></button></div></li>").join("") + "</ol>"
-      : '<p class="muted">No armor set meets those minimums. Lower one and try again.</p>') : "";
-    // Tapping a piece in a result: always use it, or leave it out, and search again.
-    function pieceMenu(c){
-      if (!c) return "";
+    const byId = id => ITEMS.find(i => i.id === id);
+    const locks = armorBuckets().filter(b => opt.lock[b] && byId(opt.lock[b])), skips = opt.skip.filter(byId);
+    const pins = (locks.length ? '<div class="ab-field"><span class="ab-label">Always use</span><div class="ab-chips">' + locks.map(b => '<button type="button" class="chip opt-pin" data-opt-unlock="' + b + '"><span>' + esc(byId(opt.lock[b]).def.n) + '</span><span aria-hidden="true">×</span><span class="sr-only"> (stop always using it)</span></button>').join("") + "</div></div>" : "") +
+      (skips.length ? '<div class="ab-field"><span class="ab-label">Leave out</span><div class="ab-chips">' + skips.map(id => '<button type="button" class="chip opt-pin" data-opt-unskip="' + id + '"><span>' + esc(byId(id).def.n) + '</span><span aria-hidden="true">×</span><span class="sr-only"> (use it again)</span></button>').join("") + "</div></div>" : "");
+    const fr = fragmentStats(o.id), frText = fr.v.map((v, k) => v ? statName(ARMOR_STATS[k]) + " " + (v > 0 ? "+" : "−") + Math.abs(v) : "").filter(Boolean).join(", ");
+    // After a search, how high each stat can go (a line kept for every stat so the grid stays even).
+    const reach = h => { const v = opt.reach && opt.reach[ARMOR_STATS.indexOf(h)]; return '<small class="opt-reach">' + (opt.reach && v != null ? "up to " + v : "") + "</small>"; };
+    const side = '<div class="ab-side panel-card">' +
+      '<div class="ab-field"><span class="ab-label" id="ab-for">For</span><div class="ab-chips" role="group" aria-labelledby="ab-for">' + OWNERS.map(x => '<button type="button" class="chip" data-opt-char="' + x.id + '" aria-pressed="' + (x.id === opt.charId) + '">' + esc(x.name) + "</button>").join("") + "</div></div>" +
+      '<div class="ab-field"><span class="ab-label" id="ab-stats">Stats you need</span><div class="opt-mins" role="group" aria-labelledby="ab-stats">' + ARMOR_STATS.map(h => '<label class="opt-min">' + statIconHtml(h) + "<span>" + esc(statName(h)) + '</span><input type="number" inputmode="numeric" min="0" max="200" step="5" id="opt-min-' + h + '" value="' + (opt.mins[h] || 0) + '" data-opt-min="' + h + '" aria-label="' + esc(statName(h)) + ' at least">' + reach(h) + "</label>").join("") + "</div></div>" +
+      '<div class="ab-field"><label class="ab-label" for="opt-exotic">Exotic</label><select class="chip chip-select" id="opt-exotic"><option value="any">Any (or none)</option><option value="none">No Exotic</option>' +
+        exos.map(([h, n]) => '<option value="' + h + '"' + (opt.exotic === h ? " selected" : "") + ">" + esc(n) + "</option>").join("") + "</select></div>" +
+      '<div class="ab-field"><label class="ab-label" for="opt-set">Set bonus</label><div class="ab-chips"><select class="chip chip-select" id="opt-set"><option value="">Any</option>' + sets.map(([h, n]) => '<option value="' + h + '"' + (opt.set === h ? " selected" : "") + ">" + esc(n) + "</option>").join("") + "</select>" +
+        '<select class="chip chip-select" id="opt-setn" aria-label="Pieces of that set"' + (opt.set ? "" : " disabled") + '><option value="2"' + (opt.setN === 2 ? " selected" : "") + '>2-piece</option><option value="4"' + (opt.setN === 4 ? " selected" : "") + ">4-piece</option></select></div></div>" +
+      '<div class="ab-field"><label class="ab-label" for="opt-mods">Stat mods</label><select class="chip chip-select" id="opt-mods">' +
+        [0, 1, 2, 3, 4, 5].map(k => '<option value="' + k + '"' + (opt.mods === k ? " selected" : "") + ">" + (k ? "Up to " + k : "None") + "</option>").join("") + "</select></div>" +
+      '<div class="ab-field ab-checks"><label class="opt-check"><input type="checkbox" id="opt-mw"' + (opt.mw ? " checked" : "") + "> Count armor as masterworked</label>" +
+        (frText ? '<label class="opt-check"><input type="checkbox" id="opt-frags"' + (opt.frags ? " checked" : "") + "> Count your fragments (" + esc(frText) + ")</label>" : "") + "</div>" +
+      pins +
+      '<div class="ab-go"><button type="button" class="locker-btn ab-find" id="opt-go"' + (opt.running ? ' aria-disabled="true"' : "") + ">" + (opt.running ? "Searching…" : "Find the best armor") + "</button>" +
+        '<span class="muted opt-note" role="status">' + (opt.results ? esc(opt.results.note) : "") + "</span></div>" +
+      "</div>";
+    return '<div class="ab">' + side + '<div class="ab-main">' + resultsHtml(o) + "</div></div>";
+  }
+  function resultsHtml(o){
+    if (!opt.results) return '<p class="muted ab-empty">Set the stats you need and press Find the best armor. Results come from every armor piece your ' + esc(o.name) + " can wear, in the vault or on any character.</p>";
+    const all = sortedBuilds();
+    if (!all.length) return '<p class="muted ab-empty">No armor set meets those minimums. Lower one and try again.</p>';
+    const shown = all.slice(0, opt.shown);
+    const head = (key, label, inner) => '<th scope="col" aria-sort="' + (opt.sort === key ? "descending" : "none") + '"><button type="button" class="ab-sort" data-opt-sort="' + key + '"' + (opt.sort === key ? ' aria-pressed="true"' : ' aria-pressed="false"') + ">" + inner + '<span class="sr-only">' + esc(label) + ", sort</span></button></th>";
+    const rows = shown.map((b, k) => {
+      const key = buildKey(b), open = opt.open === key;
+      return '<tr class="ab-row' + (open ? " open" : "") + '">' +
+        '<td class="ab-armor"><span class="ab-icons">' + b.picks.map(c => '<img class="' + tierClass(c.i.def) + '" data-id="' + c.i.id + '" src="' + esc(img(iconOf(c.i))) + '" alt="' + esc(c.i.def.n) + (c.exo ? " (Exotic)" : "") + '" width="32" height="32" loading="lazy">').join("") + "</span></td>" +
+        b.totals.map((v, s) => '<td class="ab-stat' + (v > OPT_MAX ? " over" : "") + (opt.sort === s ? " sorted" : "") + '"><span class="ab-cell-label">' + statIconHtml(ARMOR_STATS[s], 14) + '<span class="sr-only">' + esc(statName(ARMOR_STATS[s])) + " </span></span>" + v + "</td>").join("") +
+        '<td class="ab-total' + (opt.sort === "total" ? " sorted" : "") + '"><span class="ab-cell-label">Total</span>' + b.score + "</td>" +
+        '<td class="ab-mods">' + (b.mods.length ? '<span class="ab-modlist">' + modCells(b.mods) + "</span>" : '<span class="muted">None</span>') + "</td>" +
+        '<td class="ab-more"><button type="button" class="ab-open" data-opt-open="' + key + '" aria-expanded="' + open + '" aria-label="Set ' + (k + 1) + ": pieces, Equip and Save" + '">' +
+          '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></td></tr>' +
+        (open ? '<tr class="ab-detail"><td colspan="10">' + detailHtml(b, k, o) + "</td></tr>" : "");
+    }).join("");
+    return '<div class="ab-head"><h2 class="ab-count">' + (all.length >= OPT_KEEP ? "Top " + OPT_KEEP + " armor sets" : all.length + " armor set" + (all.length === 1 ? "" : "s")) + "</h2>" +
+        '<span class="muted">Best ' + (opt.sort === "total" ? "stat total" : esc(statName(ARMOR_STATS[opt.sort]))) + " first</span></div>" +
+      '<table class="ab-table"><thead><tr><th scope="col" class="ab-armor">Armor</th>' +
+        ARMOR_STATS.map((h, s) => head(s, statName(h), statIconHtml(h))).join("") + head("total", "Total", "Total") +
+        '<th scope="col">Stat mods</th><th scope="col"><span class="sr-only">Open</span></th></tr></thead><tbody>' + rows + "</tbody></table>" +
+      (all.length > opt.shown ? '<div class="ab-pager"><button type="button" class="act-btn" id="opt-more">Show ' + Math.min(OPT_PAGE, all.length - opt.shown) + " more</button></div>" : "");
+  }
+  // A set opened: its pieces (tap one to always use it or leave it out), its mods, Equip and Save.
+  function detailHtml(b, k, o){
+    const menu = c => {
+      const key = buildKey(b) + ":" + c.i.id;
+      if (opt.menu !== key) return "";
       return '<div class="opt-piece-menu"><span><b>' + esc(c.i.def.n) + "</b></span>" +
         (c.locked ? '<button type="button" class="act-btn" data-opt-unlock="' + c.i.def.b + '">Stop always using it</button>'
           : '<button type="button" class="act-btn" data-opt-lock="' + c.i.id + '">Always use it</button>') +
         '<button type="button" class="act-btn" data-opt-skip="' + c.i.id + '">Leave it out</button></div>';
-    }
-    // The pieces pinned or left out, each with a way to undo it.
-    const byId = id => ITEMS.find(i => i.id === id);
-    const locks = armorBuckets().filter(b => opt.lock[b] && byId(opt.lock[b])), skips = opt.skip.filter(byId);
-    const pins = (locks.length ? '<div class="opt-row" role="group" aria-label="Always used"><span class="opt-label">Always use</span>' + locks.map(b => '<button type="button" class="chip opt-pin" data-opt-unlock="' + b + '"><span>' + esc(byId(opt.lock[b]).def.n) + '</span><span aria-hidden="true">×</span><span class="sr-only"> (stop always using it)</span></button>').join("") + "</div>" : "") +
-      (skips.length ? '<div class="opt-row" role="group" aria-label="Left out"><span class="opt-label">Leave out</span>' + skips.map(id => '<button type="button" class="chip opt-pin" data-opt-unskip="' + id + '"><span>' + esc(byId(id).def.n) + '</span><span aria-hidden="true">×</span><span class="sr-only"> (use it again)</span></button>').join("") + "</div>" : "");
-    const fr = fragmentStats(o.id), frText = fr.v.map((v, k) => v ? (DB.stats[ARMOR_STATS[k]] || "") + " " + (v > 0 ? "+" : "−") + Math.abs(v) : "").filter(Boolean).join(", ");
-    // After a search, how high each stat can go (a line kept for every stat so the grid stays even).
-    const reach = h => { const v = opt.reach && opt.reach[ARMOR_STATS.indexOf(h)]; return opt.reach ? '<small class="opt-reach">' + (v != null ? "up to " + v : "") + "</small>" : ""; };
-    return '<section class="lo-section" aria-labelledby="lo-h-opt"><h2 class="dlg-label" id="lo-h-opt">Armor optimizer</h2>' +
-      '<p class="muted lo-help">The best armor for a character from everything you own: set the stats you need, pick an Exotic or set bonus if you want one, and get the 10 sets with the highest stat total. Tap a piece to always use it or leave it out. Equip puts the stat mods in too.</p>' +
-      '<div class="opt-form">' +
-        '<div class="opt-row" role="group" aria-label="For"><span class="opt-label">For</span>' + OWNERS.map(x => '<button type="button" class="chip" data-opt-char="' + x.id + '" aria-pressed="' + (x.id === opt.charId) + '">' + esc(x.name) + "</button>").join("") + "</div>" +
-        '<div class="opt-row"><label class="opt-label" for="opt-exotic">Exotic</label><select class="chip chip-select" id="opt-exotic"><option value="any">Any (or none)</option><option value="none">No Exotic</option>' +
-          exos.map(([h, n]) => '<option value="' + h + '"' + (opt.exotic === h ? " selected" : "") + ">" + esc(n) + "</option>").join("") + "</select></div>" +
-        '<div class="opt-row"><label class="opt-label" for="opt-set">Set bonus</label><select class="chip chip-select" id="opt-set"><option value="">Any</option>' + sets.map(([h, n]) => '<option value="' + h + '"' + (opt.set === h ? " selected" : "") + ">" + esc(n) + "</option>").join("") + "</select>" +
-          '<select class="chip chip-select" id="opt-setn" aria-label="Pieces of that set"' + (opt.set ? "" : " disabled") + '><option value="2"' + (opt.setN === 2 ? " selected" : "") + '>2-piece</option><option value="4"' + (opt.setN === 4 ? " selected" : "") + ">4-piece</option></select></div>" +
-        '<div class="opt-row"><label class="opt-label" for="opt-mods">Stat mods</label><select class="chip chip-select" id="opt-mods">' +
-          [0, 1, 2, 3, 4, 5].map(k => '<option value="' + k + '"' + (opt.mods === k ? " selected" : "") + ">" + (k ? "Up to " + k : "None") + "</option>").join("") + "</select>" +
-          '<label class="opt-check"><input type="checkbox" id="opt-mw"' + (opt.mw ? " checked" : "") + "> Count armor as masterworked</label>" +
-          (frText ? '<label class="opt-check"><input type="checkbox" id="opt-frags"' + (opt.frags ? " checked" : "") + "> Count your fragments (" + esc(frText) + ")</label>" : "") + "</div>" + pins +
-        '<div class="opt-mins" role="group" aria-label="Minimum stats">' + ARMOR_STATS.map(h => '<label class="opt-min">' + statIcon(h) + "<span>" + esc(DB.stats[h] || "") + '</span><input type="number" inputmode="numeric" min="0" max="200" step="5" id="opt-min-' + h + '" value="' + (opt.mins[h] || 0) + '" data-opt-min="' + h + '" aria-label="' + esc(DB.stats[h] || "") + ' at least">' + reach(h) + "</label>").join("") + "</div>" +
-        '<div class="act-row"><button type="button" class="act-btn" id="opt-go"' + (opt.running ? ' aria-disabled="true"' : "") + ">" + (opt.running ? "Searching…" : "Find the best armor") + "</button>" +
-          (opt.results ? '<span class="muted opt-note" role="status">' + esc(opt.results.note) + "</span>" : '<span class="muted opt-note" role="status"></span>') + "</div>" +
-      "</div>" + results + "</section>";
+    };
+    return '<div class="opt-pieces">' + b.picks.map(c => { const key = buildKey(b) + ":" + c.i.id;
+        return '<button type="button" class="opt-piece ' + tierClass(c.i.def) + '" data-opt-piece="' + key + '" aria-expanded="' + (opt.menu === key) + '"><img src="' + esc(img(iconOf(c.i))) + '" alt="" width="36" height="36" loading="lazy"><span><b>' + esc(c.i.def.n) + (c.exo ? '<span class="sr-only"> (Exotic)</span>' : "") + "</b><small>" + esc(ownerLabel(c.i.owner)) + (c.i.equipped ? ", equipped" : "") + (c.locked ? ", always used" : "") + (c.mwNeed ? ", masterwork it" : "") + "</small></span></button>"; }).join("") + "</div>" +
+      b.picks.map(menu).join("") +
+      (b.mods.length ? '<p class="opt-mods-line"><span class="ab-label">Stat mods</span>' + modSummary(b.mods) + "</p>" : "") +
+      '<div class="act-row"><button type="button" class="act-btn" data-opt-equip="' + k + '">Equip on your ' + esc(o.name) + "</button>" +
+      '<button type="button" class="act-btn" data-opt-save="' + k + '">Save as loadout</button></div>';
   }
-  function wireOptimizer(box){
-    const again = sel => { renderLoadouts(); const t = sel && box.querySelector(sel); if (t) t.focus(); };
+  // "Weapons +10 ×2, Class +5"
+  function modSummary(list){
+    const c = new Map();
+    for (const h of list){ const [st, v] = STAT_MOD[h]; const key = statName(st) + " +" + v; c.set(key, (c.get(key) || 0) + 1); }
+    return esc([...c].map(([k, n]) => k + (n > 1 ? " ×" + n : "")).join(", "));
+  }
+  const builderShown = () => !$("view-builder").hidden;
+  function renderBuilder(){
+    const box = $("view-builder");
+    if (!DB || !OWNERS.length){ box.innerHTML = ""; return; }
+    const was = box.contains(document.activeElement) ? document.activeElement : null;
+    const keep = was && (was.id ? "#" + was.id : ["data-opt-char", "data-opt-sort", "data-opt-open", "data-opt-piece", "data-opt-equip", "data-opt-save"].map(a => was.hasAttribute(a) ? "[" + a + '="' + was.getAttribute(a) + '"]' : "").find(Boolean));
+    box.innerHTML = builderHtml();
+    wireBuilder(box);
+    const t = keep && box.querySelector(keep); if (t) t.focus();
+  }
+  function wireBuilder(box){
+    const again = sel => { renderBuilder(); const t = sel && box.querySelector(sel); if (t) t.focus(); };
     box.querySelectorAll("[data-opt-char]").forEach(b => b.addEventListener("click", () => {
       if (opt.charId === b.dataset.optChar) return;
-      opt.charId = b.dataset.optChar; opt.exotic = "any"; opt.set = ""; opt.results = null; opt.reach = null; opt.lock = {}; opt.skip = []; opt.menu = "";
+      opt.charId = b.dataset.optChar; opt.exotic = "any"; opt.set = ""; opt.results = null; opt.reach = null; opt.lock = {}; opt.skip = []; opt.menu = ""; opt.open = "";
       again('[data-opt-char="' + opt.charId + '"]');
     }));
     const ex = $("opt-exotic"); if (!ex) return;
@@ -1978,8 +2033,12 @@
     $("opt-mods").addEventListener("change", e => { opt.mods = +e.target.value; });
     $("opt-mw").addEventListener("change", e => { opt.mw = e.target.checked; });
     if ($("opt-frags")) $("opt-frags").addEventListener("change", e => { opt.frags = e.target.checked; });
-    // Pinning or leaving out a piece searches again straight away (it's quick), then focuses the search button.
-    const research = () => { opt.menu = ""; if (opt.results) $("opt-go").click(); else again("#opt-go"); };
+    box.querySelectorAll("[data-opt-min]").forEach(inp => {
+      inp.addEventListener("input", () => { opt.mins[inp.dataset.optMin] = Math.max(0, Math.min(OPT_MAX, +inp.value || 0)); });
+      inp.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); $("opt-go").click(); } });
+    });
+    // Pinning or leaving out a piece searches again straight away (it's quick).
+    const research = () => { opt.menu = ""; $("opt-go").click(); };
     box.querySelectorAll("[data-opt-piece]").forEach(b => b.addEventListener("click", () => {
       opt.menu = opt.menu === b.dataset.optPiece ? "" : b.dataset.optPiece;
       again('[data-opt-piece="' + b.dataset.optPiece + '"]');
@@ -1993,20 +2052,33 @@
       research();
     }));
     box.querySelectorAll("[data-opt-unskip]").forEach(b => b.addEventListener("click", () => { opt.skip = opt.skip.filter(x => x !== b.dataset.optUnskip); research(); }));
-    box.querySelectorAll("[data-opt-min]").forEach(inp => inp.addEventListener("input", () => { opt.mins[inp.dataset.optMin] = Math.max(0, Math.min(OPT_MAX, +inp.value || 0)); }));
+    box.querySelectorAll("[data-opt-sort]").forEach(b => b.addEventListener("click", () => {
+      const v = b.dataset.optSort; opt.sort = v === "total" ? "total" : +v; opt.shown = OPT_PAGE; opt.open = "";
+      again('[data-opt-sort="' + v + '"]');
+    }));
+    box.querySelectorAll("[data-opt-open]").forEach(b => b.addEventListener("click", () => {
+      opt.open = opt.open === b.dataset.optOpen ? "" : b.dataset.optOpen; opt.menu = "";
+      again('[data-opt-open="' + b.dataset.optOpen + '"]');
+    }));
+    if ($("opt-more")) $("opt-more").addEventListener("click", () => {
+      const first = opt.shown; opt.shown += OPT_PAGE; renderBuilder();
+      const t = box.querySelectorAll("[data-opt-open]")[first]; if (t) t.focus();
+    });
     $("opt-go").addEventListener("click", async () => {
       if (opt.running) return;
       opt.running = true; again("#opt-go");
       try { opt.results = await runOptimizer(); opt.reach = opt.results.reach; }
       catch (e){ opt.results = { builds: [], note: "Couldn't search: " + ((e && e.message) || e) }; opt.reach = null; }
-      opt.running = false;
+      opt.running = false; opt.shown = OPT_PAGE;
+      // The best set opens, so its pieces and Equip are one step away.
+      opt.open = opt.results.builds.length ? buildKey(sortedBuilds()[0]) : "";
       again(opt.results.builds.length ? '[data-opt-equip="0"]' : "#opt-go");
     });
-    const buildOf = b => opt.results && opt.results.builds[+(b.dataset.optEquip || b.dataset.optSave)];
+    const buildOf = b => sortedBuilds()[+(b.dataset.optEquip || b.dataset.optSave)];
     box.querySelectorAll("[data-opt-equip]").forEach(b => b.addEventListener("click", () => {
       const build = buildOf(b), o = ownerOf(opt.charId);
       if (!build || busyNotice()) return;
-      const items = build.picks.map(c => c.i), mw = build.picks.filter(c => c.mwNeed).length;
+      const items = build.picks.map(c => ITEMS.find(i => i.id === c.i.id) || c.i), mw = build.picks.filter(c => c.mwNeed).length;
       let note = "";
       run("Equipping the optimized armor on your " + o.name, () => "Equipped the optimized armor on your " + o.name + "." + note, async () => {
         await equipSet(items, o.id);
@@ -2024,8 +2096,8 @@
       const name = "Optimized " + o.name + " armor " + (all.filter(x => /^Optimized /.test(x.name)).length + 1);
       const lo = { id: Date.now().toString(36), name, cls: o.cls, items: build.picks.map(c => ({ id: c.i.id, hash: c.i.hash })), subclass: null, artifact: null, mods: build.mods.slice(), cosmetics: {} };
       all.push(lo); writeLoadouts(all); loOpen = "r-" + lo.id;
-      renderLoadoutCount(); again('[data-lo-pick="r-' + lo.id + '"]');
-      toast("Saved as " + name + ". Rename it from its details.", "ok");
+      renderLoadoutCount();
+      toast("Saved as " + name + " in Loadouts. Rename it from its details.", "ok");
     }));
   }
 
@@ -2255,7 +2327,6 @@
         sharesHtml() +
         "</section>" +
       '<section class="lo-section" aria-labelledby="lo-h-game"><h2 class="dlg-label" id="lo-h-game">In-game loadouts</h2><p class="muted lo-help">The loadouts saved in Destiny, with their subclass and mods. Rally Flag brings any missing items over first. Empty slots can save what a character wears now.</p>' + gameSection() + "</section>" +
-      optimizerHtml() +
       '<section class="lo-section" aria-labelledby="lo-h-max"><h2 class="dlg-label" id="lo-h-max">Max Power</h2><p class="muted lo-help">Your highest-Power weapons and armor for each character, from anywhere, with one Exotic weapon and one Exotic armor piece.</p><div class="max-grid">' + maxRows + "</div></section>";
     $("lo-name").value = typed.name; $("lo-dim").value = typed.dim; $("lo-weapons").checked = typed.weapons;
     if (typed.rename != null && $("lo-rename-input")) $("lo-rename-input").value = typed.rename;
@@ -2409,7 +2480,6 @@
       renderLoadouts(); $("lo-edit-h").focus();
     }));
     if (loEditing && box.querySelector(".lo-edit")) wireEditor(box);
-    wireOptimizer(box);
     box.querySelectorAll("[data-lo-share]").forEach(b => b.addEventListener("click", async () => {
       const lo = readLoadouts().find(x => x.id === b.dataset.loShare);
       if (!lo || b.getAttribute("aria-disabled") === "true") return;
@@ -4665,7 +4735,7 @@
       const t = e.target.closest(".view-tab");
       if (t) showView(t.id.slice(4));
     });
-    // Arrow keys move between the two tabs (WAI-ARIA tabs pattern).
+    // Arrow keys move between the tabs (WAI-ARIA tabs pattern).
     document.querySelector(".view-tabs").addEventListener("keydown", e => {
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight" && e.key !== "Home" && e.key !== "End") return;
       e.preventDefault();

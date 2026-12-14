@@ -140,7 +140,8 @@
   window.rallyFlagHasLocker = () => true;
   if (window.rallyFlagHasLocker()){
     // First in Loadouts, as it will be on prod.
-    NAV_SECTIONS.find(s => s.label === "Loadouts").items.unshift({ label: "Locker", href: "locker.html", group: "locker" });
+    NAV_SECTIONS.find(s => s.label === "Loadouts").items.unshift({ label: "Locker", href: "locker.html", group: "locker" },
+      { label: "Armor builder", href: "locker.html#builder", group: "locker-builder" });
   }
   // Debug tools (debug.html and the throwaway/noindexed API test pages
   // it links to) only exist on the dev site. Hidden by hostname rather
