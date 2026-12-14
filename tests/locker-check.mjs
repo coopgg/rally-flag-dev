@@ -1130,6 +1130,21 @@ await section("Builder", async () => {
   v = await axe(p); check("builder: pinned and left-out pieces pass axe", !v.length, v.join(", "));
   await p.click("[data-opt-unskip]"); await p.waitForTimeout(600); await p.click(".opt-pin[data-opt-unlock]"); await p.waitForTimeout(600);
   check("builder: both undo", await p.locator(".opt-pin").count() === 0);
+  // Set bonuses: what each set gets, two 2-pieces at once, and a strip of what the search used.
+  check("builder: the results list what the search used", (await p.$$eval(".ab-used li", l => l.map(x => x.textContent))).includes("Up to 5 stat mods"));
+  const setOpts = await p.$$eval("#opt-set option", o => o.slice(1).map(x => [x.value, x.textContent]));
+  const deA = setOpts.find(x => x[1] === "Deep Explorer"), deB = setOpts.find(x => x[1] === "Legacy's Oath");
+  if (deA && deB){
+    await p.selectOption("#opt-set", deA[0]); await p.selectOption("#opt-set2", deB[0]); await p.click("#opt-go"); await p.waitForSelector(rows);
+    const got = await p.$$eval(rows, r => r.map(x => [...x.querySelectorAll(".ab-set")].map(e => e.textContent.trim())));
+    check("builder: two 2-piece set bonuses at once, both in every result", got.length > 0 && got.every(x => x.includes("Deep Explorer 2") && (x.includes("Legacy's Oath 2") || x.includes("Legacy's Oath 4"))) &&
+      (await p.$$eval(".ab-used li", l => l.map(x => x.textContent))).includes("Legacy's Oath 2-piece"), JSON.stringify(got.slice(0, 3)));
+    check("builder: an opened set names its set bonus perks", /2-piece \S/.test(await p.textContent(".opt-set-line")), await p.textContent(".opt-set-line"));
+    v = await axe(p); check("builder: set bonuses pass axe", !v.length, v.join(", "));
+    await p.selectOption("#opt-setn", "4");
+    check("builder: a 4-piece leaves no room for a second set", await p.isDisabled("#opt-set2"));
+    await p.selectOption("#opt-set", "");
+  } else check("builder: the sample Titan has Deep Explorer and Legacy's Oath", false);
   check("builder: no script errors", !p.errors.length, p.errors.join("; "));
   await p.context_.close();
   // Real path: Equip with stat mods sends them to Bungie, one per piece.

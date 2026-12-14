@@ -1782,7 +1782,7 @@
   const MW_LEVEL = new Map();
   OD.mwLevels.forEach((hs, lv) => hs.forEach(h => MW_LEVEL.set(h, lv)));
   // lock: armor bucket -> the piece every set must use; skip: pieces no set may use; menu: the open piece ("build:id").
-  const opt = { charId: null, exotic: "any", set: "", setN: 2, mins: {}, mods: 5, mw: true, frags: true, tune: true, lock: {}, skip: [], menu: "", sort: "total", shown: 25, open: "", results: null, reach: null, running: false, note: "" };
+  const opt = { charId: null, exotic: "any", set: "", setN: 2, set2: "", mins: {}, mods: 5, mw: true, frags: true, tune: true, lock: {}, skip: [], menu: "", sort: "total", shown: 25, open: "", results: null, reach: null, running: false, note: "" };
   const armorBuckets = () => BUCKETS.filter(b => b.kind === "armor").map(b => b.hash);
   const statVec = i => ARMOR_STATS.map(h => (i.stats[h] || {}).value || 0);
   function optPool(cls){
@@ -1886,7 +1886,10 @@
     let pool = optPool(cls).filter(i => !skip.has(i.id));
     if (opt.exotic === "none") pool = pool.filter(i => i.def.r !== 6);
     else if (opt.exotic !== "any") pool = pool.filter(i => i.def.r !== 6 || i.def.n === opt.exotic);
-    const setHash = opt.set, setN = setHash ? opt.setN : 0, needExo = opt.exotic !== "any" && opt.exotic !== "none";
+    // Wanted set bonuses: the first set (2 or 4 pieces) and, with a 2-piece, a second set's 2-piece.
+    const wanted = [[opt.set, opt.setN]].concat(opt.set && opt.setN === 2 && opt.set2 && opt.set2 !== opt.set ? [[opt.set2, 2]] : []).filter(w => w[0]);
+    const setOf = i => i.set ? wanted.findIndex(w => String(i.set.hash) === w[0]) : -1;
+    const needExo = opt.exotic !== "any" && opt.exotic !== "none";
     const all = pool.length;
     // Per slot, drop pieces beaten (or tied) on every stat by another piece
     // of the same kind (Exotic or not, in the wanted set or not).
@@ -1896,8 +1899,8 @@
         // up: the most tuning could add to each stat (for the search's bounds).
         const up = st.s.map((v, k) => v + (tune ? Math.max(tune.plus.some(x => x[0] === k) ? 5 : 0, tune.bal && balUp.includes(k) ? 1 : 0) : 0));
         return { i, s: st.s, up, upSum: st.s.reduce((x, y) => x + y, 0) + (tune && tune.bal ? 3 : 0), tune, balUp, tuneKey: tune ? [tune.bal].concat(tune.plus.map(x => x[2]).sort()).join(",") : "",
-          mwNeed: st.mwNeed, exo: i.def.r === 6, inSet: !!(setHash && i.set && String(i.set.hash) === setHash), here: i.owner === opt.charId }; });
-      const kept = list.filter(a => !list.some(b2 => b2 !== a && b2.exo === a.exo && b2.inSet === a.inSet && (!a.tuneKey || b2.tuneKey === a.tuneKey) && b2.s.every((v, k) => v >= a.s[k]) && (b2.s.some((v, k) => v > a.s[k]) || (b2.here && !a.here) || (b2.here === a.here && b2.i.id < a.i.id))));
+          mwNeed: st.mwNeed, exo: i.def.r === 6, setK: setOf(i), here: i.owner === opt.charId }; });
+      const kept = list.filter(a => !list.some(b2 => b2 !== a && b2.exo === a.exo && b2.setK === a.setK && (!a.tuneKey || b2.tuneKey === a.tuneKey) && b2.s.every((v, k) => v >= a.s[k]) && (b2.s.some((v, k) => v > a.s[k]) || (b2.here && !a.here) || (b2.here === a.here && b2.i.id < a.i.id))));
       return kept.sort((a, b2) => b2.s.reduce((x, y) => x + y, 0) - a.s.reduce((x, y) => x + y, 0));
     });
     const missing = armorBuckets().filter((b, k) => !slots[k].length);
@@ -1905,11 +1908,11 @@
     // Bounds for the slots still to fill: best value per stat, best total, and whether the wanted Exotic / set pieces are still possible.
     const n = slots.length, remMax = [], remTotal = [], remExo = [], remSet = [];
     for (let k = n; k >= 0; k--){
-      if (k === n){ remMax[k] = ARMOR_STATS.map(() => 0); remTotal[k] = 0; remExo[k] = false; remSet[k] = 0; continue; }
+      if (k === n){ remMax[k] = ARMOR_STATS.map(() => 0); remTotal[k] = 0; remExo[k] = false; remSet[k] = wanted.map(() => 0); continue; }
       remMax[k] = remMax[k + 1].map((v, s) => v + Math.max(...slots[k].map(c => c.up[s])));
       remTotal[k] = remTotal[k + 1] + Math.max(...slots[k].map(c => c.upSum));
       remExo[k] = remExo[k + 1] || slots[k].some(c => c.exo);
-      remSet[k] = remSet[k + 1] + (slots[k].some(c => c.inSet) ? 1 : 0);
+      remSet[k] = remSet[k + 1].map((v, w) => v + (slots[k].some(c => c.setK === w) ? 1 : 0));
     }
     // One search: keep the `keep` best by score(totals after mods, spare mods);
     // bound(cur, k) is the most any set through this branch could score.
@@ -1919,9 +1922,10 @@
       let curBonus = 0;
       let nodes = 0, stopped = false;
       const worst = () => best.length < keep ? -1 : best[best.length - 1].score;
-      async function dfs(k, exoUsed, setCount){
+      const counts = wanted.map(() => 0);
+      async function dfs(k, exoUsed){
         if (k === n){
-          if ((needExo && !exoUsed) || setCount < setN) return;
+          if ((needExo && !exoUsed) || counts.some((v, w) => v < wanted[w][1])) return;
           const tp = opt.tune ? tunePlan(cur, picks, mins, score, maxMods) : { t: cur, list: [] };
           const need = modsNeeded(tp.t, mins);
           if (need > maxMods) return;
@@ -1938,15 +1942,17 @@
           if (stopped) return;
           for (let s = 0; s < cur.length; s++){ cur[s] += c.s[s]; curUp[s] += c.up[s]; }
           curBonus += c.upSum - c.s.reduce((x, y) => x + y, 0);
-          const eu = exoUsed || c.exo, sc = setCount + (c.inSet ? 1 : 0);
-          const ok = modsNeeded(curUp.map((v, s) => v + remMax[k + 1][s]), mins) <= maxMods && sc + remSet[k + 1] >= setN && (!needExo || eu || remExo[k + 1]) &&
+          const eu = exoUsed || c.exo;
+          if (c.setK >= 0) counts[c.setK]++;
+          const ok = modsNeeded(curUp.map((v, s) => v + remMax[k + 1][s]), mins) <= maxMods && counts.every((v, w) => v + remSet[k + 1][w] >= wanted[w][1]) && (!needExo || eu || remExo[k + 1]) &&
             (best.length < keep || bound(cur, k + 1, curUp, curBonus) >= worst());
-          if (ok){ picks.push(c); await dfs(k + 1, eu, sc); picks.pop(); }
+          if (ok){ picks.push(c); await dfs(k + 1, eu); picks.pop(); }
+          if (c.setK >= 0) counts[c.setK]--;
           for (let s = 0; s < cur.length; s++){ cur[s] -= c.s[s]; curUp[s] -= c.up[s]; }
           curBonus -= c.upSum - c.s.reduce((x, y) => x + y, 0);
         }
       }
-      await dfs(0, false, 0);
+      await dfs(0, false);
       return { best, stopped };
     }
     const main = await search(mins, OPT_KEEP, t => t.reduce((x, y) => x + Math.min(y, OPT_MAX), 0),
@@ -1960,7 +1966,13 @@
     }
     const kept = slots.reduce((x, l) => x + l.length, 0), ms = Math.round(performance.now() - t0);
     main.best.forEach(b => { b.withMods = maxMods > 0; b.withTuning = opt.tune; b.picks.forEach(c => { c.locked = lockIds.has(c.i.id); }); });
-    return { builds: main.best, reach, note: "Checked " + all + " armor pieces (" + kept + " after dropping ones another piece beats on every stat) in " + (ms < 1000 ? ms + "ms" : (ms / 1000).toFixed(1) + "s") + "." + (main.stopped ? " Stopped after 8 seconds: add minimums or pick an Exotic to narrow it down." : "") };
+    // What this search used, for the strip above the results.
+    const used = [needExo ? opt.exotic : opt.exotic === "none" ? "No Exotic" : "Any Exotic"]
+      .concat(wanted.map(w => setLabel(w[0]) + " " + w[1] + "-piece"))
+      .concat([maxMods ? "Up to " + maxMods + " stat mods" : "No stat mods"])
+      .concat(opt.mw ? ["Masterworked"] : [], opt.tune ? ["Tuning mods"] : [], opt.frags && frag.some(Boolean) ? ["Fragments"] : [],
+        lockIds.size ? ["Always using " + lockIds.size] : [], skip.size ? ["Leaving out " + skip.size] : []);
+    return { builds: main.best, reach, used, note: "Checked " + all + " armor pieces (" + kept + " after dropping ones another piece beats on every stat) in " + (ms < 1000 ? ms + "ms" : (ms / 1000).toFixed(1) + "s") + "." + (main.stopped ? " Stopped after 8 seconds: add minimums or pick an Exotic to narrow it down." : "") };
   }
   // Equip's second half: the build's stat mods, one per piece's general mod
   // socket (a socket already holding one it wants keeps it; stat mods it
@@ -2005,6 +2017,17 @@
     for (const x of list) c.set(tuneName(x.h), (c.get(tuneName(x.h)) || 0) + 1);
     return [...c].map(([k, n]) => k + (n > 1 ? " ×" + n : "")).join(", ");
   }
+  // A set's name (ours where we have it) and its bonuses' perk names.
+  function setLabel(hash){
+    const i = ITEMS.find(x => x.set && String(x.set.hash) === String(hash));
+    return i ? (i.set.ours && i.set.ours.name) || i.set.name : "";
+  }
+  function buildSets(b){
+    const c = new Map();
+    for (const p of b.picks) if (p.i.set) c.set(String(p.i.set.hash), { set: p.i.set, n: ((c.get(String(p.i.set.hash)) || {}).n || 0) + 1 });
+    return [...c.values()].filter(x => x.n >= 2).sort((x, y) => y.n - x.n || ((x.set.ours && x.set.ours.name) || x.set.name).localeCompare((y.set.ours && y.set.ours.name) || y.set.name)).map(x => ({ name: (x.set.ours && x.set.ours.name) || x.set.name, n: x.n >= 4 ? 4 : 2, pieces: x.n,
+      perks: x.set.ours ? [x.set.ours.two && "2-piece " + x.set.ours.two[0]].concat(x.n >= 4 && x.set.ours.four ? ["4-piece " + x.set.ours.four[0]] : []).filter(Boolean) : [] }));
+  }
   const buildKey = b => b.picks.map(c => c.i.id).join("-");
   function sortedBuilds(){
     const list = opt.results ? opt.results.builds.slice() : [];
@@ -2041,7 +2064,9 @@
         (exos.length ? '<div class="ab-exo-grid">' + exos.map(i => exoBtn(i.def.n, i.def.n, '<img src="' + esc(img(i.def.i)) + '" alt="" width="40" height="40" loading="lazy">')).join("") + "</div>" : "") +
         (opt.exotic !== "any" && opt.exotic !== "none" ? '<span class="ab-exo-name">' + esc(opt.exotic) + "</span>" : "") + "</div></div>" +
       '<div class="ab-field"><label class="ab-label" for="opt-set">Set bonus</label><div class="ab-chips"><select class="chip chip-select" id="opt-set"><option value="">Any</option>' + sets.map(([h, n]) => '<option value="' + h + '"' + (opt.set === h ? " selected" : "") + ">" + esc(n) + "</option>").join("") + "</select>" +
-        '<select class="chip chip-select" id="opt-setn" aria-label="Pieces of that set"' + (opt.set ? "" : " disabled") + '><option value="2"' + (opt.setN === 2 ? " selected" : "") + '>2-piece</option><option value="4"' + (opt.setN === 4 ? " selected" : "") + ">4-piece</option></select></div></div>" +
+        '<select class="chip chip-select" id="opt-setn" aria-label="Pieces of that set"' + (opt.set ? "" : " disabled") + '><option value="2"' + (opt.setN === 2 ? " selected" : "") + '>2-piece</option><option value="4"' + (opt.setN === 4 ? " selected" : "") + ">4-piece</option></select></div>" +
+        '<select class="chip chip-select" id="opt-set2" aria-label="And a second set (2-piece)"' + (opt.set && opt.setN === 2 ? "" : " disabled") + '><option value="">' + (opt.set && opt.setN === 2 ? "And a second 2-piece: none" : "Second 2-piece: pick a 2-piece first") + "</option>" +
+          sets.filter(([h]) => h !== opt.set).map(([h, n]) => '<option value="' + h + '"' + (opt.set2 === h ? " selected" : "") + ">" + esc(n) + " (2-piece)</option>").join("") + "</select></div>" +
       '<div class="ab-field"><label class="ab-label" for="opt-mods">Stat mods</label><select class="chip chip-select" id="opt-mods">' +
         [0, 1, 2, 3, 4, 5].map(k => '<option value="' + k + '"' + (opt.mods === k ? " selected" : "") + ">" + (k ? "Up to " + k : "None") + "</option>").join("") + "</select></div>" +
       '<div class="ab-field ab-checks"><label class="opt-check"><input type="checkbox" id="opt-mw"' + (opt.mw ? " checked" : "") + "> Count armor as masterworked</label>" +
@@ -2056,13 +2081,14 @@
   function resultsHtml(o){
     if (!opt.results) return '<p class="muted ab-empty">Set the stats you need and press Find the best armor. Results come from every armor piece your ' + esc(o.name) + " can wear, in the vault or on any character.</p>";
     const all = sortedBuilds();
-    if (!all.length) return '<p class="muted ab-empty">No armor set meets those minimums. Lower one and try again.</p>';
+    if (!all.length) return '<p class="muted ab-empty">' + (opt.set ? "No armor set meets those minimums with that set bonus. Lower a minimum or pick another set." : "No armor set meets those minimums. Lower one and try again.") + "</p>";
     const shown = all.slice(0, opt.shown);
     const head = (key, label, inner) => '<th scope="col" aria-sort="' + (opt.sort === key ? "descending" : "none") + '"><button type="button" class="ab-sort" data-opt-sort="' + key + '"' + (opt.sort === key ? ' aria-pressed="true"' : ' aria-pressed="false"') + ">" + inner + '<span class="sr-only">' + esc(label) + ", sort</span></button></th>";
     const rows = shown.map((b, k) => {
       const key = buildKey(b), open = opt.open === key;
       return '<tr class="ab-row' + (open ? " open" : "") + '">' +
-        '<td class="ab-armor"><span class="ab-icons">' + b.picks.map(c => '<img class="' + tierClass(c.i.def) + '" data-id="' + c.i.id + '" src="' + esc(img(iconOf(c.i))) + '" alt="' + esc(c.i.def.n) + (c.exo ? " (Exotic)" : "") + '" width="32" height="32" loading="lazy">').join("") + "</span></td>" +
+        '<td class="ab-armor"><span class="ab-icons">' + b.picks.map(c => '<img class="' + tierClass(c.i.def) + '" data-id="' + c.i.id + '" src="' + esc(img(iconOf(c.i))) + '" alt="' + esc(c.i.def.n) + (c.exo ? " (Exotic)" : "") + '" width="32" height="32" loading="lazy">').join("") + "</span>" +
+          (buildSets(b).length ? '<span class="ab-sets">' + buildSets(b).map(x => '<span class="ab-set" title="' + esc(x.perks.join(", ")) + '">' + esc(x.name) + " <b>" + x.n + "</b></span>").join("") + "</span>" : "") + "</td>" +
         b.totals.map((v, s) => '<td class="ab-stat' + (v > OPT_MAX ? " over" : "") + (opt.sort === s ? " sorted" : "") + '"><span class="ab-cell-label">' + statIconHtml(ARMOR_STATS[s], 14) + '<span class="sr-only">' + esc(statName(ARMOR_STATS[s])) + " </span></span>" + v + "</td>").join("") +
         '<td class="ab-total' + (opt.sort === "total" ? " sorted" : "") + '"><span class="ab-cell-label">Total</span>' + b.score + "</td>" +
         '<td class="ab-mods">' + (b.mods.length || (b.tuning || []).length ? '<span class="ab-modlist">' + modCells(b.mods) + tuneCell(b.tuning || []) + "</span>" : '<span class="muted">None</span>') + "</td>" +
@@ -2071,7 +2097,8 @@
         (open ? '<tr class="ab-detail"><td colspan="10">' + detailHtml(b, k, o) + "</td></tr>" : "");
     }).join("");
     return '<div class="ab-head"><h2 class="ab-count">' + (all.length >= OPT_KEEP ? "Top " + OPT_KEEP + " armor sets" : all.length + " armor set" + (all.length === 1 ? "" : "s")) + "</h2>" +
-        '<span class="muted">Best ' + (opt.sort === "total" ? "stat total" : esc(statName(ARMOR_STATS[opt.sort]))) + " first</span></div>" +
+        '<span class="muted">Best ' + (opt.sort === "total" ? "stat total" : esc(statName(ARMOR_STATS[opt.sort]))) + " first</span>" +
+        (opt.results.used ? '<ul class="ab-used" aria-label="This search used">' + opt.results.used.map(u => "<li>" + esc(u) + "</li>").join("") + "</ul>" : "") + "</div>" +
       '<table class="ab-table"><thead><tr><th scope="col" class="ab-armor">Armor</th>' +
         ARMOR_STATS.map((h, s) => head(s, statName(h), statIconHtml(h))).join("") + head("total", "Total", "Total") +
         '<th scope="col">Mods</th><th scope="col"><span class="sr-only">Open</span></th></tr></thead><tbody>' + rows + "</tbody></table>" +
@@ -2091,6 +2118,7 @@
         return '<button type="button" class="opt-piece ' + tierClass(c.i.def) + '" data-opt-piece="' + key + '" aria-expanded="' + (opt.menu === key) + '"><img src="' + esc(img(iconOf(c.i))) + '" alt="" width="36" height="36" loading="lazy"><span><b>' + esc(c.i.def.n) + (c.exo ? '<span class="sr-only"> (Exotic)</span>' : "") + "</b><small>" + esc(ownerLabel(c.i.owner)) + (c.i.equipped ? ", equipped" : "") + (c.locked ? ", always used" : "") + (c.mwNeed ? ", masterwork it" : "") + ((b.tuning || []).find(x => x.id === c.i.id) ? ", " + esc(tuneName(b.tuning.find(x => x.id === c.i.id).h)) : "") + "</small></span></button>"; }).join("") + "</div>" +
       b.picks.map(menu).join("") +
       (b.mods.length ? '<p class="opt-mods-line"><span class="ab-label">Stat mods</span>' + modSummary(b.mods) + "</p>" : "") +
+      buildSets(b).map(x => '<p class="opt-set-line"><span class="ab-label">' + esc(x.name) + " (" + x.pieces + ")</span>" + (x.perks.length ? esc(x.perks.join(", ")) : x.n + "-piece bonus") + "</p>").join("") +
       ((b.tuning || []).length ? '<p class="opt-mods-line opt-tune-line"><span class="ab-label">Tuning</span>' + esc(tuneSummary(b.tuning)) + "</p>" : "") +
       '<div class="act-row"><button type="button" class="act-btn" data-opt-equip="' + k + '">Equip on your ' + esc(o.name) + "</button>" +
       '<button type="button" class="act-btn" data-opt-save="' + k + '">Save as loadout</button></div>';
@@ -2115,7 +2143,7 @@
     const again = sel => { renderBuilder(); const t = sel && box.querySelector(sel); if (t) t.focus(); };
     box.querySelectorAll("[data-opt-char]").forEach(b => b.addEventListener("click", () => {
       if (opt.charId === b.dataset.optChar) return;
-      opt.charId = b.dataset.optChar; opt.exotic = "any"; opt.set = ""; opt.results = null; opt.reach = null; opt.lock = {}; opt.skip = []; opt.menu = ""; opt.open = "";
+      opt.charId = b.dataset.optChar; opt.exotic = "any"; opt.set = ""; opt.set2 = ""; opt.results = null; opt.reach = null; opt.lock = {}; opt.skip = []; opt.menu = ""; opt.open = "";
       again('[data-opt-char="' + opt.charId + '"]');
     }));
     if (!$("opt-go")) return;
@@ -2123,8 +2151,10 @@
       opt.exotic = b.dataset.optExo;
       again('[data-opt-exo="' + CSS.escape(opt.exotic) + '"]');
     }));
-    $("opt-set").addEventListener("change", e => { opt.set = e.target.value; $("opt-setn").disabled = !opt.set; });
-    $("opt-setn").addEventListener("change", e => { opt.setN = +e.target.value; });
+    // The second set's list leaves out the first set, so draw again when either changes.
+    $("opt-set").addEventListener("change", e => { opt.set = e.target.value; if (opt.set2 === opt.set) opt.set2 = ""; again("#opt-set"); });
+    $("opt-setn").addEventListener("change", e => { opt.setN = +e.target.value; again("#opt-setn"); });
+    $("opt-set2").addEventListener("change", e => { opt.set2 = e.target.value; });
     $("opt-mods").addEventListener("change", e => { opt.mods = +e.target.value; });
     $("opt-mw").addEventListener("change", e => { opt.mw = e.target.checked; });
     $("opt-tune").addEventListener("change", e => { opt.tune = e.target.checked; });

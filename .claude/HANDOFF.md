@@ -455,6 +455,19 @@ Next promotion range starts at `ed12986`. Before promoting, run `SITE_ROOT=<prod
     name and uses whichever fits the stats best. Tests: locker-check
     Builder.
 
+174. **Builder: set bonuses in results, two 2-pieces, used-settings strip**
+    (owner, 2026-12-14: "Go with what's next", from the D2ArmorPicker
+    comparison). Each result row lists the set bonuses it gets under its
+    icons (`.ab-sets`: set name + 2 or 4, perk names in the tooltip); an
+    opened set has a line per set with the 2-/4-piece perk names (from
+    sets-data.js `two` / `four`). Set bonus now takes a second set
+    (`#opt-set2`, `opt.set2`; only with a 2-piece first set, so 2 + 2):
+    the search counts pieces per wanted set (`wanted`, `setK`, `counts`,
+    `remSet` per set). Above the table, `.ab-used` chips list what that
+    search used (Exotic, sets, stat mods, masterworked, tuning, fragments,
+    always use / leave out counts), like D2AP's summary. Tests:
+    locker-check Builder.
+
 ## Rescan items (all done and live)
 
 5. Done — see table above.
