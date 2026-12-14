@@ -621,7 +621,11 @@
   .opt-stat.over{ color:var(--text-dim); }
   .opt-total{ margin-left:auto; color:var(--accent-text); }
   .opt-pieces{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 160px), 1fr)); gap:6px; }
-  .opt-piece{ display:flex; align-items:center; gap:8px; min-width:0; font-size:13px; }
+  .opt-piece{ display:flex; align-items:center; gap:8px; min-width:0; font:inherit; font-size:13px; text-align:left; color:inherit; background:none; border:1px solid transparent; border-radius:8px; padding:4px; margin:-4px; cursor:pointer; }
+  .opt-piece:hover, .opt-piece[aria-expanded="true"]{ border-color:var(--panel-border); background:color-mix(in srgb, var(--text) 5%, transparent); }
+  .opt-piece-menu{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:8px 10px; border-radius:8px; background:color-mix(in srgb, var(--text) 5%, transparent); font-size:13px; }
+  .opt-piece-menu > span{ flex:1 1 100%; }
+  .opt-pin{ display:inline-flex; align-items:center; gap:8px; }
   .opt-piece img{ width:36px; height:36px; flex:none; border:1px solid var(--panel-border); background:#1a1f2b; }
   .opt-piece > span{ display:flex; flex-direction:column; min-width:0; }
   .opt-piece b{ font-weight:600; overflow-wrap:anywhere; }
@@ -1073,6 +1077,7 @@
 <script src="assets/sets-data.js"></script>
 <script src="assets/activity-index.js"></script>
 <script src="assets/nav.js"></script>
+<script src="assets/optimizer-data.js"></script>
 <script src="assets/locker.js"></script>
 </body>
 </html>

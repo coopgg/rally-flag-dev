@@ -1055,6 +1055,24 @@ await section("Loadouts", async () => {
   const optSaved = await p.evaluate(() => JSON.parse(localStorage.getItem("rallyflag_locker_loadouts:demo")).slice(-1)[0]);
   check("optimizer: Save as loadout stores the 5 pieces", optSaved.items.length === 5 && /^Optimized /.test(optSaved.name) && (await p.evaluate(() => JSON.parse(localStorage.getItem("rallyflag_locker_loadouts:demo")).length)) === before + 1);
   await p.click('[data-lo-del="' + optSaved.id + '"]');
+  // Step 2: fragments on the equipped subclass count; a piece can be always used or left out (and undone).
+  await p.click("#opt-go"); await p.waitForSelector(".opt-build");
+  if (await p.$("#opt-frags")){
+    const withF = await p.$$eval(".opt-build:first-child .opt-stat", s => s.map(x => x.textContent).join(" "));
+    await p.uncheck("#opt-frags"); await p.click("#opt-go"); await p.waitForTimeout(500);
+    const noF = await p.$$eval(".opt-build:first-child .opt-stat", s => s.map(x => x.textContent).join(" "));
+    check("optimizer: fragments on the equipped subclass change the totals, and can be turned off", /Count your fragments \(.+[+−]10/.test(await p.textContent("label:has(#opt-frags)")) && withF !== noF, withF + " vs " + noF);
+    await p.check("#opt-frags"); await p.click("#opt-go"); await p.waitForSelector(".opt-build");
+  } else check("optimizer: the sample character has fragments with stats", false);
+  const pinKey = await p.getAttribute(".opt-build:nth-child(2) [data-opt-piece]", "data-opt-piece"), pinId = pinKey.split(":")[1];
+  await p.click('[data-opt-piece="' + pinKey + '"]'); await p.click("[data-opt-lock]"); await p.waitForTimeout(800);
+  check("optimizer: Always use it puts that piece in every result, with a chip to undo it", await p.$$eval(".opt-build", (b, id) => b.every(x => !!x.querySelector('[data-opt-piece$=":' + id + '"]')), pinId) && await p.locator("[data-opt-unlock]").count() >= 1);
+  const skipKey = (await p.$$eval(".opt-build:first-child [data-opt-piece]", b => b.map(x => x.dataset.optPiece))).find(k => !k.endsWith(":" + pinId)), skipId = skipKey.split(":")[1];
+  await p.click('[data-opt-piece="' + skipKey + '"]'); await p.click("[data-opt-skip]"); await p.waitForTimeout(800);
+  check("optimizer: Leave it out keeps that piece out of every result", await p.$$eval(".opt-build", (b, id) => b.every(x => !x.querySelector('[data-opt-piece$=":' + id + '"]')), skipId) && await p.locator("[data-opt-unskip]").count() === 1);
+  v = await axe(p); check("optimizer: pinned and left-out pieces pass axe", !v.length, v.join(", "));
+  await p.click("[data-opt-unskip]"); await p.waitForTimeout(600); await p.click(".opt-pin[data-opt-unlock]"); await p.waitForTimeout(600);
+  check("optimizer: both undo", await p.locator(".opt-pin").count() === 0);
   // Real path: Equip with stat mods sends them to Bungie, one per piece.
   const STAT_MODS = new Set([4183296050, 1180408010, 4204488676, 1435557120, 2724608735, 4287799666, 1703647492, 2532323436, 1237786518, 4021790309, 350061697, 2639422088]);
   const rp = await open({ real: true, hash: "#loadouts" });
