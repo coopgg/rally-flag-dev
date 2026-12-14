@@ -2042,7 +2042,86 @@
     const by = opt.sort, val = b => by === "total" ? b.score : b.totals[by];
     return list.sort((a, b) => val(b) - val(a) || b.score - a.score || b.here - a.here);
   }
+  // ---- Similar armor (D2ArmorPicker's Clustering, HANDOFF item 177) ----
+  // Every armor piece's own stats (no stat mods, tuning or masterwork),
+  // grouped by k-means into look-alike stat spreads, biggest group first.
+  // In each group a piece another piece of the same slot, class and
+  // rarity beats on every stat is "beaten": the first ones to tag Junk.
+  const sim = { k: 10, exo: "all", sys: "all", cls: "all", groups: null };
+  function baseStats(i){
+    const s = statVec(i);
+    for (const h of i.plugs){
+      if (STAT_MOD[h]) s[ARMOR_STATS.indexOf(STAT_MOD[h][0])] -= STAT_MOD[h][1];
+      else if (TUNING[h]){ s[ARMOR_STATS.indexOf(TUNING[h][0])] -= 5; s[ARMOR_STATS.indexOf(TUNING[h][1])] += 5; }
+    }
+    const lv = i.plugs.map(h => MW_LEVEL.get(h)).find(v => v != null);
+    if (lv) lowest3(s).forEach(k => { s[k] -= lv; });
+    return s.map(v => Math.max(0, v));
+  }
+  function clusterArmor(){
+    const items = ITEMS.filter(i => i.def.t === 2 && armorBuckets().includes(i.def.b) &&
+      (sim.exo === "all" || (sim.exo === "only") === (i.def.r === 6)) &&
+      (sim.sys === "all" || (sim.sys === "3") === !!i.tier) &&
+      (sim.cls === "all" || i.def.c === +sim.cls));
+    const pts = items.map(i => ({ i, s: baseStats(i) })), k = Math.min(sim.k, pts.length);
+    if (!k) return [];
+    // k-means++ with a fixed seed, so the same armor always gives the same groups.
+    let seed = 7;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const d2 = (a, b) => a.reduce((x, v, j) => x + (v - b[j]) * (v - b[j]), 0);
+    const cents = [pts[Math.floor(rand() * pts.length)].s.slice()];
+    while (cents.length < k){
+      const w = pts.map(p => Math.min(...cents.map(c => d2(p.s, c)))), sum = w.reduce((x, y) => x + y, 0);
+      let r = rand() * sum, j = 0;
+      while (j < w.length - 1 && (r -= w[j]) > 0) j++;
+      cents.push(pts[j].s.slice());
+    }
+    let near = pts.map(() => -1);
+    for (let it = 0; it < 40; it++){
+      const next = pts.map(p => cents.reduce((b, c, j) => d2(p.s, c) < d2(p.s, cents[b]) ? j : b, 0));
+      const same = next.every((v, j) => v === near[j]);
+      near = next;
+      cents.forEach((c, j) => { const m = pts.filter((p, x) => near[x] === j); if (m.length) for (let s = 0; s < c.length; s++) c[s] = m.reduce((x, p) => x + p.s[s], 0) / m.length; });
+      if (same) break;
+    }
+    return cents.map((c, j) => {
+      const members = pts.filter((p, x) => near[x] === j);
+      const beaten = members.filter(a => members.some(b => b !== a && b.i.def.b === a.i.def.b && b.i.def.c === a.i.def.c && b.i.def.r === a.i.def.r &&
+        b.s.every((v, s) => v >= a.s[s]) && b.s.some((v, s) => v > a.s[s])));
+      return { avg: c.map(Math.round), items: members.map(p => p.i), beaten: new Set(beaten.map(p => p.i.id)) };
+    }).filter(g => g.items.length).sort((a, b) => b.items.length - a.items.length);
+  }
+  function similarHtml(){
+    const chips = (key, list, label) => '<div class="ab-field"><span class="ab-label" id="sim-' + key + '">' + label + '</span><div class="ab-chips" role="group" aria-labelledby="sim-' + key + '">' +
+      list.map(([v, n]) => '<button type="button" class="chip" data-sim-' + key + '="' + v + '" aria-pressed="' + (sim[key] === v) + '">' + n + "</button>").join("") + "</div></div>";
+    const side = '<div class="ab-side panel-card">' +
+      '<p class="muted ab-sim-help">Your armor in groups of look-alike stat spreads. Compare the copies in a group and tag the ones you won\'t use as Junk.</p>' +
+      '<div class="ab-field"><label class="ab-label" for="sim-count">Groups: <b id="sim-count-n">' + sim.k + '</b></label><input type="range" class="opt-slide" id="sim-count" min="2" max="30" step="1" value="' + sim.k + '" style="--fill:' + ((sim.k - 2) / 28 * 100) + '%;--reach:100%"></div>' +
+      chips("cls", [["all", "All"], ["0", "Titan"], ["1", "Hunter"], ["2", "Warlock"]], "Class") +
+      chips("exo", [["all", "All"], ["none", "No Exotics"], ["only", "Only Exotics"]], "Exotics") +
+      chips("sys", [["all", "All"], ["3", "Armor 3.0 (tiered)"], ["2", "Older armor"]], "Armor") +
+      '<div class="ab-go"><button type="button" class="locker-btn ab-find" id="sim-go">Group my armor</button></div></div>';
+    const g = sim.groups;
+    const main = !g ? '<p class="muted ab-empty">Pick how many groups and press Group my armor.</p>' : !g.length ? '<p class="muted ab-empty">No armor matches those choices.</p>' :
+      '<div class="ab-head"><h2 class="ab-count">' + g.length + " group" + (g.length === 1 ? "" : "s") + "</h2><span class=\"muted\">" + g.reduce((x, y) => x + y.items.length, 0) + " pieces, " + g.reduce((x, y) => x + y.beaten.size, 0) + " beaten by a look-alike</span></div>" +
+      '<ul class="ab-groups">' + g.map((x, k) => {
+        const top = x.avg.map((v, s) => [v, s]).sort((a, b) => b[0] - a[0]).slice(0, 2).map(([, s]) => statName(ARMOR_STATS[s])).join(" and ");
+        return '<li class="ab-group panel-card"><h3 class="ab-group-title">' + esc(top) + ' <span class="muted">' + x.items.length + " piece" + (x.items.length === 1 ? "" : "s") + "</span></h3>" +
+          '<dl class="ab-group-stats" aria-label="Average stats">' + x.avg.map((v, s) => "<div><dt>" + statIconHtml(ARMOR_STATS[s], 14) + esc(statName(ARMOR_STATS[s])) + '</dt><dd><span class="ab-bar" style="--w:' + Math.min(100, v / 35 * 100) + '%"></span>' + v + "</dd></div>").join("") + "</dl>" +
+          '<span class="ab-icons ab-group-icons">' + x.items.slice(0, 14).map(i => '<img class="' + tierClass(i.def) + (x.beaten.has(i.id) ? " beaten" : "") + '" src="' + esc(img(iconOf(i))) + '" alt="' + esc(i.def.n + (x.beaten.has(i.id) ? " (beaten)" : "")) + '" title="' + esc(i.def.n + (x.beaten.has(i.id) ? ": another piece here beats it on every stat" : "")) + '" width="32" height="32" loading="lazy">').join("") +
+            (x.items.length > 14 ? '<span class="muted ab-more-n">+' + (x.items.length - 14) + "</span>" : "") + "</span>" +
+          '<div class="act-row"><button type="button" class="act-btn" data-sim-show="' + k + '">Show in Gear</button>' +
+            (x.beaten.size ? '<button type="button" class="act-btn" data-sim-beaten="' + k + '">Show the ' + x.beaten.size + " beaten</button>" : "") +
+            '<button type="button" class="act-btn" data-sim-copy="' + k + '">Copy DIM search</button></div></li>';
+      }).join("") + "</ul>";
+    return '<div class="ab">' + side + '<div class="ab-main">' + main + "</div></div>";
+  }
   function builderHtml(){
+    const mode = '<div class="ab-chips ab-mode" role="group" aria-label="Builder"><button type="button" class="chip" data-ab-mode="find" aria-pressed="' + (opt.mode !== "similar") + '">Best armor for your stats</button>' +
+      '<button type="button" class="chip" data-ab-mode="similar" aria-pressed="' + (opt.mode === "similar") + '">Similar armor</button></div>';
+    return mode + (opt.mode === "similar" ? similarHtml() : findHtml());
+  }
+  function findHtml(){
     if (!opt.charId || !ownerOf(opt.charId)) opt.charId = (OWNERS.slice().sort((a, b) => b.played - a.played)[0] || {}).id;
     const o = ownerOf(opt.charId);
     if (!o) return "";
@@ -2149,18 +2228,36 @@
     for (const h of list){ const [st, v] = STAT_MOD[h]; const key = statName(st) + " +" + v; c.set(key, (c.get(key) || 0) + 1); }
     return esc([...c].map(([k, n]) => k + (n > 1 ? " ×" + n : "")).join(", "));
   }
+  function wireSimilar(box, again){
+    const n = $("sim-count");
+    n.addEventListener("input", () => { sim.k = +n.value; $("sim-count-n").textContent = sim.k; n.style.setProperty("--fill", ((sim.k - 2) / 28 * 100) + "%"); });
+    n.addEventListener("change", () => { if (sim.groups){ sim.groups = clusterArmor(); again("#sim-count"); } });
+    for (const key of ["cls", "exo", "sys"]) box.querySelectorAll("[data-sim-" + key + "]").forEach(b => b.addEventListener("click", () => {
+      sim[key] = b.getAttribute("data-sim-" + key); if (sim.groups) sim.groups = clusterArmor(); again("[data-sim-" + key + '="' + sim[key] + '"]');
+    }));
+    $("sim-go").addEventListener("click", () => { sim.groups = clusterArmor(); again("#sim-go"); });
+    const ids = (k, beatenOnly, q = "") => sim.groups[k].items.filter(i => !beatenOnly || sim.groups[k].beaten.has(i.id)).map(i => "id:" + q + i.id + q).join(" or ");
+    box.querySelectorAll("[data-sim-show]").forEach(b => b.addEventListener("click", () => { showView("gear", true); searchFor(ids(+b.dataset.simShow)); }));
+    box.querySelectorAll("[data-sim-beaten]").forEach(b => b.addEventListener("click", () => { showView("gear", true); searchFor(ids(+b.dataset.simBeaten, true)); }));
+    box.querySelectorAll("[data-sim-copy]").forEach(b => b.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(ids(+b.dataset.simCopy, false, "'")); toast("Copied. Paste it into DIM's search.", "ok"); }
+      catch { toast("Couldn't copy. Your browser blocked it.", "error"); }
+    }));
+  }
   const builderShown = () => !$("view-builder").hidden;
   function renderBuilder(){
     const box = $("view-builder");
     if (!DB || !OWNERS.length){ box.innerHTML = ""; return; }
     const was = box.contains(document.activeElement) ? document.activeElement : null;
-    const keep = was && (was.id ? "#" + was.id : ["data-opt-char", "data-opt-exo", "data-opt-frag-el", "data-opt-frag", "data-opt-sort", "data-opt-open", "data-opt-piece", "data-opt-equip", "data-opt-save"].map(a => was.hasAttribute(a) ? "[" + a + '="' + was.getAttribute(a) + '"]' : "").find(Boolean));
+    const keep = was && (was.id ? "#" + was.id : ["data-ab-mode", "data-sim-cls", "data-sim-exo", "data-sim-sys", "data-opt-char", "data-opt-exo", "data-opt-frag-el", "data-opt-frag", "data-opt-sort", "data-opt-open", "data-opt-piece", "data-opt-equip", "data-opt-save"].map(a => was.hasAttribute(a) ? "[" + a + '="' + was.getAttribute(a) + '"]' : "").find(Boolean));
     box.innerHTML = builderHtml();
     wireBuilder(box);
     const t = keep && box.querySelector(keep); if (t) t.focus();
   }
   function wireBuilder(box){
     const again = sel => { renderBuilder(); const t = sel && box.querySelector(sel); if (t) t.focus(); };
+    box.querySelectorAll("[data-ab-mode]").forEach(b => b.addEventListener("click", () => { opt.mode = b.dataset.abMode; again('[data-ab-mode="' + opt.mode + '"]'); }));
+    if (opt.mode === "similar"){ wireSimilar(box, again); return; }
     box.querySelectorAll("[data-opt-char]").forEach(b => b.addEventListener("click", () => {
       if (opt.charId === b.dataset.optChar) return;
       opt.charId = b.dataset.optChar; opt.exotic = "any"; opt.set = ""; opt.set2 = ""; opt.fragEl = null; opt.fragSel = null; opt.results = null; opt.reach = null; opt.lock = {}; opt.skip = []; opt.menu = ""; opt.open = "";
@@ -3076,6 +3173,7 @@
     const m = /^([a-z]+):(.*)$/.exec(raw);
     if (!m){ const w = unq(raw); return item => item.text.includes(w) || (NOTES[item.id] || "").toLowerCase().includes(w); }
     const key = m[1], val = unq(m[2]);
+    if (key === "id"){ const v = val.replace(/^'|'$/g, ""); return item => item.id === v; } // DIM's id:<instance id> (or id:'<id>')
     if (key === "not") { const t = termTest("is:" + val, ctx); return typeof t === "string" ? t : item => !t(item); }
     if (key === "is"){
       if (val in RARITY) return item => item.def.r === RARITY[val];

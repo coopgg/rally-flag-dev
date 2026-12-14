@@ -1157,6 +1157,20 @@ await section("Builder", async () => {
     check("builder: a 4-piece leaves no room for a second set", await p.isDisabled("#opt-set2"));
     await p.selectOption("#opt-set", "");
   } else check("builder: the sample Titan has Deep Explorer and Legacy's Oath", false);
+  // Similar armor: groups of look-alike stat spreads (D2AP's clustering).
+  await p.click('[data-ab-mode="similar"]'); await p.click("#sim-go"); await p.waitForSelector(".ab-group");
+  const groups = await p.$$eval(".ab-group", g => g.map(x => +x.querySelector(".ab-group-title .muted").textContent.replace(/\D/g, "")));
+  const total = +(await p.textContent(".ab-head")).match(/(\d+) pieces/)[1];
+  check("builder: Similar armor makes the asked number of groups covering every piece", groups.length === 10 && groups.reduce((a, b) => a + b, 0) === total &&
+    await p.locator(".ab-group").first().locator(".ab-bar").count() === 6, groups.join(","));
+  await p.click('[data-sim-cls="2"]'); await p.waitForSelector(".ab-group");
+  check("builder: Similar armor's class filter narrows the pieces", +(await p.textContent(".ab-head")).match(/(\d+) pieces/)[1] < total);
+  v = await axe(p); check("builder: Similar armor passes axe", !v.length, v.join(", "));
+  const firstN = await p.$eval(".ab-group", g => +g.querySelector(".ab-group-title .muted").textContent.replace(/\D/g, ""));
+  await p.locator("[data-sim-show]").first().click(); await p.waitForTimeout(600);
+  check("builder: Show in Gear lists just that group", await p.evaluate(() => document.querySelectorAll("#buckets .item-tile[data-id]:not([hidden])").length) === firstN &&
+    (await p.inputValue("#locker-search")).startsWith("id:"));
+  await p.fill("#locker-search", ""); await p.click("#tab-builder"); await p.click('[data-ab-mode="find"]');
   check("builder: no script errors", !p.errors.length, p.errors.join("; "));
   await p.context_.close();
   // Real path: Equip with stat mods sends them to Bungie, one per piece.

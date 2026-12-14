@@ -675,6 +675,22 @@
   .ab-filters summary{ cursor:pointer; width:max-content; }
   .ab-filters .opt-check select{ margin-left:4px; }
   .ab-filter-body{ display:flex; flex-direction:column; gap:2px; margin-top:6px; }
+  /* Similar armor: a mode switch, then one card per group of look-alikes. */
+  .ab-mode{ margin-bottom:14px; }
+  .ab-sim-help{ margin:0; font-size:13px; }
+  .ab-groups{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap:12px; align-items:start; }
+  .ab-group{ padding:14px; display:flex; flex-direction:column; gap:10px; }
+  .ab-group-title{ margin:0; font-family:'Oswald', sans-serif; font-weight:600; font-size:17px; }
+  .ab-group-title .muted{ font-family:var(--font-sans); font-weight:500; font-size:13px; }
+  .ab-group-stats{ margin:0; display:grid; gap:3px; font-size:13px; }
+  .ab-group-stats > div{ display:grid; grid-template-columns:92px 1fr; align-items:center; gap:8px; }
+  .ab-group-stats dt{ display:flex; align-items:center; gap:5px; color:var(--text-dim); }
+  .ab-group-stats dd{ margin:0; display:flex; align-items:center; gap:6px; font-variant-numeric:tabular-nums; }
+  .ab-bar{ flex:1; height:8px; border-radius:999px; background:linear-gradient(90deg, var(--accent-fill) 0 var(--w), color-mix(in srgb, var(--text) 12%, transparent) var(--w)); }
+  .ab-group-stats dd{ min-width:0; }
+  .ab-group-icons{ flex-wrap:wrap; }
+  .ab-icons img.beaten{ opacity:0.45; filter:grayscale(1); }
+  .ab-more-n{ align-self:center; font-size:13px; margin-left:4px; }
   .ab-checks{ gap:2px; }
   .ab-go{ display:flex; flex-direction:column; align-items:stretch; gap:6px; }
   .ab-find{ width:100%; justify-content:center; }
