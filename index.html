@@ -90,9 +90,10 @@
   .feature-kicker{ font-size:14px; font-weight:600; color:var(--accent-text); }
   .feature-name{ font-family:'Oswald', sans-serif; font-weight:700; text-transform:uppercase; font-size:clamp(40px, 7vw, 72px); line-height:1; margin:8px 0 12px; color:var(--text); }
   [data-mode="dark"] .feature-name{ text-shadow:0 0 30px var(--glow); }
-  .feature-surges{ display:flex; align-items:center; flex-wrap:wrap; gap:8px 10px; margin-top:12px; }
-  .feature-surges-label{ font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-dim); }
-  /* Surge icons as corner badges (like the Locker's item tiles). */
+  /* Surge icons as corner badges (like the Locker's item tiles and This Week). */
+  .feature-surges{ position:absolute; top:16px; right:16px; z-index:1; min-height:0; gap:6px; }
+  .feature-surges .surge-chip.icon-only{ width:32px; height:32px; box-shadow:0 0 0 2px var(--bg); }
+  .feature-surges .surge-chip img{ width:19px; height:19px; }
   .tile-surges{ position:absolute; top:10px; right:10px; min-height:0; gap:4px; }
   .tile-surges .surge-chip.icon-only{ width:24px; height:24px; box-shadow:0 0 0 2px var(--bg); }
   .feature-meta{ font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--text-dim); font-variant-numeric:tabular-nums; }
@@ -374,10 +375,10 @@
   document.getElementById("feature").innerHTML =
     '<a class="feature-main" href="' + window.rallyFlagGuideHref("raid", raid.slug) + '">' +
       (raid.art ? '<div class="feature-art"' + (window.rallyFlagArtTint(raid.art) ? ' style="background-color:' + window.rallyFlagArtTint(raid.art) + '"' : "") + '><img src="' + art(raid.art) + '" alt="" fetchpriority="high"></div>' : '') +
+      (S.hasMaster(raid.slug) ? '<span class="surge-row feature-surges" data-surges="' + raid.slug + '" data-icons-only aria-busy="true"><span class="sr-only">Master surges: </span></span>' : '') +
       '<div class="feature-body"><div class="feature-kicker">Featured raid this week</div>' +
       '<div class="feature-name">' + raid.name + '</div>' +
       '<div class="feature-meta">' + raid.encounterCount + ' encounters · rotates in ' + days + 'd ' + hours + 'h</div>' +
-      (S.hasMaster(raid.slug) ? '<div class="feature-surges"><span class="feature-surges-label">Master surges</span><span class="surge-row" data-surges="' + raid.slug + '" aria-busy="true"><span class="surge-note">Loading…</span></span></div>' : '') +
       '<span class="feature-cta">Open the guide</span></div></a>' +
     '<div class="feature-tiles">' + tiles.map(([kind, a, guideKind]) =>
       '<a class="feature-tile" href="' + window.rallyFlagGuideHref(guideKind, a.slug) + '">' + (a.art ? '<img src="' + art(a.art) + '" alt="" loading="lazy">' : '') +

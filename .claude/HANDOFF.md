@@ -333,6 +333,13 @@ Next promotion range starts at `ed12986`. Before promoting, run `SITE_ROOT=<prod
     prod 27/27, live 25/25; IndexNow accepted). Next promotion starts
     from 1c6e84a.
 
+166. **Home's big card: surge icons, no label** (owner, 2026-12-14: "Do we
+    need the text on the big card?"). The featured raid's Master surges
+    were a "MASTER SURGES" mono label plus named pills under the meta line;
+    the tiles under it and This Week already show them as corner icon
+    badges. Now the big card does too (top right, 32px, named for screen
+    readers and in the tooltip). Test: locker-check "Master surges".
+
 ## Rescan items (all done and live)
 
 5. Done — see table above.
