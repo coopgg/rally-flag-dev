@@ -1946,7 +1946,10 @@
     const reach = h => { const v = opt.reach && opt.reach[ARMOR_STATS.indexOf(h)]; return '<small class="opt-reach">' + (opt.reach && v != null ? "up to " + v : "") + "</small>"; };
     const side = '<div class="ab-side panel-card">' +
       '<div class="ab-field"><span class="ab-label" id="ab-for">For</span><div class="ab-chips" role="group" aria-labelledby="ab-for">' + OWNERS.map(x => '<button type="button" class="chip" data-opt-char="' + x.id + '" aria-pressed="' + (x.id === opt.charId) + '">' + esc(x.name) + "</button>").join("") + "</div></div>" +
-      '<div class="ab-field"><span class="ab-label" id="ab-stats">Stats you need</span><div class="opt-mins" role="group" aria-labelledby="ab-stats">' + ARMOR_STATS.map(h => '<label class="opt-min">' + statIconHtml(h) + "<span>" + esc(statName(h)) + '</span><input type="number" inputmode="numeric" min="0" max="200" step="5" id="opt-min-' + h + '" value="' + (opt.mins[h] || 0) + '" data-opt-min="' + h + '" aria-label="' + esc(statName(h)) + ' at least">' + reach(h) + "</label>").join("") + "</div></div>" +
+      '<div class="ab-field"><span class="ab-label" id="ab-stats">Stats you need</span><div class="opt-mins" role="group" aria-labelledby="ab-stats">' + ARMOR_STATS.map(h => { const v = opt.mins[h] || 0, k = ARMOR_STATS.indexOf(h), r = opt.reach && opt.reach[k];
+        return '<div class="opt-min"><label class="opt-min-name" for="opt-min-' + h + '">' + statIconHtml(h) + "<span>" + esc(statName(h)) + '</span></label><input type="number" inputmode="numeric" min="0" max="200" step="5" id="opt-min-' + h + '" value="' + v + '" data-opt-min="' + h + '">' + reach(h) +
+          '<input type="range" class="opt-slide" min="0" max="200" step="5" value="' + v + '" data-opt-slide="' + h + '" aria-label="' + esc(statName(h)) + ' slider" style="--fill:' + (v / 2) + "%;--reach:" + (r != null ? Math.min(200, r) / 2 : 100) + '%">' +
+          '<span class="opt-ticks" aria-hidden="true"><span>0</span><span>50</span><span>100</span><span>150</span><span>200</span></span></div>'; }).join("") + "</div></div>" +
       '<div class="ab-field"><label class="ab-label" for="opt-exotic">Exotic</label><select class="chip chip-select" id="opt-exotic"><option value="any">Any (or none)</option><option value="none">No Exotic</option>' +
         exos.map(([h, n]) => '<option value="' + h + '"' + (opt.exotic === h ? " selected" : "") + ">" + esc(n) + "</option>").join("") + "</select></div>" +
       '<div class="ab-field"><label class="ab-label" for="opt-set">Set bonus</label><div class="ab-chips"><select class="chip chip-select" id="opt-set"><option value="">Any</option>' + sets.map(([h, n]) => '<option value="' + h + '"' + (opt.set === h ? " selected" : "") + ">" + esc(n) + "</option>").join("") + "</select>" +
@@ -2033,8 +2036,20 @@
     $("opt-mods").addEventListener("change", e => { opt.mods = +e.target.value; });
     $("opt-mw").addEventListener("change", e => { opt.mw = e.target.checked; });
     if ($("opt-frags")) $("opt-frags").addEventListener("change", e => { opt.frags = e.target.checked; });
+    // The number box and the slider (stops every 5, marks every 50) move together.
+    const setMin = (h, v, from) => {
+      v = Math.max(0, Math.min(OPT_MAX, Math.round(+v || 0)));
+      opt.mins[h] = v;
+      const num = box.querySelector('[data-opt-min="' + h + '"]'), sl = box.querySelector('[data-opt-slide="' + h + '"]');
+      if (from !== num && num) num.value = v;
+      if (sl){ if (from !== sl) sl.value = v; sl.style.setProperty("--fill", (v / 2) + "%"); }
+    };
+    box.querySelectorAll("[data-opt-slide]").forEach(sl => {
+      sl.addEventListener("input", () => setMin(sl.dataset.optSlide, sl.value, sl));
+      sl.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); $("opt-go").click(); } });
+    });
     box.querySelectorAll("[data-opt-min]").forEach(inp => {
-      inp.addEventListener("input", () => { opt.mins[inp.dataset.optMin] = Math.max(0, Math.min(OPT_MAX, +inp.value || 0)); });
+      inp.addEventListener("input", () => setMin(inp.dataset.optMin, inp.value, inp));
       inp.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); $("opt-go").click(); } });
     });
     // Pinning or leaving out a piece searches again straight away (it's quick).

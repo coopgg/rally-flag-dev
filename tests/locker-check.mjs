@@ -1047,6 +1047,12 @@ await section("Builder", async () => {
   check("builder: a stat's header sorts by it", byFirst.every((t, k) => k === 0 || t <= byFirst[k - 1]) && await p.getAttribute("[data-opt-sort]", "aria-pressed") === "true", s2 + ": " + byFirst.slice(0, 8).join(","));
   await p.click('[data-opt-sort="total"]');
   const firstStat = await p.getAttribute("[data-opt-min]", "data-opt-min");
+  const slide = p.locator('[data-opt-slide="' + firstStat + '"]');
+  await slide.focus(); for (let k = 0; k < 4; k++) await p.keyboard.press("ArrowRight");
+  const slid = await p.inputValue("#opt-min-" + firstStat);
+  await p.fill("#opt-min-" + firstStat, "150");
+  check("builder: each stat's slider stops every 5 and moves with its number box", slid === "20" && await slide.inputValue() === "150" && await p.locator(".opt-ticks").first().textContent() === "050100150200", slid);
+  await p.fill("#opt-min-" + firstStat, "0");
   const topFirst = Math.max(...await firstStats(p));
   await p.fill("#opt-min-" + firstStat, String(topFirst)); await p.click("#opt-go"); await p.waitForTimeout(800);
   check("builder: every result meets the minimums", await p.locator(rows).count() >= 1 && (await firstStats(p)).every(v => v >= topFirst));

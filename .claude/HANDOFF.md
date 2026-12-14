@@ -413,6 +413,15 @@ Next promotion range starts at `ed12986`. Before promoting, run `SITE_ROOT=<prod
     do from the D2AP comparison: tuning mods, several set bonuses with
     perk names, fragment picker by element, armor filters.
 
+171. **Builder: stat sliders** (owner, 2026-12-14, after a D2ArmorPicker
+    screenshot: "I like the sliders with stopping points from 0 - 200").
+    Each stat row has a slider under its number box (`.opt-slide`, 0-200,
+    stops every 5, marks at 0/50/100/150/200 in `.opt-ticks`); the two
+    move together (`setMin` in wireBuilder). The track is filled to the
+    minimum, lighter up to what the last search could reach ("up to N"),
+    grey past it (`--fill` / `--reach`). Enter on a slider searches.
+    Test: locker-check Builder.
+
 ## Rescan items (all done and live)
 
 5. Done — see table above.
