@@ -184,12 +184,18 @@
   .view-tab[aria-selected="true"]{ color:var(--accent-text); border-bottom-color:var(--accent); }
   .view-tab span{ font-family:var(--font-sans); font-weight:500; font-size:13px; letter-spacing:0; color:var(--text-dim); margin-left:4px; }
   .view-tab{ white-space:nowrap; }
+  .view-tab .tab-long{ font:inherit; }
   /* Five tabs: on a phone the row scrolls sideways on its own (the page never does). */
   @media (max-width:640px){
     .view-tabs{ gap:0; overflow-x:auto; scrollbar-width:none; }
     .view-tabs::-webkit-scrollbar{ display:none; }
     .view-tab{ font-size:13.5px; letter-spacing:0.02em; padding:10px 6px; }
     .view-tab span{ font-size:12px; margin-left:3px; }
+  }
+  /* Narrow phones: "Sets", so all five tabs fit on one line. */
+  @media (max-width:420px){
+    .view-tab .tab-long{ display:none; }
+    .view-tab{ padding:10px 5px; letter-spacing:0; }
   }
   .sets-intro{ margin:20px 0 0; max-width:70ch; font-size:14px; color:var(--text-dim); }
   .set-grid{ margin-top:10px; }
@@ -1053,7 +1059,7 @@
       <button class="view-tab" type="button" role="tab" id="tab-gear" aria-controls="view-gear" aria-selected="true">Gear</button>
       <button class="view-tab" type="button" role="tab" id="tab-loadouts" aria-controls="view-loadouts" aria-selected="false" tabindex="-1">Loadouts <span id="lo-count"></span></button>
       <button class="view-tab" type="button" role="tab" id="tab-builder" aria-controls="view-builder" aria-selected="false" tabindex="-1">Builder</button>
-      <button class="view-tab" type="button" role="tab" id="tab-sets" aria-controls="view-sets" aria-selected="false" tabindex="-1">Armor Sets <span id="sets-count"></span></button>
+      <button class="view-tab" type="button" role="tab" id="tab-sets" aria-controls="view-sets" aria-selected="false" tabindex="-1"><b class="tab-long">Armor </b>Sets <span id="sets-count"></span></button>
       <button class="view-tab" type="button" role="tab" id="tab-godrolls" aria-controls="view-godrolls" aria-selected="false" tabindex="-1">God Rolls <span id="godrolls-count"></span></button>
     </div>
 

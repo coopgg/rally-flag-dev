@@ -2171,9 +2171,9 @@ await section("God Rolls", async () => {
   await prod.waitForTimeout(6000);
   check("god rolls (rallyflag.gg): the Locker line shows there too", await prod.evaluate(() => rallyFlagHasLocker()) === true && await prod.isVisible("#owned-auth-row") && !prod.errors.length, prod.errors.join("; "));
   await prod.context_.close();
-  // Phone: the four Locker tabs fit on one line; the page's Type row swipes instead of wrapping.
+  // Phone: the five Locker tabs fit on one line; the page's Type row swipes instead of wrapping.
   const P = await open({ width: 360, touch: true, hash: "#godrolls" });
-  check("god rolls (phone): the Locker's four tabs fit on one line", await P.evaluate(() => { const t = document.querySelector(".view-tabs"); return t.scrollWidth <= t.clientWidth && [...t.children].every(c => c.getBoundingClientRect().height < 50); }));
+  check("god rolls (phone): the Locker's five tabs fit on one line", await P.evaluate(() => { const t = document.querySelector(".view-tabs"); return t.scrollWidth <= t.clientWidth && [...t.children].every(c => c.getBoundingClientRect().height < 50); }));
   await P.goto(BASE + "god-rolls.html"); await P.waitForSelector("#type-chips .chip", { timeout: 60000 }); await P.waitForTimeout(2500);
   check("god rolls (phone): Type is one swipeable row and the weapons start within two screens", await P.evaluate(() => { const c = document.getElementById("type-chips"); return c.scrollWidth > c.clientWidth && c.getBoundingClientRect().height < 50 && document.getElementById("weapon-grid").getBoundingClientRect().top < 1000 && document.documentElement.scrollWidth <= innerWidth; }));
   await P.context_.close();
