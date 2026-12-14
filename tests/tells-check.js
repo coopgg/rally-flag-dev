@@ -26,9 +26,7 @@ const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
 const ALLOWED = {
   "dark-glow": { why: "the themes' coloured glows: owner's call (HANDOFF item 160 asks), not a bug until decided" },
   "marketing-buzzword": { why: "\"empower\" is a Destiny verb (empowering buffs)", files: ["artifacts.html", "builds.html"] },
-  "low-contrast": { why: "static scan can't see the art and scrim behind the Distortions button; axe passes in the browser", files: ["distortions.html"] },
   "broken-image": { why: "Distortions' art <img> gets its src from script", files: ["distortions.html"] },
-  "marquee": { why: "Distortions' HUD shine sweep: owner's call (HANDOFF item 160 asks)", files: ["distortions.html"] },
   "pulsing-dot": { why: "Locker farming button: the dot pulses only while farming is running (real status)", files: ["locker.html"] },
   "repeating-stripes-gradient": { why: "stat bars split into 10 segments like the game's", files: ["locker.html", "weapons.html"] },
   "side-tab": { why: "Locker search suggestions: selected row marker", files: ["locker.html"] }

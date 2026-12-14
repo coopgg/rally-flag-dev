@@ -307,6 +307,27 @@ Next promotion range starts at `ed12986`. Before promoting, run `SITE_ROOT=<prod
     messages weren't touched. This ends the 157-164 batch: promote it
     together after the owner checks dev (from dev `0f3b386`).
 
+165. **Distortions card rebuilt to match the site** (owner, 2026-12-14:
+    "the card is an outlier"). The HUD card was centred and narrow, with
+    a slanted gradient button found nowhere else, a looping shine sweep,
+    a glowing line, monospace on the label, sentence and links, and a main
+    button ("Farm X at higher tier") that went to the Rotation page.
+    Now it's built like Home's featured raid:
+    - destination art across the card, text on the left;
+    - "Distorted now", the destination in Oswald, "Shifts in 18:36" (mono
+      only on the clock);
+    - "Crystocrene armor drops at a higher tier here this hour";
+    - one button that says where it goes ("See Crystocrene set
+      bonuses") and a plain link to Public Events.
+    Nine-Touched is a tinted callout under it (Impeccable flagged a
+    left-stripe version as a template tell). Up next is three art tiles
+    like Home's, each linking to that destination's set bonuses. Phone:
+    art on top, text below. The subtitle is now "Which destination is
+    Distorted this hour and the next three, in your local time." The
+    marquee and low-contrast exceptions in tests/tells-check.js are gone
+    with the old card. The Discord bot's distortion message is
+    unchanged.
+
 ## Rescan items (all done and live)
 
 5. Done — see table above.
