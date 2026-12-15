@@ -497,6 +497,8 @@ Next promotion range starts at `ed12986`. Before promoting, run `SITE_ROOT=<prod
 
 178. **Builder FAQ pill** (2026-12-15, owner asked instead of a help page like D2ArmorPicker's). Third Builder pill "FAQ" (`opt.mode` "faq"): seven short Q&A cards from `BUILDER_FAQ` in locker.js (what Find a build does, mods/masterwork/tuning, Exotics, fragments, postmaster armor not counted, Equip/Save, Similar armor). Keep the answers in step with the Builder when its options change.
 
+    **Promoted 167-178 together** (owner, 2026-12-15: "promote it all"): dev 9741af6..eb68ce6 → prod fcb4687. Live checks 25/25 on rallyflag.gg, IndexNow sent (distortions.html, locker.html). Next promotion starts from dev eb68ce6.
+
 ## Rescan items (all done and live)
 
 5. Done — see table above.
