@@ -503,6 +503,8 @@ Next promotion range starts at `ed12986`. Before promoting, run `SITE_ROOT=<prod
 
 180. **Locker: moves make room** (2026-12-15, owner: DIM moves things away when a character is full; we refused). `moveTo(item, dest, keep)` now calls `makeRoom` before anything lands on a character, so every move, equip, drag, bulk move, Copies move and postmaster pull (`pull`) sends the slot's most spare item (`spareFirst`: Junk, then unlocked, then not Favorite/Keep, then lowest Power; never equipped, never one in the same batch) to the vault when the slot already holds 9. `run()` adds what went to the message ("Sent Tranquility to the vault to make room." / "Sent 3 items…"; `ROOM_MADE`). A batch bigger than the slot still skips what can't fit and counts it. Vault-full isn't handled (Bungie's error says so). Tests: locker-check "Make room" (real path: the spare's vault transfer comes before the item that needed the space).
 
+    **Promoted 179-180 + the Copies masterwork icon** (owner, 2026-12-15: "Promote"): dev eb68ce6..fc4e79d → prod 171bb9b. Live checks 25/25 on rallyflag.gg, IndexNow sent (locker.html). Next promotion starts from dev fc4e79d.
+
 ## Rescan items (all done and live)
 
 5. Done — see table above.
