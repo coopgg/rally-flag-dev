@@ -163,6 +163,8 @@ deleted again; if a promotion range spans them, their add+delete cancels out.)
   every change goes into a 5-minute sessionStorage journal laid over any
   profile minted before it (older of response/secondary minted stamps);
   DestinyItemNotFound triggers a one-item GetItem lookup and one retry.
+  A move onto a full slot (9) first sends that slot's most spare item to
+  the vault (`makeRoom` in `moveTo`, HANDOFF item 180), as DIM does.
   After every action the profile re-syncs on its own (1.5s debounce).
   Farming mode (per character, sessionStorage) runs every 45s while the
   tab is visible: inventory over 7 per slot and postmaster gear go to the vault.

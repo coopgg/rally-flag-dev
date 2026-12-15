@@ -23,6 +23,7 @@ const TYPES = { ".html": "text/html", ".js": "application/javascript", ".css": "
 const DEMO = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/locker-demo.json"), "utf8"));
 const WEEK = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/your-week-demo.json"), "utf8"));
 const [TITAN] = DEMO.profile.data.characterIds;
+const INV_CAP = 9; // unequipped items per slot on a character
 const MAINT = { ErrorCode: 5, ThrottleSeconds: 0, ErrorStatus: "SystemDisabled", Message: "This system is temporarily disabled for maintenance.", MessageData: {} };
 
 // ---------- results ----------
@@ -425,7 +426,7 @@ await section("Search filters", async () => {
   await p.selectOption("#bulk-move", TITAN); await p.click("#bulk-move-go");
   if (/Tap again/.test(await p.textContent("#bulk-move-go"))) await p.click("#bulk-move-go");
   await idle(p);
-  check("bulk: moves what's shown to a character (full slots are skipped and counted)", moving.length > 0 && /Moved [1-9]\d* items?/.test(await toastText(p)) && (await q("is:infuse in:titan")).length >= 1, await toastText(p));
+  check("bulk: moves what's shown to a character (full slots make room)", moving.length > 0 && /Moved [1-9]\d* items?/.test(await toastText(p)) && (await q("is:infuse in:titan")).length >= 1, await toastText(p));
   check("search: no script errors", !p.errors.length, p.errors.join("; "));
   await p.context_.close();
 });
@@ -538,6 +539,37 @@ await section("Wish list", async () => {
   await p.keyboard.press("Escape");
   check("wish: Delete (two taps) removes the roll and the badge", await p.locator(tile + " .tile-wish").count() === 0 && await p.evaluate(() => localStorage.getItem("rallyflag_locker_wishes")) === "{}");
   check("wish: no script errors", !p.errors.length, p.errors.join("; "));
+  await p.context_.close();
+});
+
+// ---------- 2d1. Make room (a full slot sends a spare to the vault, as DIM does) ----------
+await section("Make room", async () => {
+  const p = await open({ real: true });
+  const shownIds = async () => [...new Set(await p.$$eval("#buckets .item-tile[data-id]:not([hidden])", t => t.map(x => x.dataset.id)))];
+  const q = async text => { await p.fill("#locker-search", text); await p.waitForTimeout(350); return shownIds(); };
+  const KINETIC = 1498876634;
+  const titanKin = DEMO.characterInventories.data[TITAN].items.filter(i => i.bucketHash === KINETIC).map(i => i.itemInstanceId);
+  const vaultKin = await q("in:vault slot:kinetic");
+  check("make room: the sample Titan's kinetic slot has one space and the vault has kinetic weapons", titanKin.length === INV_CAP - 1 && vaultKin.length >= 3, titanKin.length + " / " + vaultKin.length);
+  // Two in: the first fills the slot, the second sends one of the Titan's own to the vault (never one of the two).
+  const two = vaultKin.slice(0, 2);
+  await q(two.map(id => "id:" + id).join(" or "));
+  p.calls.length = 0;
+  await p.selectOption("#bulk-move", TITAN); await p.click("#bulk-move-go"); await idle(p);
+  const tr = p.calls.filter(c => c.ep === "TransferItem").map(c => c.body);
+  const spare = tr.find(b => b.transferToVault && titanKin.includes(b.itemId));
+  const lastIn = tr.findIndex(b => !b.transferToVault && b.itemId === two[1]);
+  check("make room: a bulk move into a full slot sends a spare to the vault first", /^Moved 2 items/.test(await toastText(p)) && /to the vault to make room/.test(await toastText(p)) &&
+    !!spare && tr.indexOf(spare) < lastIn && !tr.some(b => b.transferToVault && two.includes(b.itemId)), await toastText(p) + " " + JSON.stringify(tr));
+  check("make room: the slot stays at 9", (await q("in:titan slot:kinetic -is:equipped")).length === INV_CAP);
+  // One in from the item popup: the same.
+  await q("id:" + vaultKin[2]);
+  await p.click('#buckets .item-tile[data-id="' + vaultKin[2] + '"]');
+  await p.click('#item-dialog [data-act="move"][data-to="' + TITAN + '"]'); await idle(p);
+  const said = await toastText(p);
+  await p.keyboard.press("Escape");
+  check("make room: Move in the popup makes room too and says what went", /to the vault to make room/.test(said) && (await q("in:titan slot:kinetic -is:equipped")).length === INV_CAP, said + " " + (await q("in:titan slot:kinetic -is:equipped")).length);
+  check("make room: no script errors", !p.errors.length, p.errors.join("; "));
   await p.context_.close();
 });
 

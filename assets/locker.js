@@ -995,13 +995,19 @@
     return { items, power: gearPower(items) };
   }
 
+  // A full slot (9) sends its most spare item to the vault first, as DIM
+  // does; `keep` are items that mustn't go (the ones being moved in).
+  // What went is noted in ROOM_MADE for the action's message.
+  let ROOM_MADE = [];
   async function makeRoom(charId, bucket, keep){
     const inv = ITEMS.filter(i => i.owner === charId && !i.equipped && i.def.b === bucket);
     if (inv.length < INVENTORY_CAP) return;
     const spare = inv.filter(i => !keep.has(i.id)).sort(spareFirst)[0];
     if (!spare) throw new Error("Your " + ownerLabel(charId) + " has no room in that slot. Move something to the vault first.");
     await moveTo(spare, "vault");
+    ROOM_MADE.push(spare);
   }
+  const roomNote = () => !ROOM_MADE.length ? "" : ROOM_MADE.length === 1 ? " Sent " + ROOM_MADE[0].def.n + " to the vault to make room." : " Sent " + ROOM_MADE.length + " items to the vault to make room.";
   async function equipSet(items, charId){
     const keep = new Set(items.map(i => i.id));
     for (const item of items){
@@ -3222,7 +3228,7 @@
         '<button type="button" class="act-btn" id="cp-junk"' + (picked.length ? "" : ' aria-disabled="true"') + ">Tag " + picked.length + " Junk</button>" +
         '<button type="button" class="act-btn" id="cp-unlock"' + (unlockN ? "" : ' aria-disabled="true"') + ">Unlock " + unlockN + "</button>" +
         '<button type="button" class="act-btn" id="cp-show"' + (picked.length ? "" : ' aria-disabled="true"') + ">Show in Gear</button>" +
-        '<p class="muted cp-room" id="cp-room">' + (toMove > room ? "Your " + esc(ownerLabel(copies.dest)) + " has room for " + Math.max(0, room) + ". Dismantle those, then move the rest." : "Room for " + room + " on your " + esc(ownerLabel(copies.dest)) + ".") + "</p></div>" : "";
+        '<p class="muted cp-room" id="cp-room">' + (toMove > INVENTORY_CAP ? INVENTORY_CAP + " fit on your " + esc(ownerLabel(copies.dest)) + " at once. Dismantle those, then move the rest." : toMove > room ? "Your " + esc(ownerLabel(copies.dest)) + " has room for " + Math.max(0, room) + ", so " + (toMove - Math.max(0, room)) + " of its other weapons in that slot go to the vault first." : "Room for " + room + " on your " + esc(ownerLabel(copies.dest)) + ".") + "</p></div>" : "";
     const haveLocked = have.filter(i => !(i.state & STATE_LOCKED)).length;
     const haveActs = have.length ? '<div class="cp-acts"><button type="button" class="act-btn" id="cp-lock"' + (haveLocked ? "" : ' aria-disabled="true"') + ">Lock " + haveLocked + "</button>" +
       '<button type="button" class="act-btn" id="cp-keep">Tag ' + have.length + " Keep</button></div>" : "";
@@ -3557,8 +3563,9 @@
       moveMany(todo, dest, equipped ? " Equipped items stay where they are." : "");
     }
   }
-  // Moves items one at a time. A character holds 9 per slot, so a slot
-  // that's full is skipped; the message says how many didn't fit.
+  // Moves items one at a time. A character holds 9 per slot: a full slot
+  // sends its spare items to the vault (never ones in this batch), and
+  // what still doesn't fit is skipped; the message says how many.
   function moveMany(todo, dest, extra, after){
     const where = dest === "vault" ? "the vault" : "your " + ownerLabel(dest);
     let moved = 0;
@@ -3566,9 +3573,9 @@
     return run("Moving " + todo.length + " item" + (todo.length === 1 ? "" : "s") + " to " + where,
       () => "Moved " + moved + " item" + (moved === 1 ? "" : "s") + " to " + where + "." + (skipped.length ? " " + skipped.length + " didn't fit or couldn't move." : "") + (typeof extra === "function" ? extra(moved) : extra || ""),
       async () => {
+        const keep = new Set(todo.map(i => i.id));
         for (const i of todo){
-          if (dest !== "vault" && ITEMS.filter(x => x.owner === dest && !x.equipped && x.def.b === i.def.b).length >= INVENTORY_CAP){ skipped.push(i); continue; }
-          try { await moveTo(i, dest); moved++; }
+          try { await moveTo(i, dest, keep); moved++; }
           catch (err){ if (FATAL.test(err.status || "")) throw err; skipped.push(i); }
           toast("Moving " + (moved + skipped.length) + " of " + todo.length + "…", "busy");
         }
@@ -3954,11 +3961,11 @@
     if (!rep) throw new Error("It's equipped and your " + ownerLabel(item.owner) + " has nothing else in that slot to swap in. Move something there first.");
     await equipCall(rep, item.owner);
   }
-  async function moveTo(item, dest){
+  async function moveTo(item, dest, keep){
     if (item.owner === dest) return;
     if (item.equipped) await swapOut(item);
     if (item.owner !== "vault"){ await transfer(item, true, item.owner); landed(item, "vault"); }
-    if (dest !== "vault"){ await transfer(item, false, dest); landed(item, dest); }
+    if (dest !== "vault"){ await makeRoom(dest, item.def.b, keep || new Set([item.id])); await transfer(item, false, dest); landed(item, dest); }
   }
   async function equipOn(item, charId){
     if (!classOk(item, charId)) throw new Error("Only a " + (CLASS_NAMES[item.def.c] || "matching class") + " can equip this.");
@@ -3971,6 +3978,7 @@
     rememberItems([item]);
   }
   async function pull(pm){
+    if (pm.gear) await makeRoom(pm.owner, pm.gear.def.b, new Set());
     await post("PullFromPostmaster", { itemReferenceHash: pm.hash, stackSize: pm.quantity, itemId: pm.instanceId, characterId: pm.owner });
     POSTMASTER = POSTMASTER.filter(p => p !== pm);
     if (pm.gear) ITEMS.push(pm.gear);
@@ -3998,6 +4006,7 @@
     toast(busy + "…", "busy");
     document.body.classList.add("locker-busy");
     const attempt = async () => {
+      ROOM_MADE = [];
       try { await fn(); }
       catch (err){
         if (err.status === "DestinyItemNotFound" && item && await relocate(item).catch(() => false)){ await fn(); return; }
@@ -4007,7 +4016,7 @@
     return enqueue(attempt).then(() => {
       computeSets(); render();
       if (after) after(); // redraws the popup first, so the message isn't wiped
-      toast(typeof done === "function" ? done() : done, "ok");
+      toast((typeof done === "function" ? done() : done) + roomNote(), "ok");
     }, err => {
       computeSets(); render(); // partial progress (e.g. reached the vault) still shows
       if (after) after();
