@@ -2117,9 +2117,21 @@
     return '<div class="ab">' + side + '<div class="ab-main">' + main + "</div></div>";
   }
   function builderHtml(){
-    const mode = '<div class="ab-chips ab-mode" role="group" aria-label="Builder"><button type="button" class="chip" data-ab-mode="find" aria-pressed="' + (opt.mode !== "similar") + '">Find a build</button>' +
-      '<button type="button" class="chip" data-ab-mode="similar" aria-pressed="' + (opt.mode === "similar") + '">Similar armor</button></div>';
-    return mode + (opt.mode === "similar" ? similarHtml() : findHtml());
+    const pill = (m, label) => '<button type="button" class="chip" data-ab-mode="' + m + '" aria-pressed="' + ((opt.mode || "find") === m) + '">' + label + "</button>";
+    const mode = '<div class="ab-chips ab-mode" role="group" aria-label="Builder">' + pill("find", "Find a build") + pill("similar", "Similar armor") + pill("faq", "FAQ") + "</div>";
+    return mode + (opt.mode === "similar" ? similarHtml() : opt.mode === "faq" ? faqHtml() : findHtml());
+  }
+  const BUILDER_FAQ = [
+    ["What does Find a build do?", "Set the lowest number you'll take for each stat and press Find the best armor. It checks every armor piece your character can wear, in the vault or on any character, and lists the sets that reach your numbers, best first."],
+    ["Why does a build add mods?", "Each piece takes one stat mod (+10 or +5), masterworking adds to a piece's lowest stats, and Tier 5 armor has a tuning slot. The search only uses them where it needs to, and an opened build lists what goes on which piece. Stat mods, masterworking and tuning each have their own setting."],
+    ["How do Exotics work?", "Pick one and every build includes it. If you own more than one copy, the search uses whichever fits best. No Exotic leaves them all out."],
+    ["Do fragments count?", "Yes. Pick an element and the fragments you run, and their stat bonuses and penalties count toward your numbers. It starts with the ones on your subclass now."],
+    ["Is postmaster armor included?", "No. Pull it from the postmaster in the Gear tab first."],
+    ["What do Equip and Save do?", "Equip moves the pieces to your character, puts them on and adds the mods and tuning. Save as loadout keeps the build in the Loadouts tab for later."],
+    ["What is Similar armor?", "It groups your armor by stat spread, leaving out mods and masterworking. Pieces with a better copy in the same slot are dimmed, which makes them good Junk picks. Copy DIM search pastes a group into DIM."]
+  ];
+  function faqHtml(){
+    return '<div class="ab-faq">' + BUILDER_FAQ.map(([q, a]) => '<div class="panel-card ab-faq-card"><h2 class="ab-faq-q">' + q + '</h2><p class="ab-faq-a">' + a + "</p></div>").join("") + "</div>";
   }
   function findHtml(){
     if (!opt.charId || !ownerOf(opt.charId)) opt.charId = (OWNERS.slice().sort((a, b) => b.played - a.played)[0] || {}).id;
@@ -2258,6 +2270,7 @@
     const again = sel => { renderBuilder(); const t = sel && box.querySelector(sel); if (t) t.focus(); };
     box.querySelectorAll("[data-ab-mode]").forEach(b => b.addEventListener("click", () => { opt.mode = b.dataset.abMode; again('[data-ab-mode="' + opt.mode + '"]'); }));
     if (opt.mode === "similar"){ wireSimilar(box, again); return; }
+    if (opt.mode === "faq") return;
     box.querySelectorAll("[data-opt-char]").forEach(b => b.addEventListener("click", () => {
       if (opt.charId === b.dataset.optChar) return;
       opt.charId = b.dataset.optChar; opt.exotic = "any"; opt.set = ""; opt.set2 = ""; opt.fragEl = null; opt.fragSel = null; opt.results = null; opt.reach = null; opt.lock = {}; opt.skip = []; opt.menu = ""; opt.open = "";

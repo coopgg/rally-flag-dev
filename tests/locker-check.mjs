@@ -1170,7 +1170,11 @@ await section("Builder", async () => {
   await p.locator("[data-sim-show]").first().click(); await p.waitForTimeout(600);
   check("builder: Show in Gear lists just that group", await p.evaluate(() => document.querySelectorAll("#buckets .item-tile[data-id]:not([hidden])").length) === firstN &&
     (await p.inputValue("#locker-search")).startsWith("id:"));
-  await p.fill("#locker-search", ""); await p.click("#tab-builder"); await p.click('[data-ab-mode="find"]');
+  await p.fill("#locker-search", ""); await p.click("#tab-builder");
+  await p.click('[data-ab-mode="faq"]'); await p.waitForSelector(".ab-faq");
+  check("builder: the FAQ pill shows the Builder questions", await p.locator(".ab-faq-q").count() >= 5);
+  v = await axe(p); check("builder: the FAQ passes axe", !v.length, v.join(", "));
+  await p.click('[data-ab-mode="find"]');
   check("builder: no script errors", !p.errors.length, p.errors.join("; "));
   await p.context_.close();
   // Real path: Equip with stat mods sends them to Bungie, one per piece.
