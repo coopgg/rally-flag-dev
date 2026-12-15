@@ -3178,13 +3178,18 @@
       return '<span class="cmp-perk-ico' + (alt ? " alt" : "") + (hit ? " hit" : "") + '" title="' + esc(p.n + (alt ? " (can switch to)" : "") + (hit ? ", wanted" : "")) + '">' + (p.i ? '<img src="' + esc(img(p.i)) + '" alt="" width="28" height="28" loading="lazy">' : "") +
         '<span class="sr-only">' + esc(p.n) + (alt ? " (can switch to)" : "") + (hit ? " (wanted)" : "") + "</span></span>"; };
     const perks = sockets.map(x => '<span class="cmp-perk-col">' + ico(x.h, false) + (i.alts[x.k] || []).map(a => a.plugItemHash).filter(a => a !== x.h && showPlug(a)).map(a => ico(a, true)).join("") + "</span>").join("");
-    const mw = mwStatOf(i);
+    // The masterwork as one more icon at the end, ringed when its stat is wanted.
+    const mwPlug = i.plugs.find(h => MW_PLUG.test((DB.items[h] || {}).n || "")), mw = mwStatOf(i);
+    const mwHit = mw && wanted.has("masterwork: " + mw.toLowerCase()), mwTier = mwPlug && /^tier (\d+)/i.exec(DB.items[mwPlug].n);
+    const mwText = mw && "Masterwork: " + mw + (mwTier ? " (tier " + mwTier[1] + ")" : "");
+    const mwIco = mwPlug ? '<span class="cmp-perk-col"><span class="cmp-perk-ico cp-mw' + (mwHit ? " hit" : "") + '" title="' + esc(mwText + (mwHit ? ", wanted" : "")) + '">' + (DB.items[mwPlug].i ? '<img src="' + esc(img(DB.items[mwPlug].i)) + '" alt="" width="28" height="28" loading="lazy">' : "") +
+      '<span class="sr-only">' + esc(mwText) + (mwHit ? " (wanted)" : "") + "</span></span></span>" : "";
     return '<li class="cp-copy' + (pick && !copyOn(i) ? " off" : "") + '">' +
       (pick ? '<input type="checkbox" class="cp-check" id="cp-' + i.id + '" data-cp-sel="' + i.id + '"' + (copyOn(i) ? " checked" : "") + (i.equipped ? " disabled" : "") + ">" : "") +
       '<img class="cp-icon" src="' + esc(img(iconOf(i))) + '" alt="" width="44" height="44" loading="lazy">' +
       '<div class="cp-info">' + (pick ? '<label for="cp-' + i.id + '">' : "<span>") + "<b>" + i.power + "</b> " + esc(ownerLabel(i.owner)) + (i.equipped ? ", equipped" : "") + (pick ? "</label>" : "</span>") +
-        '<span class="cp-flags">' + (locked ? '<span class="flag">Locked</span>' : "") + (tag ? '<span class="flag">' + esc((TAG_LIST.find(t => t[0] === tag) || [, tag])[1]) + "</span>" : "") + (mw ? '<span class="flag' + (wanted.has("masterwork: " + mw.toLowerCase()) ? " hit" : "") + '">' + esc(mw) + "</span>" : "") + "</span>" +
-        '<span class="cmp-perks">' + perks + "</span></div>" +
+        '<span class="cp-flags">' + (locked ? '<span class="flag">Locked</span>' : "") + (tag ? '<span class="flag">' + esc((TAG_LIST.find(t => t[0] === tag) || [, tag])[1]) + "</span>" : "") + "</span>" +
+        '<span class="cmp-perks">' + perks + mwIco + "</span></div>" +
       '<button type="button" class="act-btn cp-open" data-cp-open="' + i.id + '">Open<span class="sr-only"> ' + label + "</span></button></li>";
   }
   function renderCopies(){
