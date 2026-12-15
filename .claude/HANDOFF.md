@@ -499,6 +499,8 @@ Next promotion range starts at `ed12986`. Before promoting, run `SITE_ROOT=<prod
 
     **Promoted 167-178 together** (owner, 2026-12-15: "promote it all"): dev 9741af6..eb68ce6 → prod fcb4687. Live checks 25/25 on rallyflag.gg, IndexNow sent (distortions.html, locker.html). Next promotion starts from dev eb68ce6.
 
+179. **Locker: Copies tab** (2026-12-15, owner: "the same idea as Similar armor, for weapons"; take a gun you have many copies of, pick the perks you want, move the outliers to a character to delete). Sixth Locker tab `#copies` (`renderCopies` / `wireCopies`, state `copies`); on phones under 420px "God Rolls" reads "Rolls" so six tabs fit. No weapon picked: every weapon you own 2+ of (by name, so every version counts), most copies first. The item popup's Compare row has "Clean up N copies" for those weapons. Picked: every perk the weapon can roll (`rollCols`, shared with the wish-list picker: Bungie's definitions via `perkPool`, else the perks on your copies), each with how many of your copies have it (has it or can switch to it, as the wish list counts); presets Our God Roll / Wish list N / Clear; starts from the first wish-list roll. Copies split into Have it / Don't have it. Don't have it: ticked by default except equipped (can't move) and Favorite/Keep; Move N to a character (`moveMany`, shared with the bulk bar; stops at 9 per slot and says how much room there is), Tag Junk, Unlock (the game won't dismantle locked gear), Show in Gear (`id:` search). Have it: Lock, Tag Keep. Save as wish-list roll. Tests: locker-check "Copies" (incl. a real-path TransferItem check and phone columns).
+
 ## Rescan items (all done and live)
 
 5. Done — see table above.

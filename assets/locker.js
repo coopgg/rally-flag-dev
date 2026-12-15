@@ -219,8 +219,8 @@
     saveTags();
     tagsChanged();
   }
-  // Which view is open: gear (default), loadouts (#loadouts), the armor builder (#builder), armor sets (#sets) or God Rolls (#godrolls).
-  const VIEWS = ["gear", "loadouts", "builder", "sets", "godrolls"];
+  // Which view is open: gear (default), loadouts (#loadouts), the armor builder (#builder), armor sets (#sets), God Rolls (#godrolls) or Copies (#copies).
+  const VIEWS = ["gear", "loadouts", "builder", "sets", "godrolls", "copies"];
   function showView(name, focus){
     if (!VIEWS.includes(name)) name = "gear";
     for (const v of VIEWS){
@@ -231,6 +231,7 @@
     $("locker-search").parentElement.hidden = name !== "gear"; // search is for gear
     if (name === "loadouts" && DB) renderLoadouts();
     if (name === "builder" && DB) renderBuilder();
+    if (name === "copies" && DB) renderCopies();
     if (focus) $("tab-" + name).focus();
     history.replaceState(null, "", location.pathname + location.search + (name === "gear" ? "" : "#" + name));
   }
@@ -3113,6 +3114,177 @@
     $("locker-search").focus();
   }
 
+  // ---------------- Copies (clean up a weapon's copies) ----------------
+  // Pick a weapon you have several of, tap the perks you want (several in
+  // a column = any of them), and the copies split into the ones with that
+  // roll and the ones without. The ones without can be tagged Junk,
+  // unlocked and moved to a character to dismantle. Copies are matched by
+  // name, so every version of the weapon counts, and a perk counts when
+  // the copy has it or can switch to it (as the wish list does).
+  const copies = { name: null, cols: null, fallback: "", loading: false, picks: [], sel: new Map(), dest: null };
+  const copiesShown = () => !$("view-copies").hidden;
+  function copyGroups(){
+    const by = new Map();
+    for (const i of ITEMS) if (i.def.t === 3){ const n = wishName(i); by.set(n, (by.get(n) || []).concat(i)); }
+    return [...by.values()].filter(g => g.length > 1).sort((a, b) => b.length - a.length || a[0].def.n.localeCompare(b[0].def.n));
+  }
+  const copyList = name => ITEMS.filter(i => i.def.t === 3 && wishName(i) === name).sort((a, b) => b.power - a.power || (b.equipped - a.equipped));
+  function openCopies(name){
+    if (copies.name !== name) Object.assign(copies, { name, cols: null, fallback: "", picks: [], sel: new Map() });
+    copies.focusName = true;
+    showView("copies");
+  }
+  async function loadCopyCols(){
+    const list = copyList(copies.name), name = copies.name;
+    if (!list.length || copies.loading) return;
+    // The version most copies are, for Bungie's list of perks.
+    const count = new Map(); for (const i of list) count.set(i.hash, (count.get(i.hash) || 0) + 1);
+    const top = list.find(i => i.hash === [...count].sort((a, b) => b[1] - a[1])[0][0]);
+    copies.loading = true;
+    const { cols, fallback } = await rollCols(top, list).finally(() => { copies.loading = false; });
+    if (copies.name !== name) return;
+    copies.cols = cols; copies.fallback = fallback;
+    // Start from the wish list's first roll for it, if there is one.
+    const roll = (WISHES[name] || [])[0];
+    copies.picks = cols.map(() => new Set());
+    if (roll) applyCopyRoll(roll.groups);
+    if (copiesShown()) renderCopies();
+  }
+  // Puts a roll (groups of perk names) into the picks, by column.
+  function applyCopyRoll(groups){
+    copies.picks = copies.cols.map(() => new Set()); copies.sel = new Map();
+    for (const g of groups){
+      const lower = g.map(x => x.toLowerCase());
+      const c = copies.cols.findIndex(col => col.perks.some(e => lower.includes(e.n.toLowerCase())));
+      if (c >= 0) for (const e of copies.cols[c].perks) if (lower.includes(e.n.toLowerCase())) copies.picks[c].add(e.n);
+    }
+  }
+  const copyGroupsPicked = () => copies.picks.filter(x => x.size).map(x => [...x]);
+  const copyHas = (i, groups) => { const have = wishHave(i); return groups.every(g => g.some(y => have.has(y.toLowerCase()))); };
+  // Out of the action by default: equipped (can't move) and Favorite or Keep tags.
+  const copyKept = i => i.equipped || TAGS[i.id] === "favorite" || TAGS[i.id] === "keep";
+  const copyOn = i => copies.sel.has(i.id) ? copies.sel.get(i.id) : !copyKept(i);
+  function copyRow(i, groups, pick){
+    const wanted = new Set(groups.flat().map(x => x.toLowerCase())), locked = !!(i.state & STATE_LOCKED), tag = TAGS[i.id];
+    const label = esc(i.def.n) + ", " + i.power + ", " + esc(ownerLabel(i.owner));
+    const sockets = i.plugs.map((h, k) => ({ h, k })).filter(x => showPlug(x.h) && !isMod(DB.items[x.h]) && !isIntrinsic(DB.items[x.h]));
+    const ico = (h, alt) => { const p = DB.items[h], hit = wanted.has(p.n.toLowerCase());
+      return '<span class="cmp-perk-ico' + (alt ? " alt" : "") + (hit ? " hit" : "") + '" title="' + esc(p.n + (alt ? " (can switch to)" : "") + (hit ? ", wanted" : "")) + '">' + (p.i ? '<img src="' + esc(img(p.i)) + '" alt="" width="28" height="28" loading="lazy">' : "") +
+        '<span class="sr-only">' + esc(p.n) + (alt ? " (can switch to)" : "") + (hit ? " (wanted)" : "") + "</span></span>"; };
+    const perks = sockets.map(x => '<span class="cmp-perk-col">' + ico(x.h, false) + (i.alts[x.k] || []).map(a => a.plugItemHash).filter(a => a !== x.h && showPlug(a)).map(a => ico(a, true)).join("") + "</span>").join("");
+    const mw = mwStatOf(i);
+    return '<li class="cp-copy' + (pick && !copyOn(i) ? " off" : "") + '">' +
+      (pick ? '<input type="checkbox" class="cp-check" id="cp-' + i.id + '" data-cp-sel="' + i.id + '"' + (copyOn(i) ? " checked" : "") + (i.equipped ? " disabled" : "") + ">" : "") +
+      '<img class="cp-icon" src="' + esc(img(iconOf(i))) + '" alt="" width="44" height="44" loading="lazy">' +
+      '<div class="cp-info">' + (pick ? '<label for="cp-' + i.id + '">' : "<span>") + "<b>" + i.power + "</b> " + esc(ownerLabel(i.owner)) + (i.equipped ? ", equipped" : "") + (pick ? "</label>" : "</span>") +
+        '<span class="cp-flags">' + (locked ? '<span class="flag">Locked</span>' : "") + (tag ? '<span class="flag">' + esc((TAG_LIST.find(t => t[0] === tag) || [, tag])[1]) + "</span>" : "") + (mw ? '<span class="flag' + (wanted.has("masterwork: " + mw.toLowerCase()) ? " hit" : "") + '">' + esc(mw) + "</span>" : "") + "</span>" +
+        '<span class="cmp-perks">' + perks + "</span></div>" +
+      '<button type="button" class="act-btn cp-open" data-cp-open="' + i.id + '">Open<span class="sr-only"> ' + label + "</span></button></li>";
+  }
+  function renderCopies(){
+    const box = $("view-copies");
+    if (!DB || !OWNERS.length){ box.innerHTML = ""; return; }
+    const act = box.contains(document.activeElement) ? document.activeElement : null;
+    const keep = act && (act.id ? "#" + act.id : ["data-cp-pick", "data-cp-col", "data-cp-perk", "data-cp-roll", "data-cp-sel", "data-cp-open"].filter(a => act.hasAttribute(a)).map(a => "[" + a + '="' + act.getAttribute(a).replace(/"/g, '\\"') + '"]').join(""));
+    const list = copies.name ? copyList(copies.name) : [];
+    if (list.length < 2){
+      copies.name = null;
+      const groups = copyGroups();
+      box.innerHTML = '<p class="sets-intro">Pick a weapon you have more than one of. Tap the perks you want, and the copies without them can go to a character for you to dismantle.</p>' +
+        (groups.length ? '<ul class="cp-list">' + groups.map(g => { const d = g[0].def;
+          return '<li><button type="button" class="cp-pick" data-cp-pick="' + esc(wishName(g[0])) + '"><img src="' + esc(img(d.i)) + '" alt="" width="40" height="40" loading="lazy">' +
+            '<span class="cp-pick-name">' + esc(d.n) + "<small>" + esc(d.y || "Weapon") + "</small></span><b>" + g.length + '<span class="sr-only"> copies</span></b></button></li>'; }).join("") + "</ul>"
+          : '<p class="muted ab-empty">You don\'t have two copies of any weapon.</p>');
+      box.querySelectorAll("[data-cp-pick]").forEach(b => b.addEventListener("click", () => openCopies(b.dataset.cpPick)));
+      if (keep){ const f = box.querySelector(keep); if (f) f.focus(); }
+      return;
+    }
+    if (!copies.cols){ if (copies.focusName) box.focus(); box.innerHTML = '<p class="sets-intro" role="status">Loading every perk ' + esc(list[0].def.n) + " can roll…</p>"; loadCopyCols().catch(e => toast(e.message || String(e), "error")); return; }
+    const d = list[0].def, name = copies.name, groups = copyGroupsPicked();
+    const have = groups.length ? list.filter(i => copyHas(i, groups)) : [], rest = groups.length ? list.filter(i => !copyHas(i, groups)) : list;
+    const onCount = e => list.filter(i => wishHave(i).has(e.n.toLowerCase())).length;
+    const ourRoll = list.map(i => i.roll).find(Boolean), wishes = WISHES[name] || [];
+    const presets = (ourRoll ? '<button type="button" class="chip" data-cp-roll="ours">Our God Roll</button>' : "") +
+      wishes.map((r, k) => '<button type="button" class="chip" data-cp-roll="' + k + '">Wish list' + (wishes.length > 1 ? " " + (k + 1) : "") + "</button>").join("") +
+      '<button type="button" class="chip" data-cp-roll="clear"' + (groups.length ? "" : ' aria-disabled="true"') + ">Clear</button>";
+    const cols = copies.cols.map((col, c) => '<div class="wish-col" role="group" aria-labelledby="cpc-' + c + '"><div class="wish-col-h" id="cpc-' + c + '">' + esc(col.label) + "</div>" +
+      col.perks.map(e => { const p = DB.items[e.h] || {}, on = copies.picks[c].has(e.n), n = onCount(e);
+        return '<button type="button" class="wish-perk' + (on ? " on" : "") + (n ? "" : " none") + '" data-cp-col="' + c + '" data-cp-perk="' + esc(e.n) + '" aria-pressed="' + on + '" title="' + esc(e.show ? "Masterwork on " + e.show + " (any tier)" : p.x || e.n) + '">' +
+          (p.i ? '<img src="' + esc(img(p.i)) + '" alt="" width="28" height="28" loading="lazy">' : '<span class="wish-noicon"></span>') + "<span>" + esc(e.show || e.n) + (e.show ? '<span class="sr-only"> masterwork</span>' : "") +
+          "<small>" + (n ? "On " + n + (n === 1 ? " copy" : " copies") : "On none of yours") + "</small></span></button>"; }).join("") + "</div>").join("");
+    const picked = rest.filter(copyOn), unlockN = picked.filter(i => i.state & STATE_LOCKED).length;
+    if (!copies.dest || !OWNERS.some(o => o.id === copies.dest)) copies.dest = (OWNERS.slice().sort((a, b) => b.played - a.played)[0] || {}).id;
+    const room = INVENTORY_CAP - ITEMS.filter(x => x.owner === copies.dest && !x.equipped && x.def.b === d.b).length;
+    const toMove = picked.filter(i => i.owner !== copies.dest).length;
+    const restActs = groups.length && rest.length ? '<div class="cp-acts">' +
+        '<label class="bulk-field" for="cp-dest">Move to</label><select class="chip chip-select" id="cp-dest">' + OWNERS.map(o => '<option value="' + o.id + '"' + (o.id === copies.dest ? " selected" : "") + ">" + esc(o.name) + "</option>").join("") + "</select>" +
+        '<button type="button" class="act-btn" id="cp-move"' + (toMove ? "" : ' aria-disabled="true"') + ">Move " + toMove + "</button>" +
+        '<button type="button" class="act-btn" id="cp-junk"' + (picked.length ? "" : ' aria-disabled="true"') + ">Tag " + picked.length + " Junk</button>" +
+        '<button type="button" class="act-btn" id="cp-unlock"' + (unlockN ? "" : ' aria-disabled="true"') + ">Unlock " + unlockN + "</button>" +
+        '<button type="button" class="act-btn" id="cp-show"' + (picked.length ? "" : ' aria-disabled="true"') + ">Show in Gear</button>" +
+        '<p class="muted cp-room" id="cp-room">' + (toMove > room ? "Your " + esc(ownerLabel(copies.dest)) + " has room for " + Math.max(0, room) + ". Dismantle those, then move the rest." : "Room for " + room + " on your " + esc(ownerLabel(copies.dest)) + ".") + "</p></div>" : "";
+    const haveLocked = have.filter(i => !(i.state & STATE_LOCKED)).length;
+    const haveActs = have.length ? '<div class="cp-acts"><button type="button" class="act-btn" id="cp-lock"' + (haveLocked ? "" : ' aria-disabled="true"') + ">Lock " + haveLocked + "</button>" +
+      '<button type="button" class="act-btn" id="cp-keep">Tag ' + have.length + " Keep</button></div>" : "";
+    const section = (title, items, pick, acts) => '<section class="cp-side panel-card" aria-labelledby="cp-h-' + pick + '"><h3 class="cp-side-h" id="cp-h-' + pick + '">' + title + "</h3>" + acts +
+      (items.length ? '<ul class="cp-copies">' + items.map(i => copyRow(i, groups, pick)).join("") + "</ul>" : '<p class="muted ab-empty">None.</p>') + "</section>";
+    box.innerHTML =
+      '<div class="cp-head"><img src="' + esc(img(d.i)) + '" alt="" width="48" height="48"><div><h2 class="cp-name" id="cp-name" tabindex="-1">' + esc(d.n) + "</h2>" +
+        '<p class="muted">' + esc(d.y || "Weapon") + ", " + list.length + " copies</p></div>" +
+        '<button type="button" class="act-btn" id="cp-back">Other weapons</button></div>' +
+      (copies.fallback ? '<p class="wish-help">' + esc(copies.fallback) + "</p>" : "") +
+      '<div class="ab-chips cp-presets" role="group" aria-label="Start from">' + presets + "</div>" +
+      '<div class="wish-cols cp-cols">' + cols + "</div>" +
+      '<p class="wish-count cp-count" id="cp-count" role="status">' + (groups.length ? have.length + " of " + list.length + " copies have this roll. " + rest.length + (rest.length === 1 ? " doesn't." : " don't.") : "Tap the perks you want. Several in one column means any of them.") + "</p>" +
+      (groups.length ? '<div class="act-row"><button type="button" class="act-btn" id="cp-wish">Save as wish-list roll</button></div>' : "") +
+      '<div class="cp-sides">' + (groups.length ? section("Have it (" + have.length + ")", have, false, haveActs) + section("Don't have it (" + rest.length + ")", rest, true, restActs) : section("Your copies (" + list.length + ")", list, false, "")) + "</div>";
+    wireCopies(box, list, have, rest, picked);
+    if (copies.focusName){ copies.focusName = false; $("cp-name").focus(); }
+    else if (keep){ const f = box.querySelector(keep); if (f) f.focus(); }
+  }
+  function wireCopies(box, list, have, rest, picked){
+    const again = () => renderCopies();
+    $("cp-back").addEventListener("click", () => { copies.name = null; renderCopies(); const f = box.querySelector(".cp-pick"); if (f) f.focus(); });
+    box.querySelectorAll("[data-cp-perk]").forEach(b => b.addEventListener("click", () => {
+      const set = copies.picks[+b.dataset.cpCol], n = b.dataset.cpPerk;
+      set.has(n) ? set.delete(n) : set.add(n);
+      again();
+    }));
+    box.querySelectorAll("[data-cp-roll]").forEach(b => b.addEventListener("click", () => {
+      if (b.getAttribute("aria-disabled") === "true") return;
+      const k = b.dataset.cpRoll;
+      if (k === "clear") applyCopyRoll([]);
+      else if (k === "ours"){ const r = list.map(i => i.roll).find(Boolean); applyCopyRoll(r.weapon.perkHashes.map(h => [(DB.items[h] || {}).n]).filter(g => g[0])); }
+      else applyCopyRoll((WISHES[copies.name] || [])[+k].groups);
+      again();
+    }));
+    box.querySelectorAll("[data-cp-sel]").forEach(c => c.addEventListener("change", () => { copies.sel.set(c.dataset.cpSel, c.checked); again(); }));
+    box.querySelectorAll("[data-cp-open]").forEach(b => b.addEventListener("click", () => openItem(b.dataset.cpOpen)));
+    const dest = $("cp-dest");
+    if (dest) dest.addEventListener("change", () => { copies.dest = dest.value; again(); });
+    const btn = (id, fn) => { const b = $(id); if (b) b.addEventListener("click", () => { if (b.getAttribute("aria-disabled") !== "true") fn(b); }); };
+    const tagAll = (items, tag, name) => { const now = Date.now(); for (const i of items){ TAGS[i.id] = tag; TAG_AT[i.id] = now; } saveTags(); tagsChanged(); renderItems(); again(); toast("Tagged " + items.length + " " + name + ".", "ok"); };
+    btn("cp-junk", () => tagAll(picked, "junk", "Junk"));
+    btn("cp-keep", () => tagAll(have, "keep", "Keep"));
+    btn("cp-move", () => { if (!busyNotice()) moveMany(picked.filter(i => i.owner !== copies.dest), copies.dest, n => n ? " Dismantle " + (n === 1 ? "it" : "them") + " in game." : ""); });
+    const lockAll = (items, lock) => {
+      if (busyNotice()) return;
+      let k = 0;
+      run((lock ? "Locking " : "Unlocking ") + items.length, () => (lock ? "Locked " : "Unlocked ") + k + " item" + (k === 1 ? "" : "s") + ".",
+        async () => { for (const i of items){ await setLock(i, lock); k++; toast((lock ? "Locking " : "Unlocking ") + k + " of " + items.length + "…", "busy"); } });
+    };
+    btn("cp-unlock", () => lockAll(picked.filter(i => i.state & STATE_LOCKED), false));
+    btn("cp-lock", () => lockAll(have.filter(i => !(i.state & STATE_LOCKED)), true));
+    btn("cp-show", () => { showView("gear", true); searchFor(picked.map(i => "id:" + i.id).join(" or ")); });
+    btn("cp-wish", () => {
+      const g = copyGroupsPicked(), key = JSON.stringify(g.map(x => x.slice().sort()).sort());
+      const rolls = WISHES[copies.name] || [];
+      if (rolls.some(r => JSON.stringify(r.groups.map(x => x.slice().sort()).sort()) === key)) return toast("That roll is already on your wish list.", "ok");
+      saveWish(copies.name, rolls.concat([{ groups: g }])); renderItems(); again();
+      toast("Saved to your wish list.", "ok");
+    });
+  }
+
   // Owner, type and chip filters decide which tiles get built; the search
   // text doesn't (applySearch hides and shows built tiles instead).
   // Sort order for tiles (DIM's sort menu): the equipped item first and
@@ -3378,24 +3550,29 @@
       return;
     }
     if (b.id === "bulk-move-go"){
-      const dest = $("bulk-move").value, where = dest === "vault" ? "the vault" : "your " + ownerLabel(dest);
+      const dest = $("bulk-move").value;
       const todo = list.filter(i => i.owner !== dest && !i.equipped), equipped = list.filter(i => i.owner !== dest && i.equipped).length;
       if (!todo.length) return toast("Nothing to move" + (equipped ? ": equipped items stay where they are." : ": they're all there already."), "ok");
       if (busyNotice() || !bulkConfirm(b, todo.length, "move " + todo.length + " to " + (dest === "vault" ? "vault" : ownerLabel(dest)))) return;
-      let moved = 0;
-      const skipped = [];
-      run("Moving " + todo.length + " items to " + where,
-        () => "Moved " + moved + " item" + (moved === 1 ? "" : "s") + " to " + where + "." + (skipped.length ? " " + skipped.length + " didn't fit or couldn't move." : "") + (equipped ? " Equipped items stay where they are." : ""),
-        async () => {
-          for (const i of todo){
-            // A character holds 9 per slot: stop filling a slot that's full.
-            if (dest !== "vault" && ITEMS.filter(x => x.owner === dest && !x.equipped && x.def.b === i.def.b).length >= INVENTORY_CAP){ skipped.push(i); continue; }
-            try { await moveTo(i, dest); moved++; }
-            catch (err){ if (FATAL.test(err.status || "")) throw err; skipped.push(i); }
-            toast("Moving " + (moved + skipped.length) + " of " + todo.length + "…", "busy");
-          }
-        });
+      moveMany(todo, dest, equipped ? " Equipped items stay where they are." : "");
     }
+  }
+  // Moves items one at a time. A character holds 9 per slot, so a slot
+  // that's full is skipped; the message says how many didn't fit.
+  function moveMany(todo, dest, extra, after){
+    const where = dest === "vault" ? "the vault" : "your " + ownerLabel(dest);
+    let moved = 0;
+    const skipped = [];
+    return run("Moving " + todo.length + " item" + (todo.length === 1 ? "" : "s") + " to " + where,
+      () => "Moved " + moved + " item" + (moved === 1 ? "" : "s") + " to " + where + "." + (skipped.length ? " " + skipped.length + " didn't fit or couldn't move." : "") + (typeof extra === "function" ? extra(moved) : extra || ""),
+      async () => {
+        for (const i of todo){
+          if (dest !== "vault" && ITEMS.filter(x => x.owner === dest && !x.equipped && x.def.b === i.def.b).length >= INVENTORY_CAP){ skipped.push(i); continue; }
+          try { await moveTo(i, dest); moved++; }
+          catch (err){ if (FATAL.test(err.status || "")) throw err; skipped.push(i); }
+          toast("Moving " + (moved + skipped.length) + " of " + todo.length + "…", "busy");
+        }
+      }, after);
   }
 
   // Search hides and shows the tiles already on the page instead of
@@ -3696,7 +3873,7 @@
       chips + '</div><div class="pm-body" id="pm-body"' + (open ? "" : " hidden") + ">" + tiles + "</div></section>";
   }
 
-  function render(){ dupeCount = null; renderOwners(); renderSets(); renderChase(); renderItems(); renderNewBtn(); }
+  function render(){ dupeCount = null; renderOwners(); renderSets(); renderChase(); renderItems(); renderNewBtn(); if (copiesShown()) renderCopies(); }
   WIDE.addEventListener("change", () => { if (ITEMS.length) render(); });
 
   // ---------------- actions (stage 2) ----------------
@@ -4339,6 +4516,31 @@
     })().catch(e => { PERK_POOLS.delete(hash); throw e; }));
     return PERK_POOLS.get(hash);
   }
+  // The perk columns for picking a roll: every perk the weapon can roll
+  // (perkPool), or, when Bungie's definitions don't come, the perks on
+  // `copies` and the ones they can switch to. Masterwork last, with only
+  // the stats this weapon has (the plug set is shared by every weapon type).
+  async function rollCols(item, copies){
+    let cols, fallback = "";
+    try { cols = await perkPool(item.hash); }
+    catch (e){
+      fallback = "Couldn't load every perk (" + e.message + "), so these are the perks on " + (copies.length > 1 ? "your copies" : "this copy") + " and the ones " + (copies.length > 1 ? "they" : "it") + " can switch to.";
+      const bySocket = new Map();
+      for (const c of copies) c.plugs.forEach((h, idx) => {
+        if (!showPlug(h) || isMod(DB.items[h]) || isIntrinsic(DB.items[h]) || MW_PLUG.test((DB.items[h] || {}).n || "")) return;
+        if (!bySocket.has(idx)) bySocket.set(idx, { label: colLabel(h), perks: new Map() });
+        for (const x of [h].concat((c.alts[idx] || []).map(a => a.plugItemHash))) if (DB.items[x] && showPlug(x) && !bySocket.get(idx).perks.has(DB.items[x].n)) bySocket.get(idx).perks.set(DB.items[x].n, { h: x, n: DB.items[x].n });
+      });
+      cols = [...bySocket.keys()].sort((a, b) => a - b).map(k => ({ label: bySocket.get(k).label, perks: [...bySocket.get(k).perks.values()] }));
+      const mws = new Map();
+      for (const c of copies){ const mw = mwStatOf(c); if (mw && !mws.has(mw)) mws.set(mw, c.plugs.find(h => MW_PLUG.test((DB.items[h] || {}).n || ""))); }
+      if (mws.size) cols.push({ label: "Masterwork", perks: [...mws].map(([stat, h]) => ({ h, n: "Masterwork: " + stat, show: stat })) });
+    }
+    const statNames = new Set(Object.values(item.stats).map(st => DB.stats[st.statHash]).filter(Boolean));
+    cols = cols.map(c => c.label === "Masterwork" ? { label: c.label, perks: c.perks.filter(e => statNames.has(e.show)) } : c).filter(c => c.perks.length)
+      .sort((a, b) => (a.label === "Masterwork") - (b.label === "Masterwork"));
+    return { cols, fallback };
+  }
   const colLabel = h => { const y = (DB.items[h] || {}).y || "Perk"; return /trait/i.test(y) && !/origin/i.test(y) ? "Trait" : y.replace(/^Enhanced /, ""); };
   // A generic copy of the weapon with every perk it can roll: tap the ones
   // you want (several in a column = any of them), then Save roll. Shows how
@@ -4354,21 +4556,8 @@
       '<button type="button" class="dlg-close" aria-label="Close">×</button></div>';
     redrawDialog(dlg, head + '<div class="dlg-body"><p class="wish-help" role="status">Loading every perk ' + esc(d.n) + " can roll…</p></div>");
     dlg.querySelector(".dlg-close").addEventListener("click", () => dlg.close());
-    let cols, fallback = "";
-    try { cols = await perkPool(item.hash); }
-    catch (e){
-      // Bungie's definitions didn't come: offer what this copy has.
-      fallback = "Couldn't load every perk (" + e.message + "), so these are the perks on this copy and the ones it can switch to.";
-      cols = item.plugs.map((h, idx) => [h].concat((item.alts[idx] || []).map(a => a.plugItemHash))).filter(c => showPlug(c[0]) && !isMod(DB.items[c[0]]) && !isIntrinsic(DB.items[c[0]]))
-        .map(c => ({ label: colLabel(c[0]), perks: [...new Map(c.filter(h => DB.items[h] && showPlug(h)).map(h => [DB.items[h].n, { h, n: DB.items[h].n }])).values()] }));
-      const mw = mwStatOf(item), mwPlug = item.plugs.find(h => MW_PLUG.test((DB.items[h] || {}).n || ""));
-      if (mw) cols.push({ label: "Masterwork", perks: [{ h: mwPlug, n: "Masterwork: " + mw, show: mw }] });
-    }
+    const { cols, fallback } = await rollCols(item, [item]);
     if (!dlg.open || dlg.dataset.view !== "wish") return; // closed while loading
-    // Masterwork last, with only the stats this weapon has (the plug set is shared by every weapon type).
-    const statNames = new Set(Object.values(item.stats).map(st => DB.stats[st.statHash]).filter(Boolean));
-    cols = cols.map(c => c.label === "Masterwork" ? { label: c.label, perks: c.perks.filter(e => statNames.has(e.show)) } : c).filter(c => c.perks.length)
-      .sort((a, b) => (a.label === "Masterwork") - (b.label === "Masterwork"));
     const roll = k >= 0 && WISHES[name] ? WISHES[name][k] : null;
     const picks = cols.map(() => new Set()), keep = [];
     for (const g of roll ? roll.groups : []){
@@ -4518,7 +4707,8 @@
       '<div class="act-row"><span class="act-label">Equip</span>' + OWNERS.filter(o => classOk(item, o.id)).map(o => ownerBtn(o, "equip", item.owner === o.id && item.equipped)).join("") + "</div>" +
       '<div class="act-row"><span class="act-label">Move</span>' + OWNERS.concat([{ id: "vault", name: "Vault" }]).map(o => ownerBtn(o, "move", item.owner === o.id)).join("") +
         "</div>" +
-      '<div class="act-row"><span class="act-label">Compare</span><button type="button" class="act-btn" id="open-compare">' + (copiesOf(item).length > 1 ? "Compare " + copiesOf(item).length + " copies" : "Compare with similar") + "</button></div>" +
+      '<div class="act-row"><span class="act-label">Compare</span><button type="button" class="act-btn" id="open-compare">' + (copiesOf(item).length > 1 ? "Compare " + copiesOf(item).length + " copies" : "Compare with similar") + "</button>" +
+        (d.t === 3 && copyList(wishName(item)).length > 1 ? '<button type="button" class="act-btn" id="open-copies">Clean up ' + copyList(wishName(item)).length + " copies</button>" : "") + "</div>" +
       infuseHtml(item) +
       '<div class="act-row act-tags"><span class="act-label">Tag</span>' +
         TAG_LIST.map(([t, name, ico]) => '<button type="button" class="act-btn tag" data-tag="' + t + '" aria-pressed="' + (TAGS[item.id] === t) + '">' + (ico.charAt(0) === "<" ? ico : ico + " ") + name + "</button>").join("") +
@@ -4639,6 +4829,8 @@
     dlg.querySelectorAll("[data-fuel]").forEach(b => b.addEventListener("click", () => openItem(b.dataset.fuel)));
     const cmp = $("open-compare");
     if (cmp) cmp.addEventListener("click", () => openCompare(item.id));
+    const cln = $("open-copies");
+    if (cln) cln.addEventListener("click", () => { dlg.close(); openCopies(wishName(item)); });
     $("note-form").addEventListener("submit", e => {
       e.preventDefault();
       const text = $("item-note").value;

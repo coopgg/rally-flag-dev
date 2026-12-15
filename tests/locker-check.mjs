@@ -541,6 +541,70 @@ await section("Wish list", async () => {
   await p.context_.close();
 });
 
+// ---------- 2d2. Copies (clean up a weapon's copies) ----------
+await section("Copies", async () => {
+  const p = await open({ hash: "#copies" });
+  await p.waitForSelector(".cp-pick");
+  const counts = await p.$$eval(".cp-pick b", b => b.map(x => parseInt(x.textContent, 10)));
+  check("copies: lists the weapons you have more than one of, most copies first", counts.length > 0 && counts.every(n => n >= 2) && counts.every((n, k) => !k || n <= counts[k - 1]), counts.join(","));
+  let v = await axe(p); check("copies: the weapon list passes axe", !v.length, v.join(", "));
+  const name = await p.$eval(".cp-pick-name", e => e.firstChild.textContent);
+  // From the item popup: Clean up N copies opens the tab on that weapon.
+  await p.click("#tab-gear");
+  await p.click('#buckets .item-tile[aria-label^="' + name + ',"]');
+  await p.click("#open-copies"); await p.waitForSelector(".cp-cols .wish-col", { timeout: 30000 });
+  check("copies: the popup's Clean up button opens the Copies tab on that weapon", await p.getAttribute("#tab-copies", "aria-selected") === "true" && await p.textContent("#cp-name") === name &&
+    await p.evaluate(() => document.activeElement.id === "cp-name") && !await p.locator("#item-dialog").evaluate(d => d.open));
+  // A perk on exactly one copy splits them 1 / the rest.
+  const one = p.locator('.cp-cols .wish-col:not(:last-child) [data-cp-perk]', { hasText: "On 1 copy" }).first();
+  await one.click();
+  const total = counts[0];
+  check("copies: picking a perk counts the copies with and without it", (await p.textContent("#cp-count")).startsWith("1 of " + total + " copies have this roll.") &&
+    await p.locator("#cp-h-false").textContent() === "Have it (1)" && await p.locator("#cp-h-true").textContent() === "Don't have it (" + (total - 1) + ")", await p.textContent("#cp-count"));
+  check("copies: the wanted perk is ringed on the copy that has it", await p.locator(".cp-side:first-child .cmp-perk-ico.hit").count() >= 1);
+  const eq = p.locator(".cp-side:last-child .cp-copy", { hasText: "equipped" });
+  if (await eq.count()) check("copies: an equipped copy stays out of the move", await eq.locator(".cp-check").isDisabled() && !await eq.locator(".cp-check").isChecked());
+  v = await axe(p); check("copies: picked perks and the two lists pass axe", !v.length, v.join(", "));
+  const junkN = +(await p.textContent("#cp-junk")).match(/\d+/)[0];
+  await p.click("#cp-junk");
+  check("copies: Tag Junk tags the ticked copies", (await p.textContent("#locker-toast")).startsWith("Tagged " + junkN + " Junk") &&
+    await p.evaluate(n => Object.values(JSON.parse(localStorage.getItem("rallyflag_locker_tags") || "{}")).filter(t => t === "junk").length >= n, junkN));
+  // Untick one: the counts follow.
+  const box = p.locator(".cp-side:last-child .cp-check:not([disabled])").first();
+  await box.uncheck();
+  check("copies: unticking a copy leaves it out", +(await p.textContent("#cp-junk")).match(/\d+/)[0] === junkN - 1);
+  await p.locator(".cp-side:last-child .cp-check:not([disabled])").first().check();
+  await p.click("#cp-wish");
+  check("copies: Save as wish-list roll adds it to the wish list", /Saved to your wish list/.test(await p.textContent("#locker-toast")) &&
+    Object.keys(await p.evaluate(() => JSON.parse(localStorage.getItem("rallyflag_locker_wishes") || "{}"))).includes(name.toLowerCase()));
+  await p.click('[data-cp-roll="clear"]');
+  check("copies: Clear empties the picks", await p.locator('.cp-cols .wish-perk[aria-pressed="true"]').count() === 0 && /^Tap the perks/.test(await p.textContent("#cp-count")));
+  await p.click("#cp-back");
+  check("copies: Other weapons goes back to the list", await p.locator(".cp-pick").count() === counts.length);
+  check("copies: no script errors", !p.errors.length, p.errors.join("; "));
+  await p.context_.close();
+  // Real path: Move sends the ticked copies to the character, one TransferItem each.
+  const rp = await open({ real: true, hash: "#copies" });
+  await rp.waitForSelector(".cp-pick");
+  await rp.locator(".cp-pick").first().click(); await rp.waitForSelector(".cp-cols .wish-col", { timeout: 30000 });
+  await rp.locator('.cp-cols .wish-col:not(:last-child) [data-cp-perk]', { hasText: "On 1 copy" }).first().click();
+  for (const o of await rp.$$eval("#cp-dest option", x => x.map(e => e.value))){
+    await rp.selectOption("#cp-dest", o);
+    if (await rp.getAttribute("#cp-move", "aria-disabled") !== "true") break;
+  }
+  const n = +(await rp.textContent("#cp-move")).match(/\d+/)[0];
+  rp.calls.length = 0;
+  await rp.click("#cp-move"); await rp.waitForFunction(() => /^Moved/.test(document.getElementById("locker-toast").textContent), null, { timeout: 30000 });
+  check("copies (real): Move transfers the ticked copies to the character", n > 0 && rp.calls.filter(c => c.ep === "TransferItem" && c.body.transferToVault === false).length === n, JSON.stringify(rp.calls.map(c => c.ep)));
+  check("copies (real): no script errors", !rp.errors.length, rp.errors.join("; "));
+  await rp.context_.close();
+  // Phone: the perk columns sit two across.
+  const P = await open({ width: 390, hash: "#copies" });
+  await P.waitForSelector(".cp-pick"); await P.locator(".cp-pick").first().click(); await P.waitForSelector(".cp-cols .wish-col", { timeout: 30000 });
+  check("copies (phone): two perk columns across", await P.evaluate(() => { const c = [...document.querySelectorAll(".cp-cols .wish-col")]; return c.length > 1 && Math.round(c[0].getBoundingClientRect().top) === Math.round(c[1].getBoundingClientRect().top) && document.documentElement.scrollWidth <= innerWidth; }));
+  await P.context_.close();
+});
+
 // ---------- 2e. Your Week (its own page) ----------
 await section("Your Week", async () => {
   const p = await open({ url: BASE + "your-week.html?demo", ready: "#yw-app .featured-card" });
@@ -2245,9 +2309,9 @@ await section("God Rolls", async () => {
   await prod.waitForTimeout(6000);
   check("god rolls (rallyflag.gg): the Locker line shows there too", await prod.evaluate(() => rallyFlagHasLocker()) === true && await prod.isVisible("#owned-auth-row") && !prod.errors.length, prod.errors.join("; "));
   await prod.context_.close();
-  // Phone: the five Locker tabs fit on one line; the page's Type row swipes instead of wrapping.
+  // Phone: the six Locker tabs fit on one line; the page's Type row swipes instead of wrapping.
   const P = await open({ width: 360, touch: true, hash: "#godrolls" });
-  check("god rolls (phone): the Locker's five tabs fit on one line", await P.evaluate(() => { const t = document.querySelector(".view-tabs"); return t.scrollWidth <= t.clientWidth && [...t.children].every(c => c.getBoundingClientRect().height < 50); }));
+  check("god rolls (phone): the Locker's six tabs fit on one line", await P.evaluate(() => { const t = document.querySelector(".view-tabs"); return t.scrollWidth <= t.clientWidth && [...t.children].every(c => c.getBoundingClientRect().height < 50); }));
   await P.goto(BASE + "god-rolls.html"); await P.waitForSelector("#type-chips .chip", { timeout: 60000 }); await P.waitForTimeout(2500);
   check("god rolls (phone): Type is one swipeable row and the weapons start within two screens", await P.evaluate(() => { const c = document.getElementById("type-chips"); return c.scrollWidth > c.clientWidth && c.getBoundingClientRect().height < 50 && document.getElementById("weapon-grid").getBoundingClientRect().top < 1000 && document.documentElement.scrollWidth <= innerWidth; }));
   await P.context_.close();
