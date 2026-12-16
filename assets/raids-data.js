@@ -16,7 +16,7 @@ window.RaidsData = (function(){
   const RAIDS = [
     { name:"Last Wish", slug:"last-wish", art:"/img/destiny_content/pgcr/raid_beanstalk.jpg", armorSlugs:["great-hunt"], difficulties:["Normal"],
       puzzleHelper:{ slug:"wall-of-wishes", title:"Wall of Wishes Reference", blurb:"Look up any of the 15 wishes: plate location, effect, and the button pattern to shoot." },
-      summary:"Last Wish was Destiny 2's first true modern raid, and it still has a reputation as one of the most mentally demanding raids in the series, not because the combat is brutal, but because nearly every encounter is a puzzle that needs constant callouts. If your team doesn't talk, this raid grinds to a halt fast.",
+      summary:"Last Wish was Destiny 2's first modern raid, and it's still one of the most mentally demanding: almost every encounter is a puzzle that needs constant callouts. A team that doesn't talk stalls fast.",
       encounters:[
         { name:"Kalli, the Corrupted",
           objective:"Match six symbols around the room to matching floor plates, defend each plate long enough to spawn a Knight, then damage Kalli in short bursts while hiding from her wipe attack.",
@@ -41,7 +41,7 @@ window.RaidsData = (function(){
             "Enter the puzzle room, split up to man the floor buttons, and recreate each picture in sequence to reset the timer.",
             "Climb up to the next level and repeat the entire process: three levels total, each needing two damage windows and one puzzle."
           ],
-          wipe:"The four-minute timer wipes the team if it runs out before the puzzle is solved, and failing to interrupt her wipe attack in time does the same. Speed matters as much as accuracy here." },
+          wipe:"The four-minute timer wipes the team if it runs out before the puzzle is solved, and failing to interrupt her wipe attack in time does the same. Work fast, but get it right." },
         { name:"Morgeth, the Spirekeeper",
           objective:"Collect a set of Taken Strength orbs before the boss reaches full power, then damage his exposed back while managing who's allowed to carry what.",
           roles:"Split into two groups covering each side of the arena; each group has its own dedicated player responsible for rescuing anyone who gets locked down.",
@@ -91,7 +91,7 @@ window.RaidsData = (function(){
           wipe:"Letting the Creeping Darkness debuff reach its max stack kills whoever's affected, and losing too many carriers to enemies mid-transport can stall the whole relay. Keep the path clear ahead of whoever's currently carrying it." }
       ] },
     { name:"Garden of Salvation", slug:"garden-of-salvation", art:"/img/destiny_content/pgcr/raid_garden_of_salvation.jpg", armorSlugs:["kentarch-3"], difficulties:["Normal"],
-      summary:"Garden of Salvation is short compared to most raids (just four encounters), but it makes up for that with pure endurance. There's very little in the way of puzzles here; it's mostly about managing timers, buffs, and constant enemy pressure without anyone getting overwhelmed.",
+      summary:"Garden of Salvation is short (four encounters) and has very few puzzles. Most of it is managing timers and buffs while enemies keep coming, without anyone getting overwhelmed.",
       encounters:[
         { name:"Evade the Consecrated Mind",
           objective:"Push through a series of barriers while dodging a slow-moving boss, then sprint through an open field to finish.",
@@ -219,7 +219,7 @@ window.RaidsData = (function(){
           wipe:"This fight punishes indecision: letting radiation max out on a core carrier kills them, and running out of time in the final teleporting phase is a hard wipe with no second chances, so keep pushing damage even when things feel chaotic." }
       ] },
     { name:"Vault of Glass", slug:"vault-of-glass", art:"/img/destiny_content/pgcr/vault_of_glass.jpg", armorSlugs:["atheons-memory"], difficulties:["Normal","Master"],
-      summary:"Vault of Glass is Destiny's oldest raid, brought back from the original game. The whole thing is built around Vex time-travel shenanigans: if you get pulled through a portal alone, that's supposed to happen, not a sign you messed up. A few ideas repeat through every encounter: one person carries a special item called the Relic that does something different in each fight, callouts matter more than damage, and almost every encounter has a specific 'do this wrong and the raid wipes' rule. Learn that one rule per encounter and the rest takes care of itself.",
+      summary:"Vault of Glass is Destiny's oldest raid, brought back from the original game, and it's full of Vex time travel: if a portal pulls you through alone, that's meant to happen. In every encounter one player carries the Relic, which does something different each fight, and callouts count for more than damage. Almost every encounter also has one rule that wipes the raid if you break it, so learn those first.",
       encounters:[
         { name:"Opening the Vault of Glass",
           objective:"Activate and hold three Vex sync plates until a central Spire finishes forming and the vault door opens.",
@@ -257,7 +257,7 @@ window.RaidsData = (function(){
             "Watch for Hobgoblins sniping from the edges of the room while you work through the sequence.",
             "Repeat for all five rounds, with one more Oracle live each time."
           ],
-          wipe:"Destroying Oracles out of order marks the team, and running out of time before finishing a round wipes everyone, so a clear labeling system (like L1-L3 and R1-R4) matters more than raw damage here." },
+          wipe:"Destroying Oracles out of order marks the team, and running out of time before finishing a round wipes everyone, so agree on labels (like L1-L3 and R1-R4) before worrying about damage." },
         { name:"Templar",
           objective:"Break Templar's shield using the Relic, damage him during his exposed window, and repeat until he's dead.",
           roles:"One player carries the Relic and handles Oracles, shield removal, and rescuing anyone detained; everyone else deals damage once the shield drops.",
@@ -269,7 +269,7 @@ window.RaidsData = (function(){
             "Optionally, the Relic holder can stand inside that ring to block the teleport and extend the damage window, but this spawns extra Praetorians that need clearing.",
             "If Templar does teleport, he regains his shield, so repeat the Oracle-shield-damage cycle until he's dead."
           ],
-          wipe:"If the Relic gets dropped, someone needs to grab it again within about 10 seconds or it wipes the team, so protect the Relic holder like they're the only objective that matters." },
+          wipe:"If the Relic gets dropped, someone needs to grab it again within about 10 seconds or it wipes the team, so protect the Relic holder above everything else." },
         { name:"Gorgon's Labyrinth",
           objective:"Cross a fog-filled maze patrolled by giant Harpies called Gorgons without being spotted. There's no combat here, just stealth and patience.",
           roles:"No special roles, move together and stay low.",
@@ -315,7 +315,7 @@ window.RaidsData = (function(){
           wipe:"Getting the Oracle order wrong on either side, or running out of time before the teleported players escape, ends the run, and dropping the Relic for more than about 10 seconds does too. Clean callouts between the inside and outside teams matter more here than anywhere else in the raid." }
       ] },
     { name:"Vow of the Disciple", slug:"vow-of-the-disciple", art:"/img/destiny_content/pgcr/raid_nemesis.jpg", armorSlugs:["resonant-fury"], difficulties:["Normal","Master"],
-      summary:"Vow of the Disciple hinges on symbol callouts more than any raid before it. Nearly every encounter has you finding two or three symbols, matching them to a target, and acting fast once you do. It also introduces a stacking darkness debuff that follows you through the whole raid, so managing that matters as much as the mechanics themselves.",
+      summary:"Vow of the Disciple hinges on symbol callouts more than any raid before it. Nearly every encounter has you finding two or three symbols, matching them to a target, and acting fast once you do. It also adds a stacking darkness debuff that follows you through the whole raid and needs as much attention as the mechanics.",
       encounters:[
         { name:"Payload",
           objective:"Escort a moving payload across the map by collecting pickups that spawn from defeated enemies and bringing them back to keep the payload rolling forward.",
@@ -372,7 +372,7 @@ window.RaidsData = (function(){
             "Destroy the dark crystal above Rhulk's head to grant whoever shot it Leeching Force and stop a team-wide darkness debuff from stacking. If nobody's holding Leeching Force when the window runs out, he summons another crystal. Let that happen three times without reaching a damage phase and the team wipes outright.",
             "Whoever has Leeching Force stands on a specific floor marker, which spawns two crystals nearby. Have teammates shoot those to split Leeching Force from the floor-stander onto the two crystal-shooters.",
             "Have only one of those two holders deliberately take one of Rhulk's laser beams to convert their Leeching Force into Emanating Force. Doing this with both at once loses the buff entirely instead of splitting it.",
-            "A smoother version of this loop: instead of converting both new holders right away, send one of them straight back to the floor marker to start the next split while the other converts into Emanating Force and carries it to the pillar. Keeping a holder already mid-split this way means the team isn't stuck waiting on a brand new symbol callout before every single pillar. It just takes tighter coordination so Leeching Force never gets dropped entirely.",
+            "A smoother version of this loop: instead of converting both new holders right away, send one of them straight back to the floor marker to start the next split while the other converts into Emanating Force and carries it to the pillar. Keeping a holder already mid-split this way means the team isn't stuck waiting on a brand new symbol callout before each pillar. It just takes tighter coordination so Leeching Force never gets dropped entirely.",
             "Meanwhile, clear adds and kill the Glyphkeepers that spawn to reveal two sets of symbols, one visible only to players holding Leeching Force and one only to those without it. Find the match and call out which of six pillars it points to.",
             "Deposit the Emanating Force at that pillar to push the barrier back, then repeat the whole split-convert-deposit cycle (six pillars total) until the barrier fully recedes and the stairs open.",
             "Inside, shoot Rhulk's glaive after he stabs it into the ground to gain Leeching Force again and reveal a symbol pointing to one of four corner pillars. Convert it into Emanating Force in his laser beam as before and deposit it there to expose a weak point.",
@@ -384,7 +384,7 @@ window.RaidsData = (function(){
           master:"On Master, the Taken Glyphkeeper becomes an Overload Champion and the Scorn Glyphkeeper becomes an Unstoppable Champion." }
       ] },
     { name:"King's Fall", slug:"kings-fall", art:"/img/destiny_content/pgcr/raid_kings_fall.jpg", armorSlugs:["oryxs-memory"], difficulties:["Normal","Master"],
-      summary:"King's Fall reintroduces a lot of ideas from Destiny's original raids: statues, totems, and boss fights that hinge on trading a single buff back and forth between a handful of players. Nothing here is subtle: if a role isn't being covered, you'll know almost immediately.",
+      summary:"King's Fall reintroduces a lot of ideas from Destiny's original raids: statues, totems, and boss fights that hinge on trading a single buff back and forth between a handful of players. If a role isn't covered, you'll know almost immediately.",
       encounters:[
         { name:"Relics & Opening the Gate",
           objective:"Carry two orbs, one from each side room, back to whichever statue in the center is currently lit, and deposit them there together to unlock the path forward.",
@@ -435,7 +435,7 @@ window.RaidsData = (function(){
             "Repeat with a new orb and pool each time the Gaze swaps, watching for Unstable Light, which will explode on whoever's affected. Move away from allies once you're marked, though exploding close to the boss himself deals him a solid chunk of damage, so use it as a parting shot if you can.",
             "Continue until either all the available orbs are used or the boss is defeated."
           ],
-          wipe:"Failing to pass the boss's attention in time gets whoever's exposed killed, and letting too many orbs go unused across the fight eventually wipes the whole team. Both are about timing, not damage.",
+          wipe:"Failing to pass the boss's attention in time gets whoever's exposed killed, and letting too many orbs go unused across the fight eventually wipes the whole team. Both come down to timing.",
           master:"On Master, the Knights controlling the final bridge or gate become Barrier Champions." },
         { name:"Daughters of Oryx",
           objective:"Repeatedly build a path across the arena to collect pieces of the Blightguard, then use it to steal the Aura of Immortality from one of two bosses and burn her down before a timer expires.",
@@ -467,7 +467,7 @@ window.RaidsData = (function(){
       ] },
     { name:"Root of Nightmares", slug:"root-of-nightmares", art:"/img/destiny_content/pgcr/raid_root_of_nightmares.jpg", armorSlugs:["nezarecs-nightmare"], difficulties:["Normal","Master"],
       puzzleHelper:{ slug:"nezarec-extra-chest", title:"Nezarec's Extra Chest", blurb:"Note the reference wall's Light/Dark pattern at the start, then work out which orbs to connect in each of the raid's three hidden rooms." },
-      summary:"Root of Nightmares runs almost entirely on one shared idea: building a network of glowing nodes by carrying a short-lived buff from one to the next. Once you understand that loop, every encounter in this raid is a variation on the same theme, just with a different twist bolted on.",
+      summary:"Root of Nightmares runs almost entirely on one shared idea: building a network of glowing nodes by carrying a short-lived buff from one to the next. Each encounter adds its own twist to that loop.",
       encounters:[
         { name:"Cataclysm",
           objective:"Build a network of nodes by carrying Field of Light between them while the rest of the team holds off waves of enemies.",
@@ -521,7 +521,7 @@ window.RaidsData = (function(){
           master:"On Master, Barrier Champion Colossi replace the normal Esteemed Colossi." }
       ] },
     { name:"Crota's End", slug:"crotas-end", art:"/img/destiny_content/pgcr/raid_crotas_end.jpg", armorSlugs:["crotas-memory"], difficulties:["Normal","Master"],
-      summary:"Crota's End is built entirely around one shared item, the Chalice of Light. Whoever holds it slowly charges up, and handing it off gives the new holder a buff called Enlightened, which lets you do whatever the current encounter needs: light lanterns, pick up Hive swords, cross bridges, or damage the final boss. The whole raid is really just different ways of passing that buff around your team at the right moment.",
+      summary:"Crota's End is built entirely around one shared item, the Chalice of Light. Whoever holds it slowly charges up, and handing it off gives the new holder a buff called Enlightened, which lets you do whatever the current encounter needs: light lanterns, pick up Hive swords, cross bridges, or damage the final boss. Most of the raid is getting that buff to the right player at the right time.",
       encounters:[
         { name:"Descend into the Hellmouth",
           objective:"Get everyone through the short opening section by charging the Chalice of Light and using it to build a bridge forward.",
@@ -565,7 +565,7 @@ window.RaidsData = (function(){
             "Once three players are across, the far side takes over plate and totem duty; the rest can then cross either by grabbing a sword from a new Swordbearer or simply carrying the charged Chalice itself, since holding either one lets you cross.",
             "With everyone across, defeat a final wave of Gatekeepers using swords to close out the encounter."
           ],
-          wipe:"Leaving an Annihilator Totem unguarded while the plate is active kills the whole team instantly. This matters more than anything else in the fight.",
+          wipe:"Leaving an Annihilator Totem unguarded while the plate is active kills the whole team instantly. Get this right before anything else.",
           master:"On Master, expect more Barrier Knights, and the Ogres in the final wave become Unstoppable Champions." },
         { name:"The Thrallway",
           objective:"Push through a short corridor of Thrall and Shriekers using the Enlightened buff to pass through barriers.",
@@ -599,7 +599,7 @@ window.RaidsData = (function(){
             "Clear the Hive Knights in both towers to spawn a Swordbearer in the middle door.",
             "Get Enlightened and defeat the Swordbearer to claim a Hive sword. It takes two to three swords' worth of hits to break Crota's shield.",
             "Once the shield drops, the team piles on damage until Crota resets and the round ends. Any spare Enlightened players beyond what's needed for swords and Oversoul duty can also hit him directly for a free burst of damage.",
-            "During each damage phase, Crota also summons an Oversoul that wipes the team if left alone too long. An Enlightened player has to destroy it, though doing so ends the damage phase early, so it's worth waiting as long as safely possible.",
+            "During each damage phase, Crota also summons an Oversoul that wipes the team if left alone too long. An Enlightened player has to destroy it, though doing so ends the damage phase early, so wait as long as you safely can.",
             "Repeat the shield-break-and-damage cycle across several rounds until Crota reaches his final stand, a shorter and more dangerous last phase.",
             "After his final stand ends, back away from Crota immediately. He's briefly invulnerable and can still one-shot anyone standing too close."
           ],
@@ -608,7 +608,7 @@ window.RaidsData = (function(){
       ] },
     { name:"Salvation's Edge", slug:"salvations-edge", art:"/img/destiny_content/pgcr/raid_splinter.jpg", armorSlugs:["promised"], difficulties:["Normal","Master"],
       puzzleHelper:{ slug:"witness-extra-chest", title:"Witness's Extra Chest", blurb:"Note the reference column's shapes at the start, then check all 5 hidden rooms across the raid, and deposit the right shape at whichever 3 turn out active." },
-      summary:"Salvation's Edge is the final raid of the original Light and Darkness saga, and it plays like it: five long, intricate encounters that layer symbol logic, split teams, and shared timers on top of each other. It's widely considered one of the most mechanically demanding raids ever made, so take each encounter slowly the first time through.",
+      summary:"Salvation's Edge is the final raid of the original Light and Darkness saga: five long encounters that stack symbol logic, split teams and shared timers on top of each other. It's one of the hardest raids Bungie has made, so take each encounter slowly the first time.",
       encounters:[
         { name:"Substratum",
           objective:"Split into a side team and a corner team, fight through the ring of rooms around the center, and use the sending and receiving plates you find along the way to lock all six generators.",
@@ -680,7 +680,7 @@ window.RaidsData = (function(){
           wipe:"Building the wrong shape during the boss's pattern test wipes the whole team instantly. This one has zero room for guessing, so make sure whoever's calling out the shape is confident before anyone shoots." }
       ] },
     { name:"The Desert Perpetual", slug:"the-desert-perpetual", art:"/img/destiny_content/pgcr/raid_gateways.jpg", armorSlugs:["collective-psyche","wayward-psyche-set"], difficulties:["Normal","Epic"],
-      summary:"The Desert Perpetual is built around a hub-and-spoke structure: you clear three boss encounters in whatever order you like before the final fight. Nearly everything in this raid runs on the same core loop: collect a resource called Chronons, bank them to buy time, and use buffs to reveal information only certain players can see.",
+      summary:"The Desert Perpetual is built around a hub-and-spoke structure: you clear three boss encounters in whatever order you like before the final fight. Most of the raid runs on one loop: collect a resource called Chronons, bank them to buy time, and use buffs to reveal information only certain players can see.",
       encounters:[
         { name:"Predestination",
           objective:"Reach a central hub platform and pick which of the raid's three optional boss encounters to tackle first.",
@@ -711,7 +711,7 @@ window.RaidsData = (function(){
             "Clear the first wave of enemies (Time's Burden Minotaurs) and collect the Chronons they drop, then deposit them through a glowing ring to start the clock.",
             "Assign runners to keep killing enemies and banking Chronons throughout the fight to extend your time.",
             "Send a player up a set of platforms while a couple of teammates wait at a nearby group of targets.",
-            "When the platforming player calls for it, the target-shooters fire at the same moment once they've built four stacks of Diastole. Timing matters more than aim here.",
+            "When the platforming player calls for it, the target-shooters fire at the same moment once they've built four stacks of Diastole. Timing counts for more than aim.",
             "Repeat this across each set of platforms until all are complete, then regroup on the platforming player's position to deal damage.",
             "Keep runners banking Chronons throughout the damage phase to avoid running out of time."
           ],

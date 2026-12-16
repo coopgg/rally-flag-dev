@@ -138,7 +138,7 @@ window.GodRollsData = (function(){
       buildTags: ["weakened-prey", "Stasis Freeze", "Add Clear"],
       pairing: {
         armorSlug: "crystocrene",
-        note: "A Stasis Fusion Rifle built around Chill Clip's slow-into-freeze loop, pairing naturally with any Stasis build leaning on freeze uptime (Hunter's Renewal Grasps, Titan's Cryosthesia 77K). Crystocrene's own 'build Frost Armor while out of combat' identity makes it a thematically snug armor match, even without direct mechanical overlap."
+        note: "A Stasis Fusion Rifle built around Chill Clip's slow-into-freeze loop, pairing naturally with any Stasis build leaning on freeze uptime (Hunter's Renewal Grasps, Titan's Cryosthesia 77K). Crystocrene's own 'build Frost Armor while out of combat' identity fits it in theme, though there's no direct mechanical link."
       } },
     { name:"Ribbontail", slug:"ribbontail",
       itemHash: 3576134513,
@@ -208,7 +208,7 @@ window.GodRollsData = (function(){
       buildTags: ["Necrotic Grip", "Poison"],
       pairing: {
         armorSlug: null,
-        note: "The classic pairing here is Necrotic Grip on Warlock: poison procs spread between enemies through your melee, turning this into one of the best add-clear tools in the game. No armor set on this site fits since that's an Exotic piece, not a Legendary set bonus, but it's worth calling out anyway."
+        note: "Pair it with Necrotic Grip on Warlock: poison procs spread between enemies through your melee, which clears rooms fast. Necrotic Grip is an Exotic, so no armor set on this site covers it."
       } },
     { name:"Commemoration", slug:"commemoration",
       itemHash: 4230965989,
@@ -218,7 +218,7 @@ window.GodRollsData = (function(){
       buildTags: ["guided-tangent", "perpetual-slam", "Sustained Fire", "Damage Stacking"],
       pairing: {
         armorSlug: null,
-        note: "Killing Tally is doing the real work on this roll: weapon kills build up to 3 stacks for up to +30% PvE damage, but stowing or reloading wipes them, so this rewards staying on target with Commemoration rather than swapping weapons mid-fight. Arrowhead Brake and Accurized Rounds keep recoil and range in check to make that sustained trigger time easier. No specific armor or build synergy here: it's a strong general-purpose add-clear/DPS Machine Gun rather than something built around a particular ability loop."
+        note: "Killing Tally carries this roll: weapon kills build up to 3 stacks for up to +30% PvE damage, but stowing or reloading wipes them, so this rewards staying on target with Commemoration rather than swapping weapons mid-fight. Arrowhead Brake and Accurized Rounds keep recoil and range in check to make that sustained trigger time easier. No armor or build synergy: it's a general-purpose add-clear/DPS Machine Gun."
       } },
     { name:"Hezen Vengeance", slug:"hezen-vengeance",
       itemHash: 2265407516,
@@ -265,7 +265,7 @@ window.GodRollsData = (function(){
       itemHash: 260532765,
       perkHashes: [3048246338, 1783397184, 3914874605, 288411554, 3513245618],
       raidSlug: null, dungeonSlug: null,
-      note: "A Kinetic Adaptive Frame Auto Rifle reprised in Renegades, obtained from Pinnacle Ops Portal activities; this is its first meaningful refresh since 2022. It carries a 41-round base magazine, which matters for perks that pay off in a longer mag.",
+      note: "A Kinetic Adaptive Frame Auto Rifle reprised in Renegades, obtained from Pinnacle Ops Portal activities; its first real update since 2022. It has a 41-round base magazine, good for perks that pay off over a long mag.",
       buildTags: ["Kinetic", "Add Clear"],
       pairing: {
         armorSlug: null,

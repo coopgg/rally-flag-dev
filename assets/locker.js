@@ -4591,7 +4591,7 @@
           (ours.has(e.n) ? '<small>our God Roll</small>' : onCopies.has(e.n.toLowerCase()) ? "<small>on a copy you own</small>" : "") + "</span></button>"; }).join("") + "</div>").join("");
     redrawDialog(dlg, head + '<div class="dlg-body">' +
       (fallback ? '<p class="wish-help">' + esc(fallback) + "</p>" : "") +
-      '<p class="wish-help">Tap the perks you want, and the masterwork stat if it matters. Pick several in one column if any of them will do. Columns you leave empty don\'t matter. What a perk does shows at the bottom.</p>' +
+      '<p class="wish-help">Tap the perks you want, and the masterwork stat if you care about it. Pick several in one column if any of them will do. Leave a column empty if you don\'t mind what it rolls. What a perk does shows at the bottom.</p>' +
       '<p class="wish-count" id="wish-count" role="status"></p>' +
       '<div class="wish-cols">' + colsHtml + "</div>" +
       '<div class="act-row wish-actions"><button type="button" class="act-btn" id="wish-save">Save roll</button><button type="button" class="act-btn" id="wish-cancel">Cancel</button></div></div>');

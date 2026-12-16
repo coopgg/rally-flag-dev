@@ -59,8 +59,8 @@ const RATCHET = {
   "\" · \" meta separators": { re: / · | &middot; | \\u00b7 /g, max: 185 },
   "em dashes": { re: /—|&mdash;|\\u2014/g, max: 162 },
   // Common words Wikipedia lists for 2026 models: fine one at a time, a tell in bulk.
-  "2026 AI words (matters, steady, practical, prioritize, clearer, echoed)": { re: /\b(matters|steady|practical(ly)?|prioriti[sz](e|es|ed|ing)|clearer|echoed)\b/gi, max: 27 },
-  "\"not just / not only\"": { re: /\bnot (just|only)\b/gi, max: 11 }
+  "2026 AI words (matters, steady, practical, prioritize, clearer, echoed)": { re: /\b(matters|steady|practical(ly)?|prioriti[sz](e|es|ed|ing)|clearer|echoed)\b/gi, max: 10 },
+  "\"not just / not only\"": { re: /\bnot (just|only)\b/gi, max: 10 }
 };
 
 let failed = 0;

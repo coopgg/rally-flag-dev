@@ -13,7 +13,7 @@
 window.DungeonsData = (function(){
   const DUNGEONS = [
     { name:"Shattered Throne", slug:"shattered-throne", art:"/img/destiny_content/pgcr/mission_labyrinth.jpg", armorSlugs:["techeuns-regalia"],
-      summary:"Shattered Throne was Destiny 2's first dungeon, and it plays like a compact, three-player raid: no elaborate mechanics, but tight arenas, real add pressure, and bosses that punish sloppy positioning. Strong players can solo it, but going in as a full three-person team is the sane way to learn it.",
+      summary:"Shattered Throne was Destiny 2's first dungeon. The mechanics are simple, but the arenas are tight, the adds keep coming and the bosses punish bad positioning. Strong players solo it; for a first run, bring a full team of three.",
       encounters:[
         { name:"Erebus",
           objective:"Find your way through a maze of ruined towers by killing waves of enemies and following a trail of matching symbols.",
@@ -50,7 +50,7 @@ window.DungeonsData = (function(){
           wipe:"Letting the damage buff's timer run out kills whoever's holding it, so always know where the cleansing point is before you commit to a big damage push." }
       ] },
     { name:"Pit of Heresy", slug:"pit-of-heresy", art:"/img/destiny_content/pgcr/dungeon_pit_of_heresy.jpg", armorSlugs:["apostates-blade"],
-      summary:"Pit of Heresy leans hard on one recurring idea: pick up a Hive relic sword, then use its light attack, heavy attack, or block to match whichever miniboss type you're facing. Learn that pattern once and most of the dungeon's puzzle rooms fall into place.",
+      summary:"Pit of Heresy leans hard on one recurring idea: pick up a Hive relic sword, then use its light attack, heavy attack, or block to match whichever miniboss type you're facing. Most of the puzzle rooms use that same pattern.",
       encounters:[
         { name:"Necropolis",
           objective:"Find three symbol-marked rooms and use a Hive relic sword to defeat the specific miniboss guarding each one.",
@@ -91,7 +91,7 @@ window.DungeonsData = (function(){
             "Defeat the Wizard standing near each one to break its seal.",
             "Break all three seals to complete the encounter."
           ],
-          wipe:"The real threat here is the maze itself: falling to your death or getting caught by a hard-hitting Wizard is a bigger risk than any dedicated wipe mechanic." },
+          wipe:"There's no wipe mechanic to speak of. Falls and the hard-hitting Wizards in the maze are what kill you." },
         { name:"Zulmak, Instrument of Torment",
           objective:"Use relic swords to defeat three minibosses around the arena, extinguish a central pedestal with their orbs, then damage Zulmak before retreating from his charge attack.",
           roles:"No fixed roles. Share sword duty and coordinate who's clearing the arena versus who's fighting minibosses.",
@@ -106,7 +106,7 @@ window.DungeonsData = (function(){
           wipe:"Staying inside the arena when Zulmak's charged crystal goes off kills anyone still standing there, so always confirm everyone's clear before it detonates." }
       ] },
     { name:"Prophecy", slug:"prophecy", art:"/img/destiny_content/pgcr/dungeon_prophecy.jpg", armorSlugs:["coda"],
-      summary:"Prophecy is built around one core mechanic repeated three times: kill specific enemies while standing in light or shadow to collect Light or Dark motes, then use those motes to cleanse matching plates. Once you understand mote collection, every encounter in this dungeon is a variation on the same idea.",
+      summary:"Prophecy is built around one core mechanic repeated three times: kill specific enemies while standing in light or shadow to collect Light or Dark motes, then use those motes to cleanse matching plates.",
       encounters:[
         { name:"Phalanx Echo",
           objective:"Cleanse four plates using collected Light and Dark motes, then damage the boss during its exposed window.",
@@ -144,7 +144,7 @@ window.DungeonsData = (function(){
           wipe:"A stacking debuff builds if you're caught outside the boss's safe zone during the chase, and it kills you at max stacks, so stay in the marked area as you push down the hallway." }
       ] },
     { name:"Grasp of Avarice", slug:"grasp-of-avarice", art:"/img/destiny_content/pgcr/30th-anniversary-grasp-of-avarice.jpg", armorSlugs:["yearning-echo"],
-      summary:"Grasp of Avarice takes place in the Cosmodrome's old loot cave, and it's built around one repeating idea: kill enemies for a stacking buff called Burdened by Riches, then carry it to a crystal to drain it before the timer kills you. That same loop shows up again and again, layered with traps, a vehicle chase, and a couple of proper boss fights.",
+      summary:"Grasp of Avarice takes place in the Cosmodrome's old loot cave, and it's built around one repeating idea: kill enemies for a stacking buff called Burdened by Riches, then carry it to a crystal to drain it before the timer kills you. Around that loop you get traps, a vehicle chase and a couple of boss fights.",
       encounters:[
         { name:"Skywatch",
           objective:"Farm a stacking buff from enemies and deposit it at a crystal repeatedly until it's satisfied.",
@@ -212,7 +212,7 @@ window.DungeonsData = (function(){
           wipe:"There's no instant wipe here either, but letting your own Burdened by Riches timer expire mid-run still kills you, so don't hoard more than you can deliver in time." }
       ] },
     { name:"Duality", slug:"duality", art:"/img/destiny_content/pgcr/dungeon_duality.jpg", armorSlugs:["deep-explorer"],
-      summary:"Duality takes place inside Calus's memories, and it runs on one shared idea: shoot a Bell of Conquest to flip between reality and a nightmare version of the same room, collect motes and essences on one side, then bring them back to progress on the other. Once that flip mechanic clicks, most of this dungeon explains itself.",
+      summary:"Duality takes place inside Calus's memories, and it runs on one shared idea: shoot a Bell of Conquest to flip between reality and a nightmare version of the same room, collect motes and essences on one side, then bring them back to progress on the other.",
       encounters:[
         { name:"Navigate the Mindscape",
           objective:"Find and shoot a series of Bells of Conquest to flip between reality and the nightmare mindscape, working your way toward the first boss.",
@@ -261,7 +261,7 @@ window.DungeonsData = (function(){
           wipe:"There's no instant team wipe in this fight, but the damage phase ends early if Caiatl reaches a bell before you do. Missing a bell just means a longer fight, not a reset, so stay calm and keep chasing." }
       ] },
     { name:"Spire of the Watcher", slug:"spire-of-the-watcher", art:"/img/destiny_content/pgcr/dungeon_spire_of_the_watcher.jpg", armorSlugs:["tm-custom"],
-      summary:"Spire of the Watcher runs on a single mechanic the whole way through: kill Conduit Minotaurs for a buff called Arctrician, then use it to power nodes in the correct sequence along a cable. Once you're comfortable tracing cables and chaining nodes, the whole dungeon opens up.",
+      summary:"Spire of the Watcher runs on a single mechanic the whole way through: kill Conduit Minotaurs for a buff called Arctrician, then use it to power nodes in the correct sequence along a cable.",
       encounters:[
         { name:"Reestablish Power",
           objective:"Power four sets of nodes in sequence, following the cables from each generator, to unlock the way forward.",
@@ -310,7 +310,7 @@ window.DungeonsData = (function(){
           wipe:"If the boss isn't actually inside the reactor room when the purge finishes, its shield won't drop and you'll need to reset the whole sequence, so always confirm it followed you in before sealing that door." }
       ] },
     { name:"Ghosts of the Deep", slug:"ghosts-of-the-deep", art:"/img/destiny_content/pgcr/dungeon_ghosts_of_the_deep.jpg", armorSlugs:["taken-king"],
-      summary:"Ghosts of the Deep leans on one repeating idea: track down a Hive rune symbol, defeat a Lightbearer to claim a Vestige of Light buff, then imbue the correct matching statue before the buff's timer runs out. Every encounter builds on that same rune-and-imbue loop.",
+      summary:"Ghosts of the Deep leans on one repeating idea: track down a Hive rune symbol, defeat a Lightbearer to claim a Vestige of Light buff, then imbue the correct matching statue before the buff's timer runs out. Every encounter uses that loop.",
       encounters:[
         { name:"Hive Ritual Disrupted",
           objective:"Track a trail of Hive runes to find and defeat a Lightbearer, then imbue the matching statue with the buff it drops, four times total.",
@@ -355,7 +355,7 @@ window.DungeonsData = (function(){
           wipe:"Letting a Vestige of Light buff's 60-second timer expire before you imbue the correct location kills whoever's holding it, so always confirm the symbol match through Deepsight before committing to the run back." }
       ] },
     { name:"Warlord's Ruin", slug:"warlords-ruin", art:"/img/destiny_content/pgcr/dungeon_ridgeline.jpg", armorSlugs:["dark-age"],
-      summary:"Warlord's Ruin repeats one core idea across all three boss fights: stand near Taken totems to turn them into Stasis totems, which builds toward a damage phase timer called Naeem's Wish Empowerment. Once you understand that loop, each boss just adds one new wrinkle on top of it.",
+      summary:"Warlord's Ruin repeats one core idea across all three boss fights: stand near Taken totems to turn them into Stasis totems, which builds toward a damage phase timer called Naeem's Wish Empowerment. Each boss adds one new twist to it.",
       encounters:[
         { name:"Rathil, First Broken Knight of Fikrul",
           objective:"Escape a cage by shooting glowing eyes, then cleanse Taken totems to build toward a damage phase on the boss.",
@@ -464,7 +464,7 @@ window.DungeonsData = (function(){
           wipe:"Radiation stacks and the boss's lightning damage both punish standing still too long, so keep moving between panel duties instead of camping one spot." }
       ] },
     { name:"Sundered Doctrine", slug:"sundered-doctrine", art:"/img/destiny_content/pgcr/dungeon_delver.jpg", armorSlugs:["flain"],
-      summary:"Sundered Doctrine takes place in Rhulk's pyramid, and it runs on symbols and light beams: using lenses to redirect Darkness beams onto the correct wall symbol shows up in every encounter. The mechanics get layered with new twists each time, but the beam-and-symbol foundation never changes.",
+      summary:"Sundered Doctrine takes place in Rhulk's pyramid, and it runs on symbols and light beams: using lenses to redirect Darkness beams onto the correct wall symbol shows up in every encounter. Each encounter adds a new twist on top.",
       encounters:[
         { name:"Riddle",
           objective:"Identify the missing symbol on a wall wheel, then redirect a Darkness beam through lenses to light it up. You'll do this three times, with more beams each round.",
@@ -499,10 +499,10 @@ window.DungeonsData = (function(){
             "Once the Lie symbols are lit and the Truth symbols are dark, the boss's shield drops, so unload damage until it goes immune again.",
             "Repeat identifying the Lie and relighting the correct symbols until the boss is dead."
           ],
-          wipe:"Lighting up a Truth symbol undoes your progress on that round rather than wiping the team outright. It costs time, not lives, so it's worth double-checking the correct set before committing to a full relight." }
+          wipe:"Lighting up a Truth symbol undoes your progress on that round rather than wiping the team outright. It costs time, not lives, so double-check the set before a full relight." }
       ] },
     { name:"Equilibrium", slug:"equilibrium", art:"/img/destiny_content/pgcr/dungeon_equilibrium.jpg", armorSlugs:["sage-protector"],
-      summary:"Equilibrium is Renegades' launch dungeon, and it's built almost entirely around one mechanic, Gathering Shadow, that keeps getting more demanding as you go. You'll spend the whole run picking up Darkness pools to build a stacking buff, then spending that buff on doors, shields, and eventually the final boss's own throne world. Learn the buff economy in the first encounter and the rest of the dungeon is the same idea with more steps bolted on.",
+      summary:"Equilibrium is Renegades' launch dungeon, and it's built almost entirely around one mechanic, Gathering Shadow, that keeps getting more demanding as you go. You'll spend the whole run picking up Darkness pools to build a stacking buff, then spending that buff on doors, shields, and eventually the final boss's own throne world. Learn how the buff works in the first encounter; the rest of the dungeon builds on it.",
       encounters:[
         { name:"Barant Imperium Forces",
           objective:"Break the shields on six Nameless Apprentices using a Darkness-fueled grenade, while managing a fireteam-killing debuff in the tunnels where you earn it.",
