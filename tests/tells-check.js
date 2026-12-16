@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// AI-tells check (HANDOFF item 160). Three parts, all static (no browser):
+// AI-tells check (HANDOFF items 160, 181). Three parts, all static (no browser):
 //  1. Impeccable's detector (.claude/skills/impeccable) over every public
 //     page + theme.css. Findings listed in ALLOWED are known and accepted
 //     (owner decisions or false positives, each with its reason); anything
 //     else fails.
-//  2. Rally Flag's own rules: things that must never come back.
+//  2. Rally Flag's own rules: things that must never come back, plus the
+//     strong tells from Wikipedia's "Signs of AI writing" (WIKI_SIGNS).
 //  3. A ratchet on template chrome (→ on links, " · " meta strings, em
 //     dashes): counts may go down, never up. When the count drops, lower
 //     the number in RATCHET so it stays down.
@@ -39,15 +40,27 @@ const RULES = [
   ["no emoji in pages or site scripts", /\p{Emoji_Presentation}|\p{Extended_Pictographic}️/u, [...PAGE_TEXT, ...CODE]],
   ["no vague buttons (Learn more / Get started / Click here / Read more)", />\s*(Learn more|Get started|Click here|Read more)\s*</i, [...PAGE_TEXT, ...CODE]],
   ["no \"Made with love\" footer", /Made with (❤|love|&#10084;|&hearts;)/i, [...PAGE_TEXT, ...CODE]],
-  ["no \"Always featured\" label (owner: players know, HANDOFF item 159)", /always[- ]featured<|>\s*Always featured/i, [...PAGE_TEXT, ...CODE]]
+  ["no \"Always featured\" label (owner: players know, HANDOFF item 159)", /always[- ]featured<|>\s*Always featured/i, [...PAGE_TEXT, ...CODE]],
+  // Wikipedia:Signs of AI writing (WIKI_SIGNS below): the words and phrases
+  // it lists as strong tells. None are on the site; keep it that way.
+  ["no AI vocabulary from Wikipedia's list (delve, tapestry, testament, pivotal, vibrant, showcase…)",
+    /\b(delv(e|es|ing)|tapestr(y|ies)|testament|(stands|serves) as an?\b|pivotal|vibrant|nestled|in the heart of|boasts?|underscor(e|es|ed|ing)|showcas(e|es|ed|ing)|crucial|evolving landscape|indelible|deeply rooted|groundbreaking|renowned|meticulous(ly)?|garner(s|ed|ing)?|bolster(s|ed|ing)?|interplay|enduring|foster(s|ed|ing)?|leverag(e|es|ed|ing)|multifaceted|quietly|dependable|universally|valuable insights|setting the stage|turning point|focal point|key role|vital role)\b/i, [...PAGE_TEXT, ...CODE]],
+  ["no chatbot leftovers (\"I hope this helps\", \"Certainly!\", \"As an AI\", \"In conclusion\", utm_source=chatgpt, oaicite)",
+    /I hope this helps|\bCertainly!|\bOf course!|absolutely right!|as an AI\b|as a large language model|my (last )?(training|knowledge) (update|cutoff)|In conclusion,|it's important to note|utm_source=(openai|chatgpt|copilot)|oaicite|contentReference\[/i, [...PAGE_TEXT, ...CODE]]
 ];
+// Where the list above comes from: Wikipedia:Signs of AI writing, read
+// 2026-12-16 (revision 1391844861). Update the words when the page does.
+const WIKI_SIGNS = "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing";
 
 // Template chrome counts across public pages + site scripts. Lower these as
 // the cleanup (HANDOFF items 11-12 of the 157-164 batch) takes them out.
 const RATCHET = {
   "→ arrows": { re: /→|&rarr;|\\u?2192/g, max: 12 },
   "\" · \" meta separators": { re: / · | &middot; | \\u00b7 /g, max: 185 },
-  "em dashes": { re: /—|&mdash;|\\u2014/g, max: 162 }
+  "em dashes": { re: /—|&mdash;|\\u2014/g, max: 162 },
+  // Common words Wikipedia lists for 2026 models: fine one at a time, a tell in bulk.
+  "2026 AI words (matters, steady, practical, prioritize, clearer, echoed)": { re: /\b(matters|steady|practical(ly)?|prioriti[sz](e|es|ed|ing)|clearer|echoed)\b/gi, max: 27 },
+  "\"not just / not only\"": { re: /\bnot (just|only)\b/gi, max: 11 }
 };
 
 let failed = 0;

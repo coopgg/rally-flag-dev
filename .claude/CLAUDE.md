@@ -261,7 +261,7 @@ deleted again; if a promotion range spans them, their add+delete cancels out.)
 push via GitHub Actions (`.github/workflows/site-checks.yml`) and covers
 script errors, axe, sideways scroll, broken images, text <12px, CLS,
 generated guide pages, old-link forwarding and internal links for every
-public page at desktop/phone × dark/light. `tests/tells-check.js` (`npm run tells`, in the same workflow) checks for AI-made tells: Impeccable's detector with known findings in `ALLOWED`, Rally Flag's own rules and a ratchet on → / " · " / em dash counts (lower `RATCHET` when they drop). The review that goes with it is the `rally-flag-review` skill (owner decisions it never flags, no over-explaining, sell-ready, launch checklist). `.github/workflows/live-check.yml` runs the same checks daily against
+public page at desktop/phone × dark/light. `tests/tells-check.js` (`npm run tells`, in the same workflow) checks for AI-made tells: Impeccable's detector with known findings in `ALLOWED`, Rally Flag's own rules (including Wikipedia's "Signs of AI writing" words, HANDOFF item 181) and a ratchet on → / " · " / em dash counts (lower `RATCHET` when they drop). The review that goes with it is the `rally-flag-review` skill (owner decisions it never flags, no over-explaining, sell-ready, launch checklist). `.github/workflows/live-check.yml` runs the same checks daily against
 rallyflag.gg (`LIVE_URL`) plus a colour-contrast pass for every page in every
 other theme × dark/light (`THEMES=1`; new theme → add it to `OTHER_THEMES`). Run it locally before pushing:
 `cd tests && npm ci && npm run check && npm run tells`. A red run on dev means don't promote.

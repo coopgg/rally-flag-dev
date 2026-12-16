@@ -505,6 +505,8 @@ Next promotion range starts at `ed12986`. Before promoting, run `SITE_ROOT=<prod
 
     **Promoted 179-180 + the Copies masterwork icon** (owner, 2026-12-15: "Promote"): dev eb68ce6..fc4e79d → prod 171bb9b. Live checks 25/25 on rallyflag.gg, IndexNow sent (locker.html). Next promotion starts from dev fc4e79d.
 
+181. **AI tells from Wikipedia's "Signs of AI writing"** (2026-12-16, owner sent a video about the page being updated; read at revision 1391844861). `tests/tells-check.js` now fails on its strong vocabulary (delve, tapestry, testament, stands/serves as, pivotal, vibrant, showcase, underscore, foster, leverage, quietly, multifaceted, …) and on chatbot leftovers ("I hope this helps", "As an AI", utm_source=chatgpt, oaicite), across public pages and site scripts. The site had none. Its common 2026 words (matters, steady, practical, prioritize, clearer, echoed: 27 today, all natural uses in guide copy) and "not just / not only" (11) joined the ratchet. The `rally-flag-review` skill lists the rest (puffed-up significance, trailing -ing clauses, vague attribution, 2026 short-sentence rhythm) and what Wikipedia says is not a tell. When the page changes, update the regexps, `WIKI_SIGNS`' revision note and the skill.
+
 ## Rescan items (all done and live)
 
 5. Done — see table above.

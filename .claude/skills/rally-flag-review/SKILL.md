@@ -92,6 +92,31 @@ go down):
 - Catchy slogans instead of saying what the page does. Even paragraph
   rhythm. Facts that can't be checked.
 
+**Wikipedia's "Signs of AI writing"**
+(https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing, read
+2026-12-16, revision 1391844861; HANDOFF item 181). The script fails on its
+strong words (delve, tapestry, testament, stands/serves as, pivotal,
+vibrant, showcase, underscore, foster, leverage, quietly, multifaceted…)
+and chatbot leftovers, and ratchets its common 2026 words (matters, steady,
+practical, prioritize, clearer, echoed) and "not just". Read for the rest:
+- Puffing up significance: tying a detail to a bigger trend ("marks a
+  shift", "reflects broader", "setting the stage for").
+- Trailing "-ing" clauses that add meaning ("…, highlighting how",
+  "…, ensuring that").
+- Vague links instead of saying the role: "associated with", "in
+  connection with".
+- Weasel attributions: "players say", "many consider" with no source.
+- 2026 style: lots of short 8-20 word sentences of the same length, heavy
+  full stops and commas, "rather than" contrasts, hedges like "based on
+  available information".
+- Title Case headings, bold scattered through text, an emoji to open a
+  list item, curly quotes in code.
+Wikipedia also lists what is not a tell, so don't flag these on their own:
+perfect grammar, plain or formal prose, a transition word, or mixed
+casual and formal tone. Its older signs (em dashes, "In conclusion",
+promotional words like "nestled" or "renowned") still count here when
+they show up.
+
 **Code** (visible to anyone who views the source):
 - `console.log` (checked by the script), emoji in code or comments, debug
   globals on public pages, comments that narrate the obvious, error handling
