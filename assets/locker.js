@@ -3803,7 +3803,85 @@
   // one owner at a time, like DIM on a phone.
   const WIDE = window.matchMedia("(min-width: 1100px)");
   const isWide = () => WIDE.matches;
-  function renderItems(){ tableState.on ? renderTable() : isWide() ? renderAll() : renderOne(); filterBadge(); renderPhoneTabs(); }
+  function renderItems(){ tableState.on ? renderTable() : isWide() ? renderAll() : renderOne(); filterBadge(); renderPhoneTabs(); renderFeed(); }
+
+  // Item feed (DIM's): your gear, newest first. Bungie's item ids go up as
+  // you pick things up, so the biggest ids are the newest. "Clear feed"
+  // hides everything you have now; "Hide tagged" hides what you've dealt with.
+  const FEED_KEY = "rallyflag_locker_feed", FEED_HIDE_KEY = "rallyflag_locker_feed_hide";
+  const feedCutKey = () => "rallyflag_locker_feedcut:" + (PROFILE_PATH.split("/").pop() || "demo");
+  const idCmp = (a, b) => a.length - b.length || (a < b ? -1 : a > b ? 1 : 0);
+  const feed = { open: (() => { try { return localStorage.getItem(FEED_KEY) === "1"; } catch (e){ return false; } })(),
+    hide: (() => { try { return localStorage.getItem(FEED_HIDE_KEY) === "1"; } catch (e){ return false; } })(), shown: 40 };
+  let popAnchor = null; // the tile a popup was opened from, outside the gear grid
+  function feedRowHtml(item){
+    const d = item.def;
+    let detail = "";
+    if (d.t === 3){
+      const perks = item.plugs.filter(h => showPlug(h) && !isEmptyPlug(h)).map(h => DB.items[h])
+        .filter(p => p && !isIntrinsic(p) && !isMod(p) && !/masterwork|ornament|shader|tracker|catalyst/i.test((p.y || "") + " " + p.n));
+      detail = perks.length ? '<ul class="feed-perks">' + perks.map(p => "<li>" + (p.i ? '<img src="' + esc(img(p.i)) + '" alt="" width="18" height="18" loading="lazy">' : "") + esc(p.n) + "</li>").join("") + "</ul>" : "";
+    } else if (d.t === 2){
+      const st = ARMOR_STATS.filter(h => item.stats[h] && item.stats[h].value != null);
+      detail = st.length ? '<div class="feed-stats">' + st.map(h => '<span title="' + esc(DB.stats[h] || "") + '">' + ((DB.statIcons || {})[h] ? '<img src="' + esc(img(DB.statIcons[h])) + '" alt="' + esc(DB.stats[h] || "") + '">' : "") + item.stats[h].value + "</span>").join("") +
+        "<span>Total " + statTotal(item) + "</span></div>" : "";
+    }
+    const tags = '<div class="feed-tags" role="group" aria-label="' + esc("Tag " + d.n) + '">' + TAG_LIST.map(([t, name, ico]) =>
+      '<button type="button" data-feed-tag="' + t + '" data-id="' + item.id + '" aria-pressed="' + (TAGS[item.id] === t) + '" title="' + name + '" aria-label="' + name + '">' + (ico.charAt(0) === "<" ? ico : esc(ico)) + "</button>").join("") + "</div>";
+    return '<li class="feed-row">' + tileHtml(item).replace('draggable="true"', 'draggable="false"') +
+      '<div class="feed-info"><span class="feed-name">' + esc(d.n) + '</span><span class="feed-type">' + esc((d.y || "Item") + (item.owner === "vault" ? " in the vault" : " on your " + ownerLabel(item.owner))) + "</span>" + detail + tags + "</div></li>";
+  }
+  function renderFeed(){
+    const tab = $("feed-tab"), box = $("item-feed");
+    if (!tab) return;
+    const on = isWide() && ITEMS.length > 0;
+    tab.hidden = !on; box.hidden = !on || !feed.open;
+    document.body.classList.toggle("feed-open", on && feed.open);
+    document.body.classList.toggle("feed-ready", on && !feed.open);
+    tab.setAttribute("aria-expanded", String(on && feed.open));
+    if (!on || !feed.open) return;
+    let cut = "";
+    try { cut = localStorage.getItem(feedCutKey()) || ""; } catch (e){}
+    const list = ITEMS.filter(i => (!cut || idCmp(i.id, cut) > 0) && !(feed.hide && TAGS[i.id])).sort((a, b) => idCmp(b.id, a.id));
+    $("feed-hide-tagged").checked = feed.hide;
+    const fl = $("feed-list"), keep = fl.scrollTop;
+    fl.innerHTML = list.length ? list.slice(0, feed.shown).map(feedRowHtml).join("")
+      : '<li class="feed-empty">' + (cut ? "Nothing new since you cleared the feed." : "Nothing to show.") + "</li>";
+    fl.scrollTop = keep;
+    const more = $("feed-more");
+    more.hidden = list.length <= feed.shown;
+    more.textContent = "Show more (" + (list.length - feed.shown) + ")";
+  }
+  function setFeedOpen(open){
+    feed.open = open;
+    try { localStorage.setItem(FEED_KEY, open ? "1" : "0"); } catch (e){}
+    renderFeed();
+    (open ? $("feed-close") : $("feed-tab")).focus();
+  }
+  function wireFeed(){
+    $("feed-tab").addEventListener("click", () => setFeedOpen(true));
+    $("feed-close").addEventListener("click", () => setFeedOpen(false));
+    $("item-feed").addEventListener("keydown", e => { if (e.key === "Escape" && !$("item-dialog").open){ e.preventDefault(); setFeedOpen(false); } });
+    $("feed-hide-tagged").addEventListener("change", e => { feed.hide = e.target.checked; try { localStorage.setItem(FEED_HIDE_KEY, feed.hide ? "1" : "0"); } catch (err){} renderFeed(); });
+    $("feed-clear").addEventListener("click", () => {
+      const top = ITEMS.map(i => i.id).sort(idCmp).pop();
+      try { if (top) localStorage.setItem(feedCutKey(), top); } catch (e){}
+      feed.shown = 40; renderFeed(); toast("Cleared the feed. New gear shows here as you pick it up.", "ok");
+    });
+    $("feed-more").addEventListener("click", () => { feed.shown += 40; renderFeed(); });
+    $("feed-list").addEventListener("click", e => {
+      const tg = e.target.closest("[data-feed-tag]");
+      if (tg){
+        const id = tg.dataset.id, t = tg.dataset.feedTag;
+        toggleTag(id, t); renderItems(); renderJunk();
+        const again = document.querySelector('#feed-list [data-feed-tag="' + t + '"][data-id="' + id + '"]');
+        (again || $("feed-list")).focus();
+        return;
+      }
+      const tile = e.target.closest(".item-tile");
+      if (tile){ popAnchor = tile; openItem(tile.dataset.id); }
+    });
+  }
   // How many filters are on, shown on the phone's "Filters" button while they're folded away.
   function filterBadge(){
     const n = (state.type ? 1 : 0) + state.flags.size + (state.tag ? 1 : 0) + (state.pair ? 1 : 0), b = $("search-help-btn");
@@ -5062,7 +5140,8 @@
     const pop = isWide();
     dlg.classList.toggle("pop", pop);
     if (!pop) return;
-    const tile = [...document.querySelectorAll('#buckets .item-tile[data-id="' + id + '"]')].find(e => e.offsetParent);
+    const tile = popAnchor && popAnchor.isConnected && popAnchor.dataset.id === id ? popAnchor : [...document.querySelectorAll('#buckets .item-tile[data-id="' + id + '"]')].find(e => e.offsetParent);
+    popAnchor = null;
     const r = tile && tile.getBoundingClientRect(), w = dlg.offsetWidth, h = dlg.offsetHeight, vw = innerWidth, vh = innerHeight, m = 12;
     let x = (vw - w) / 2, y = (vh - h) / 2;
     if (r && r.bottom > 0 && r.top < vh){
@@ -5228,6 +5307,7 @@
     $("tag-filter").addEventListener("change", e => { state.tag = e.target.value; renderItems(); });
     $("sort-by").value = state.sort;
     $("sort-by").addEventListener("change", e => { state.sort = e.target.value; try { localStorage.setItem(SORT_KEY, state.sort); } catch (err){} renderItems(); });
+    wireFeed();
     $("group-by").value = state.group;
     const vs = $("side-toggle");
     vs.setAttribute("aria-pressed", String(state.side));

@@ -704,7 +704,7 @@ await section("Desktop layout", async () => {
   // column, "Vault beside", packed vault groups and the popup beside the item.
   const p = await open({ real: true, width: 1920 });
   const box = s => p.evaluate(s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), w: Math.round(r.width) }; }, s);
-  check("desktop: the Locker uses the whole window", (await box("#locker-root")).w >= 1900, JSON.stringify(await box("#locker-root")));
+  check("desktop: the Locker uses the whole window (less the feed tab)", (await box("#locker-root")).w >= 1860, JSON.stringify(await box("#locker-root")));
   const pm = await p.evaluate(() => [...document.querySelectorAll("#buckets .pm-wide .pm-cell")].map(c => ({ o: c.dataset.owner, l: Math.round(c.getBoundingClientRect().left), n: c.querySelectorAll(".pm-tile").length, all: !!c.querySelector("[data-pm-all]") })));
   const cards = await p.evaluate(() => [...document.querySelectorAll("#owner-grid .owner-card")].map(c => ({ o: c.dataset.owner, l: Math.round(c.getBoundingClientRect().left) })));
   check("desktop: each character's postmaster sits under its card, Pull all where there's mail", pm.length === 3 && pm.every(c => Math.abs(c.l - cards.find(x => x.o === c.o).l) <= 2) && pm.filter(c => c.n).every(c => c.all) && pm.some(c => c.n === 5), JSON.stringify({ pm, cards }));
@@ -731,8 +731,37 @@ await section("Desktop layout", async () => {
   p.calls.length = 0;
   await p.click('#item-dialog .quick-acts [data-act="move"][data-to="' + TITAN + '"]'); await idle(p);
   check("desktop popup: Move to moves it and closes the popup", p.calls.some(c => c.ep === "TransferItem") && !(await p.evaluate(() => document.getElementById("item-dialog").open)), p.calls.map(c => c.ep).join(","));
+  // Item feed (DIM's): newest first, tags, Hide tagged, Clear feed.
+  await p.keyboard.press("Escape").catch(() => {});
+  check("feed: a tab on the right edge, closed at first", await p.isVisible("#feed-tab") && await p.isHidden("#item-feed"));
+  await p.click("#feed-tab"); await p.waitForTimeout(200);
+  const ids = await p.$$eval("#feed-list .feed-row .item-tile", t => t.map(x => x.dataset.id));
+  const cmp = (a, b) => a.length - b.length || (a < b ? -1 : a > b ? 1 : 0);
+  check("feed: opens with the newest items first (Bungie's ids rise as you pick things up)", ids.length === 40 && ids.every((id, k) => !k || cmp(ids[k - 1], id) > 0), ids.slice(0, 3).join(","));
+  const fb = await box("#item-feed"), rb = await box("#locker-root"), nb = await box("nav.site-nav");
+  check("feed: the panel doesn't cover the page or the site bar", rb.r <= fb.l && nb.r <= fb.l, JSON.stringify({ fb, rb, nb }));
+  const first = ids[0];
+  await p.click('#feed-list [data-feed-tag="junk"][data-id="' + first + '"]');
+  check("feed: a tag button tags the item", await p.getAttribute('#feed-list [data-feed-tag="junk"][data-id="' + first + '"]', "aria-pressed") === "true" &&
+    await p.evaluate(id => document.querySelector('#buckets .item-tile[data-id="' + id + '"]').classList.contains("tag-junk"), first));
+  await p.check("#feed-hide-tagged");
+  check("feed: Hide tagged hides it", !(await p.$('#feed-list .item-tile[data-id="' + first + '"]')));
+  await p.uncheck("#feed-hide-tagged");
+  await p.click('#feed-list .item-tile[data-id="' + ids[1] + '"]'); await p.waitForTimeout(300);
+  const ft = await box('#feed-list .item-tile[data-id="' + ids[1] + '"]'), fd = await box("#item-dialog");
+  check("feed: an item opens its popup beside the feed", fd.r <= ft.l, JSON.stringify({ ft, fd }));
+  await p.keyboard.press("Escape"); await p.waitForTimeout(200);
+  const fax = await axe(p);
+  check("feed: axe clean", !fax.length, fax.join(", "));
+  await p.click("#feed-clear");
+  check("feed: Clear feed empties it until new gear arrives", /Nothing new since you cleared/.test(await p.textContent("#feed-list")));
+  await p.click("#feed-close");
+  check("feed: closes back to the tab, focus on it", await p.isHidden("#item-feed") && await p.evaluate(() => document.activeElement.id === "feed-tab"));
   check("desktop: no script errors", !p.errors.length, p.errors.join(" | "));
   await p.context_.close();
+  const ph = await open({ real: true, width: 390 });
+  check("feed: not on phones", await ph.isHidden("#feed-tab") && await ph.isHidden("#item-feed"));
+  await ph.context_.close();
 });
 
 await section("Make room", async () => {
