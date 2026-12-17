@@ -122,6 +122,26 @@
 
   /* Filters */
   .locker-controls{ margin-top:22px; display:flex; flex-direction:column; gap:12px; }
+  /* One toolbar look (owner: "kinda sloppy"): every control 34px tall.
+     Filters stay pills; the settings are labelled dropdowns and one joined
+     group of layout toggles; the actions are quiet text buttons, set apart. */
+  .locker-controls .chip, .locker-controls .fold-all{ display:inline-flex; align-items:center; min-height:34px; padding-top:0; padding-bottom:0; }
+  .locker-controls select.chip-select, .locker-controls .sort-label select{
+    appearance:none; -webkit-appearance:none; min-height:34px; padding:0 30px 0 12px; border-radius:999px; font-weight:600; color:var(--text);
+    background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239aa3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center; }
+  .locker-controls .sort-label{ gap:0; padding-left:12px; border:1px solid var(--panel-border); border-radius:8px; background:var(--panel); }
+  .locker-controls .sort-label > span{ font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:var(--text-dim); }
+  .locker-controls .sort-label select{ width:auto; min-width:0; min-height:32px; padding-left:8px; border:0; border-radius:0 8px 8px 0; background-color:transparent; }
+  .locker-controls .sort-label:focus-within{ border-color:var(--accent-text); }
+  .view-toggles{ display:inline-flex; border:1px solid var(--panel-border); border-radius:8px; overflow:hidden; background:var(--panel); }
+  .view-toggles .chip{ min-height:32px; border:0; border-radius:0; background:transparent; }
+  .view-toggles .chip + .chip{ border-left:1px solid var(--panel-border); }
+  .view-toggles .chip[aria-pressed="true"]{ background:var(--accent-fill); color:var(--on-accent); }
+  .view-toggles .chip:focus-visible{ outline:2px solid var(--accent-text); outline-offset:-2px; }
+  .locker-controls .chip-actions{ gap:2px; margin-left:auto; padding-left:0; border-left:0; }
+  .locker-controls .chip-actions .fold-all{ border-color:transparent; border-radius:8px; }
+  .locker-controls .chip-actions .fold-all:hover{ border-color:transparent; background:var(--panel); }
+  .locker-controls .chip-actions .fold-all[aria-expanded="true"]{ background:var(--accent-dim); border-color:transparent; }
   .search-box input{
     width:100%; background:var(--panel); border:1px solid var(--panel-border); color:var(--text);
     font-family:var(--font-sans); font-size:15px; padding:13px 16px; border-radius:10px; outline:none;
@@ -1317,7 +1337,7 @@
     .slot-equipped{ padding-right:8px; }
     .tile-power{ font-size:13px; }
     /* Phone: count + Table, then Sort, then the actions. */
-    .chip-meta #table-toggle{ order:1; }
+    .chip-meta .view-toggles{ order:1; }
     .chip-meta .sort-label{ order:2; flex:1 1 40%; }
     .chip-meta .sort-label select{ flex:1; }
     .chip-actions{ order:3; flex:1 0 100%; padding-left:0; border-left:0; }
@@ -1414,9 +1434,7 @@
             <option value="large">Large</option>
             <option value="small">Small</option>
           </select></label>
-          <button type="button" class="chip" id="table-toggle" aria-pressed="false">Table</button>
-          <button type="button" class="chip" id="pair-toggle" aria-pressed="false">Character + vault</button>
-          <button type="button" class="chip wide-only" id="side-toggle" aria-pressed="false">Vault beside</button>
+          <span class="view-toggles" role="group" aria-label="Layout"><button type="button" class="chip" id="table-toggle" aria-pressed="false">Table</button><button type="button" class="chip" id="pair-toggle" aria-pressed="false">Character + vault</button><button type="button" class="chip wide-only" id="side-toggle" aria-pressed="false">Vault beside</button></span>
           <span class="chip-actions"><button type="button" class="fold-all phone-only" id="search-help-chip" aria-expanded="false" aria-controls="search-help">Search help</button><button type="button" class="fold-all" id="new-clear" hidden></button><button type="button" class="fold-all" id="materials-btn">Materials</button><button type="button" class="fold-all" id="tools-btn" aria-expanded="false" aria-controls="tools-panel">Tools</button><button type="button" class="fold-all" id="locker-refresh">Refresh</button><button type="button" class="fold-all" id="fold-all">Collapse all</button></span>
       </div>
     </div>

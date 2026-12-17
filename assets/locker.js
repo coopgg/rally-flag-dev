@@ -4014,7 +4014,7 @@
     }
     // "Showing n of m": m is this owner's gear in the tab shown.
     const kindOf = i => (BUCKETS.find(b => b.hash === i.def.b) || {}).kind;
-    $("locker-count").dataset.total = tab === "inventory" ? 0 : ITEMS.filter(i => i.owner === owner && (!tab || kindOf(i) === tab)).length;
+    $("locker-count").dataset.total = tab === "inventory" ? 0 : ITEMS.filter(i => (i.owner === owner || (pairOn() && !vault && i.owner === "vault")) && (!tab || kindOf(i) === tab)).length;
     applySearch();
     $("fold-all").textContent = BUCKETS.every(b => folds.slots.has(b.hash)) ? "Expand all" : "Collapse all";
   }
@@ -4028,8 +4028,8 @@
     const folded = folds.slots.has("pm"), total = groups.reduce((n, g) => n + g.items.length, 0);
     const cells = groups.map(g => {
       const n = g.items.length, full = n >= POSTMASTER_CAP - 3;
-      return '<div class="owner-group pm-cell' + (full ? " nearly-full" : "") + '" data-owner="' + g.o.id + '" role="group" aria-label="' + esc(g.o.name + "'s postmaster, " + n + " of " + POSTMASTER_CAP + (full ? ", almost full" : "")) + '">' +
-        '<div class="pm-count" aria-hidden="true">' + n + "/" + POSTMASTER_CAP + (full ? '<span class="pm-warn"> · almost full</span>' : "") + "</div>" +
+      return '<div class="owner-group pm-cell' + (full ? " nearly-full" : "") + '" data-owner="' + g.o.id + '" role="group" aria-label="' + esc(g.o.name + "'s postmaster, " + n + " of " + POSTMASTER_CAP + (n >= POSTMASTER_CAP ? ", full, new items are lost" : full ? ", almost full" : "")) + '">' +
+        '<div class="pm-count" aria-hidden="true">' + n + "/" + POSTMASTER_CAP + (full ? '<span class="pm-warn"> · ' + (n >= POSTMASTER_CAP ? "full" : "almost full") + "</span>" : "") + "</div>" +
         (n ? '<div class="item-grid pm-grid">' + g.items.map(p => pmTileHtml(p, g.o)).join("") + "</div>" +
           '<button type="button" class="pm-all" data-pm-all="' + g.o.id + '" aria-label="Pull all ' + n + " items to your " + esc(g.o.name) + '">Pull all</button>' : "") + "</div>";
     }).join("");
@@ -4051,7 +4051,7 @@
     const full = items.length >= POSTMASTER_CAP - 3, folded = folds.slots.has("pm");
     return '<section class="bucket postmaster char-pm' + (full ? " nearly-full" : "") + (folded ? " folded" : "") + '" aria-labelledby="pm-head">' +
       '<h2 id="pm-head"><button type="button" class="bucket-toggle" data-slot="pm" aria-expanded="' + !folded + '" aria-controls="pm-body"><span class="chev" aria-hidden="true"></span>Postmaster ' +
-        '<span class="slot-count">' + items.length + "/" + POSTMASTER_CAP + (full ? '<span class="pm-warn">, almost full</span>' : "") + "</span></button></h2>" +
+        '<span class="slot-count">' + items.length + "/" + POSTMASTER_CAP + (full ? '<span class="pm-warn">, ' + (items.length >= POSTMASTER_CAP ? "full" : "almost full") + "</span>" : "") + "</span></button></h2>" +
       '<div class="slot-body pm-body" id="pm-body"' + (folded ? " hidden" : "") + '><div class="item-grid pm-grid">' + items.map(p => pmTileHtml(p, o)).join("") + "</div>" +
         '<button type="button" class="pm-all" data-pm-all="' + o.id + '" aria-label="Pull all ' + items.length + " items to your " + esc(o.name) + '">Pull all</button></div></section>';
   }
@@ -4067,7 +4067,7 @@
     bar.querySelectorAll("[data-ptab]").forEach(b => { b.setAttribute("aria-pressed", String(!state.q && b.dataset.ptab === state.ptab)); });
     const n = bar.querySelector(".pt-n");
     n.className = "pt-n" + (full ? " full" : "");
-    n.innerHTML = pm.length ? '<span class="sr-only">, postmaster </span>' + pm.length + '<span class="sr-only"> of ' + POSTMASTER_CAP + (full ? ", almost full" : "") + "</span>" : "";
+    n.innerHTML = pm.length ? '<span class="sr-only">, postmaster </span>' + pm.length + '<span class="sr-only"> of ' + POSTMASTER_CAP + (full ? (pm.length >= POSTMASTER_CAP ? ", full" : ", almost full") : "") + "</span>" : "";
   }
   // The Inventory tab: the character's postmaster (above, from renderOne)
   // and what that character or the vault holds besides gear.
