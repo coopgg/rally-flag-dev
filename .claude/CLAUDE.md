@@ -291,7 +291,9 @@ AI-tell scanner: `.claude/skills/impeccable/scripts/impeccable detect
 flagged Inter (now Barlow) and the coloured glows; whether to keep them is the owner's
 call, not a bug.
 `rally-flag-review` (HANDOFF item 160) is ours, not from a source; run it
-before promotions and on new pages.
+before promotions and on new pages. `rally-flag-writing` (HANDOFF item 183,
+also ours) is the voice guide for new guides, builds, God Rolls and page
+copy, with the Wikipedia AI-signs list and how to update it.
 Sources and hashes are in `skills-lock.json` (`npx skills update`).
 
 The taste inspector's house rules (no monospace labels, no eyebrows, no

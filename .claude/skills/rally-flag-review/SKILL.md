@@ -14,7 +14,8 @@ game. This review asks three questions about a page:
 Always run the automated half first: `cd tests && npm run tells`. That
 runs Impeccable's detector plus Rally Flag's own rules (no `console.log`, no
 emoji, no vague buttons, no "Made with love", no "Always featured") and the
-template-chrome ratchet. Then do the reading half below. For copy, use the
+template-chrome ratchet. Then do the reading half below. For copy, use
+`rally-flag-writing` (the house voice, field by field) plus the
 `humanizer` and `ux-microcopy-audit` skills. For a deeper design pass, use
 `impeccable critique`/`audit`.
 

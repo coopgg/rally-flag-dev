@@ -49,7 +49,8 @@ const RULES = [
     /I hope this helps|\bCertainly!|\bOf course!|absolutely right!|as an AI\b|as a large language model|my (last )?(training|knowledge) (update|cutoff)|In conclusion,|it's important to note|utm_source=(openai|chatgpt|copilot)|oaicite|contentReference\[/i, [...PAGE_TEXT, ...CODE]]
 ];
 // Where the list above comes from: Wikipedia:Signs of AI writing, read
-// 2026-12-16 (revision 1391844861). Update the words when the page does.
+// 2026-12-16 (revision 1391844861; still current 2026-12-17). Update the words
+// when the page does: steps in .claude/skills/rally-flag-writing/SKILL.md.
 const WIKI_SIGNS = "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing";
 
 // Template chrome counts across public pages + site scripts. Lower these as

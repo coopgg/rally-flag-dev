@@ -509,6 +509,8 @@ Next promotion range starts at `ed12986`. Before promoting, run `SITE_ROOT=<prod
 
 182. **Site copy rewritten against Wikipedia's Signs of AI writing (2026-12-16).** Owner: apply item 181's list "to the guides and everything". Rewrote the formulaic raid/dungeon summaries (the repeated "once you understand that loop, every encounter is a variation…" closers, "not because X, but because Y", "widely considered"), the "X matters" lines, "X, not Y" zingers, "the real threat here", "every single", and the builds' whyItWorks puffery ("Nothing in this build is fighting for…", "stacks three separate systems", "rare even among iconic combos", "-ing" tails), plus god roll notes, two puzzle-helper lines, the Locker's wish-list help, one FAQ answer on Home and one Public Events step. Game facts unchanged; code comments left alone. Guide pages, llms.txt, search index and prerendered copies regenerated. Tells RATCHET lowered: 2026 words 27→10, "not just/only" 11→10.
 
+183. **`rally-flag-writing` skill (2026-12-17).** Owner: check Wikipedia's Signs of AI writing for updates and make it a skill for new guides, builds, etc. No newer revision than 1391844861 (checked 2026-12-17 via the history page; Wikipedia's API returns 429 from the container, so use the web-fetch agent). `.claude/skills/rally-flag-writing/SKILL.md`: what each data field is for (summary, steps/wipe, tagline/loop/whyItWorks, God Roll note) with before/after pairs from item 182, the tells table, what isn't a tell, the regenerate steps, and how to apply a new Wikipedia revision (tells-check RULES/RATCHET, review skill, WIKI_SIGNS id). Linked from CLAUDE.md and rally-flag-review.
+
 ## Rescan items (all done and live)
 
 5. Done — see table above.
