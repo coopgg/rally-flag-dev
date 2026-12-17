@@ -3876,7 +3876,7 @@
         // "Show all" only when a row actually has more than its preview shows.
         const long = !filtering && rows.some(g => g.list.length > PHONE_ROW_PREVIEW), open = folds.vaults.has(b.hash);
         return '<div class="owner-group vault' + (label ? " pair-vault" : "") + (long && !open ? " clipped" : "") + '" data-owner="vault">' +
-          (label ? '<div class="group-label">Vault · <span class="vis-count">' + list.length + "</span></div>" : "") +
+          (label ? '<div class="group-label">Vault <span class="vis-count">' + list.length + "</span></div>" : "") +
           // One row per class (armor) or weapon type, highest Power first;
           // previews clip each row.
           (!list.length ? '<div class="group-empty">Nothing here.</div>'
