@@ -170,7 +170,8 @@
   // focus: whose gear is shown, one character or the vault (like DIM on a
   // phone); remembered per browser, first time the last-played character.
   const FOCUS_KEY = "rallyflag_locker_focus", PAIR_KEY = "rallyflag_locker_pair";
-  const state = { type: null, flags: new Set(), tag: "", sort: (() => { try { return localStorage.getItem("rallyflag_locker_sort") || "power"; } catch (e){ return "power"; } })(), q: "", focus: (() => { try { return localStorage.getItem(FOCUS_KEY); } catch (e){ return null; } })(),
+  const PTAB_KEY = "rallyflag_locker_ptab";
+  const state = { ptab: (() => { try { return localStorage.getItem(PTAB_KEY) || "weapons"; } catch (e){ return "weapons"; } })(), type: null, flags: new Set(), tag: "", sort: (() => { try { return localStorage.getItem("rallyflag_locker_sort") || "power"; } catch (e){ return "power"; } })(), q: "", focus: (() => { try { return localStorage.getItem(FOCUS_KEY); } catch (e){ return null; } })(),
     pair: (() => { try { return localStorage.getItem(PAIR_KEY) === "1"; } catch (e){ return false; } })() };
   // The character played most recently (Bungie's dateLastPlayed). The Locker
   // opens on it and follows it: when another character becomes the newest
@@ -3797,7 +3798,7 @@
   // one owner at a time, like DIM on a phone.
   const WIDE = window.matchMedia("(min-width: 1100px)");
   const isWide = () => WIDE.matches;
-  function renderItems(){ tableState.on ? renderTable() : isWide() ? renderAll() : renderOne(); filterBadge(); }
+  function renderItems(){ tableState.on ? renderTable() : isWide() ? renderAll() : renderOne(); filterBadge(); renderPhoneTabs(); }
   // How many filters are on, shown on the phone's "Filters" button while they're folded away.
   function filterBadge(){
     const n = (state.type ? 1 : 0) + state.flags.size + (state.tag ? 1 : 0) + (state.pair ? 1 : 0), b = $("search-help-btn");
@@ -3906,16 +3907,29 @@
           '<span class="chev" aria-hidden="true"></span>' + b.label + ' <span class="slot-count' + (full ? " full" : "") + '">' + count + (vault ? "" : '<span class="sr-only"> in inventory</span>') + "</span></button></h2>" +
         '<div class="slot-body" id="bb-' + b.hash + '"' + (folded ? " hidden" : "") + ">" + body + "</div></section>";
     };
-    const cols = ["weapons", "armor"].filter(k => !state.type || state.type === k)
-      .map(k => BUCKETS.filter(b => b.kind === k).map(slot).join("")).filter(Boolean)
-      .map(h => '<div class="slot-col">' + h + "</div>").join("");
-    $("buckets").innerHTML = postmasterHtml() + (cols ? '<div class="slot-cols">' + cols + "</div>" : '<p class="locker-empty">Nothing matches these filters.</p>') + SEARCH_EMPTY;
-    $("locker-count").dataset.total = ITEMS.filter(i => i.owner === owner).length;
+    // Phones: the bottom tabs show weapons, armor or the inventory (a
+    // search looks through both gear tabs), as DIM mobile does.
+    const tabs = phoneTabs(), tab = tabs && !state.q ? state.ptab : null;
+    const pm = vault ? "" : charPostmasterHtml(owner);
+    if (tab === "inventory"){
+      $("buckets").innerHTML = pm + inventoryHtml(owner) + SEARCH_EMPTY;
+    } else {
+      const cols = ["weapons", "armor"].filter(k => (!state.type || state.type === k) && (!tab || tab === k))
+        .map(k => BUCKETS.filter(b => b.kind === k).map(slot).join("")).filter(Boolean)
+        .map(h => '<div class="slot-col">' + h + "</div>").join("");
+      // Without the tabs (tablets), the character's postmaster comes after
+      // the gear, or first when it's nearly full (items past 21 are lost).
+      const pmFirst = !tabs && pm.includes(" nearly-full");
+      $("buckets").innerHTML = (pmFirst ? pm : "") + (cols ? '<div class="slot-cols">' + cols + "</div>" : '<p class="locker-empty">Nothing matches these filters.</p>') + (pmFirst || tabs ? "" : pm) + SEARCH_EMPTY;
+    }
+    // "Showing n of m": m is this owner's gear in the tab shown.
+    const kindOf = i => (BUCKETS.find(b => b.hash === i.def.b) || {}).kind;
+    $("locker-count").dataset.total = tab === "inventory" ? 0 : ITEMS.filter(i => i.owner === owner && (!tab || kindOf(i) === tab)).length;
     applySearch();
     $("fold-all").textContent = BUCKETS.every(b => folds.slots.has(b.hash)) ? "Expand all" : "Collapse all";
   }
 
-  // Postmaster: a slim foldable bar (closed by default) with a count and
+  // Postmaster (wide layout): a slim foldable bar (closed by default) with a count and
   // "Pull all" per character, red as it nears Bungie's 21-item limit
   // (after that, new items are lost). Open, it shows small tiles.
   function postmasterHtml(){
@@ -3928,15 +3942,54 @@
         '<button type="button" class="pm-all" data-pm-all="' + g.o.id + '" aria-label="Pull all ' + g.items.length + " items to your " + esc(g.o.name) + '">Pull all</button></span>';
     }).join("");
     const tiles = groups.map(g => '<div class="pm-group"><div class="group-label">' + esc(g.o.name) + '</div><div class="item-grid pm-grid">' +
-      g.items.map(p => {
-        const d = p.gear ? p.gear.def : DB.items[p.hash] || { n: "Loading…" };
-        return '<button type="button" class="item-tile pm-tile ' + (p.gear ? tierClass(d) : "") + '" data-pm="' + esc(p.id) + '" aria-label="' + esc(d.n + (p.quantity > 1 ? ", " + p.quantity + " of them" : "") + ", in your " + g.o.name + "'s postmaster") + '">' +
-          (d.i ? '<img class="icon" src="' + esc(img(d.i)) + '" alt="" loading="lazy" width="44" height="44">' : "") +
-          (p.quantity > 1 ? '<span class="tile-power">' + p.quantity + "</span>" : "") + "</button>";
-      }).join("") + "</div></div>").join("");
+      g.items.map(p => pmTileHtml(p, g.o)).join("") + "</div></div>").join("");
     return '<section class="bucket postmaster' + (open ? "" : " folded") + '" aria-labelledby="pm-head"><div class="pm-bar">' +
       '<h2 id="pm-head"><button type="button" class="bucket-toggle" data-slot="pm" aria-expanded="' + open + '" aria-controls="pm-body"><span class="chev" aria-hidden="true"></span>Postmaster <span>' + total + "</span></button></h2>" +
       chips + '</div><div class="pm-body" id="pm-body"' + (open ? "" : " hidden") + ">" + tiles + "</div></section>";
+  }
+
+  const pmTileHtml = (p, o) => {
+    const d = p.gear ? p.gear.def : DB.items[p.hash] || { n: "Loading…" };
+    return '<button type="button" class="item-tile pm-tile ' + (p.gear ? tierClass(d) : "") + '" data-pm="' + esc(p.id) + '" aria-label="' + esc(d.n + (p.quantity > 1 ? ", " + p.quantity + " of them" : "") + ", in your " + o.name + "'s postmaster") + '">' +
+      (d.i ? '<img class="icon" src="' + esc(img(d.i)) + '" alt="" loading="lazy" width="44" height="44">' : "") +
+      (p.quantity > 1 ? '<span class="tile-power">' + p.quantity + "</span>" : "") + "</button>";
+  };
+  // One character's postmaster as a slot of its own (phones and tablets).
+  function charPostmasterHtml(id){
+    const o = OWNERS.find(x => x.id === id), items = POSTMASTER.filter(p => p.owner === id);
+    if (!o || !items.length) return "";
+    const full = items.length >= POSTMASTER_CAP - 3, folded = folds.slots.has("pm");
+    return '<section class="bucket postmaster char-pm' + (full ? " nearly-full" : "") + (folded ? " folded" : "") + '" aria-labelledby="pm-head">' +
+      '<h2 id="pm-head"><button type="button" class="bucket-toggle" data-slot="pm" aria-expanded="' + !folded + '" aria-controls="pm-body"><span class="chev" aria-hidden="true"></span>Postmaster ' +
+        '<span class="slot-count">' + items.length + "/" + POSTMASTER_CAP + (full ? '<span class="pm-warn">, almost full</span>' : "") + "</span></button></h2>" +
+      '<div class="slot-body pm-body" id="pm-body"' + (folded ? " hidden" : "") + '><div class="item-grid pm-grid">' + items.map(p => pmTileHtml(p, o)).join("") + "</div>" +
+        '<button type="button" class="pm-all" data-pm-all="' + o.id + '" aria-label="Pull all ' + items.length + " items to your " + esc(o.name) + '">Pull all</button></div></section>';
+  }
+
+  // Phones (the carousel width): Weapons / Armor / Inventory along the bottom.
+  const phoneTabs = () => CAROUSEL.matches && !isWide() && !tableState.on;
+  function renderPhoneTabs(){
+    const bar = $("phone-tabs"), on = phoneTabs();
+    bar.hidden = !on;
+    document.body.classList.toggle("phone-tabbed", on);
+    if (!on) return;
+    const owner = state.focus, pm = owner === "vault" ? [] : POSTMASTER.filter(p => p.owner === owner), full = pm.length >= POSTMASTER_CAP - 3;
+    bar.querySelectorAll("[data-ptab]").forEach(b => { b.setAttribute("aria-pressed", String(!state.q && b.dataset.ptab === state.ptab)); });
+    const n = bar.querySelector(".pt-n");
+    n.className = "pt-n" + (full ? " full" : "");
+    n.innerHTML = pm.length ? '<span class="sr-only">, postmaster </span>' + pm.length + '<span class="sr-only"> of ' + POSTMASTER_CAP + (full ? ", almost full" : "") + "</span>" : "";
+  }
+  // The Inventory tab: the character's postmaster (above, from renderOne)
+  // and what that character or the vault holds besides gear.
+  function inventoryHtml(owner){
+    const vault = owner === "vault";
+    const list = materialsList().map(m => Object.assign({}, m, { qty: vault ? (m.where.vault || 0) + (m.where.account || 0) : m.where[owner] || 0 })).filter(m => m.qty);
+    const groups = ["Currencies", "Materials", "Consumables"].map((label, g) => {
+      const rows = list.filter(m => m.group === g);
+      return rows.length ? '<section class="bucket inv-group" aria-labelledby="inv-' + g + '"><h2 id="inv-' + g + '">' + label + '</h2><ul class="mat-list">' + rows.map(m => '<li class="mat-row">' + (m.d.i ? '<img src="' + esc(img(m.d.i)) + '" alt="" width="32" height="32" loading="lazy">' : '<span class="mat-noicon"></span>') +
+        '<span class="mat-name"><b>' + esc(m.d.n) + '</b></span><span class="mat-qty">' + m.qty.toLocaleString() + "</span></li>").join("") + "</ul></section>" : "";
+    }).join("");
+    return groups || '<p class="locker-empty">' + (vault ? "No materials in the vault." : "Nothing else on this character.") + "</p>";
   }
 
   function render(){ dupeCount = null; renderOwners(); renderSets(); renderChase(); renderItems(); renderNewBtn(); if (copiesShown()) renderCopies(); }
@@ -5078,6 +5131,17 @@
     $("owner-grid").addEventListener("scroll", () => { clearTimeout(cardStill); cardStill = setTimeout(settleCards, "onscrollend" in window ? 700 : 150); }, { passive: true });
     $("owner-grid").addEventListener("scrollend", () => { clearTimeout(cardStill); settleCards(); });
     CAROUSEL.addEventListener("change", () => { if (ITEMS.length) render(); });
+    $("phone-tabs").addEventListener("click", e => {
+      const b = e.target.closest("[data-ptab]");
+      if (!b) return;
+      if (state.q){ state.q = $("locker-search").value = ""; }
+      state.ptab = b.dataset.ptab;
+      try { localStorage.setItem(PTAB_KEY, state.ptab); } catch (err){}
+      renderItems();
+      // Start the new tab at its top, under the pinned search and cards.
+      const top = $("buckets").getBoundingClientRect().top - $("locker-head").offsetHeight - 8;
+      if (top < 0) window.scrollBy({ top, behavior: "instant" });
+    });
     const pt = $("pair-toggle");
     pt.setAttribute("aria-pressed", String(state.pair));
     pt.addEventListener("click", () => {
@@ -5110,7 +5174,9 @@
     // one, Escape closes), a Filters help panel, and the bulk-action bar.
     const box = $("locker-search"), list = $("search-suggest");
     let t = 0, sugg = [], active = -1;
-    const runSearch = () => { state.q = box.value.trim(); applySearch(); };
+    // Phones show one tab (Weapons, Armor, Inventory) at a time; a search
+    // looks through both gear tabs, so starting or clearing one redraws.
+    const runSearch = () => { const was = !!state.q; state.q = box.value.trim(); if (phoneTabs() && was !== !!state.q) renderItems(); else applySearch(); };
     const closeSugg = () => { sugg = []; active = -1; list.hidden = true; list.innerHTML = ""; box.setAttribute("aria-expanded", "false"); box.removeAttribute("aria-activedescendant"); };
     const showSugg = () => {
       sugg = suggestionsFor(box.value); active = -1;
@@ -5200,7 +5266,11 @@
       const more = e.target.closest(".vault-more");
       const btn = slot || more;
       if (!btn) return;
-      if (slot && slot.dataset.slot === "pm"){ folds.pmOpen = !folds.pmOpen; saveFolds(); renderItems(); return $("pm-head").querySelector("button").focus(); }
+      if (slot && slot.dataset.slot === "pm"){
+        // The desktop bar opens on request; a character's postmaster (narrow) folds like a slot.
+        if (isWide() || tableState.on) folds.pmOpen = !folds.pmOpen; else folds.slots.has("pm") ? folds.slots.delete("pm") : folds.slots.add("pm");
+        saveFolds(); renderItems(); return $("pm-head").querySelector("button").focus();
+      }
       const set = slot ? folds.slots : folds.vaults, h = +btn.dataset.slot;
       set.has(h) ? set.delete(h) : set.add(h);
       saveFolds();

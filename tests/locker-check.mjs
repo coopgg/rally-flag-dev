@@ -572,7 +572,7 @@ await section("Active character", async () => {
   await p.clock.fastForward(1000); await p.waitForTimeout(800);
   check("carousel: tapping a card at the edge brings it to the middle", await shown() === HUNTER && await centred(), await shown());
   // Character + vault on a phone: each slot's vault under the character.
-  await p.click("#pair-toggle"); await p.waitForTimeout(400);
+  await p.click("#search-help-btn"); await p.click("#pair-toggle"); await p.waitForTimeout(400); // phones: the toggles sit behind Filters
   const ph = await p.evaluate(h => ({ vaults: document.querySelectorAll("#buckets .pair-vault").length, slots: document.querySelectorAll("#buckets .char-slot").length,
     mine: [...document.querySelectorAll("#buckets .char-slot .item-tile[data-id]")].length, vaultTiles: document.querySelectorAll("#buckets .pair-vault .item-tile[data-id]").length }), HUNTER);
   check("pair: Character + vault on a phone shows the character and each slot's vault together", await p.getAttribute("#pair-toggle", "aria-pressed") === "true" && ph.vaults === ph.slots && ph.vaults > 0 && ph.vaultTiles > 0 && ph.mine > 0, JSON.stringify(ph));
@@ -591,6 +591,74 @@ await section("Active character", async () => {
   await w.click("#pair-toggle"); await w.waitForTimeout(400);
   check("pair: turning it off shows every character again", await w.evaluate(() => !document.querySelector("#buckets .pair-row") && document.querySelectorAll("#owner-grid button.owner-card").length === 0));
   check("pair: no script errors (wide)", !w.errors.length, w.errors.join(" | "));
+  await w.context_.close();
+});
+
+await section("Phone layout", async () => {
+  // Phones: gear first. The heading is for screen readers only; filters,
+  // sort and the actions fold behind "Filters"; each character's postmaster
+  // is a slot in its inventory (first and red when nearly full).
+  const PM = 215593132;
+  let fill = false;
+  const grow = pr => { if (!fill) return; const inv = pr.characterInventories.data[TITAN].items, pm = inv.filter(i => i.bucketHash === PM);
+    for (let n = 0; inv.filter(i => i.bucketHash === PM).length < 19; n++) inv.push(Object.assign({}, pm[n % pm.length], { itemInstanceId: "69175299000009" + String(n).padStart(5, "0") })); };
+  const p = await open({ real: true, width: 390, profile: grow });
+  const lay = () => p.evaluate(() => ({ h1: (document.querySelector("h1") || {}).offsetWidth, chips: !!(document.querySelector(".locker-controls > .chip-line") || {}).offsetParent,
+    bar: !!document.querySelector("#buckets .postmaster:not(.char-pm)"), pm: [...document.querySelectorAll("#buckets .char-pm")].map(s => s.querySelector("h2").textContent),
+    first: (document.querySelector("#buckets > *") || {}).className || "", pmTiles: document.querySelectorAll("#buckets .char-pm .pm-tile").length }));
+  let l = await lay();
+  check("phone: the heading is there for screen readers but takes no room", l.h1 <= 1 && await p.locator("h1").count() === 1, JSON.stringify(l));
+  check("phone: filters and actions are folded away until Filters is pressed", !l.chips && await p.getAttribute("#search-help-btn", "aria-expanded") === "false");
+  await p.click("#search-help-btn"); await p.waitForTimeout(200);
+  check("phone: Filters shows the chips, sort and actions", await p.evaluate(() => document.body.classList.contains("controls-open")) && (await lay()).chips && await p.getAttribute("#search-help-btn", "aria-expanded") === "true");
+  await p.click('[data-value="exotic"]'); await p.waitForTimeout(300);
+  check("phone: the Filters button counts the filters that are on", /1/.test(await p.textContent("#search-help-btn .fb-n")) && /1 on/.test(await p.textContent("#search-help-btn")), await p.textContent("#search-help-btn"));
+  await p.click('[data-value="exotic"]'); await p.click("#search-help-btn"); await p.waitForTimeout(300);
+  check("phone: no filters on, no count", (await p.textContent("#search-help-btn .fb-n")) === "");
+  // Weapons / Armor / Inventory along the bottom, as DIM mobile.
+  const kinds = () => p.evaluate(() => [...document.querySelectorAll("#buckets .bucket:not([hidden]) h2")].map(h => h.textContent));
+  let k = await kinds();
+  check("tabs: a phone opens on Weapons, with Armor and Inventory along the bottom", await p.isVisible("#phone-tabs") && await p.getAttribute('[data-ptab="weapons"]', "aria-pressed") === "true" &&
+    k.length === 3 && k.every(h => /Weapons/.test(h)) && !l.bar && !l.pm.length, JSON.stringify(k));
+  check("tabs: Inventory shows how many items wait in the postmaster", /5/.test(await p.textContent('[data-ptab="inventory"] .pt-n')) && /postmaster 5 of 21/.test(await p.textContent('[data-ptab="inventory"]')));
+  await p.click('[data-ptab="armor"]'); await p.waitForTimeout(300);
+  k = await kinds();
+  check("tabs: Armor shows only armor", k.length === 5 && !k.some(h => /Weapons/.test(h)), JSON.stringify(k));
+  await p.fill("#locker-search", "is:weapon"); await p.waitForTimeout(800);
+  k = await kinds();
+  check("tabs: a search looks through weapons and armor, whichever tab is on", k.some(h => /Weapons/.test(h)) && await p.getAttribute('[data-ptab="armor"]', "aria-pressed") === "false", JSON.stringify(k));
+  await p.fill("#locker-search", ""); await p.waitForTimeout(800);
+  check("tabs: clearing the search goes back to the tab", (await kinds()).length === 5 && await p.getAttribute('[data-ptab="armor"]', "aria-pressed") === "true");
+  // Postmaster: in the Inventory tab, with the character's materials.
+  await p.click('[data-ptab="inventory"]'); await p.waitForTimeout(300);
+  l = await lay();
+  check("postmaster: in the Inventory tab as its own slot, not a bar", !l.bar && l.pm.length === 1 && /Postmaster\s*5\/21/.test(l.pm[0]) && l.pmTiles === 5 && /postmaster/.test(l.first), JSON.stringify(l));
+  check("inventory: the character's materials and consumables are under it", await p.locator("#buckets .inv-group .mat-row").count() > 0);
+  check("inventory: the tab passes axe", (await axe(p)).length === 0);
+  await p.click("#pm-head button"); await p.waitForTimeout(200);
+  check("postmaster: folds like any slot", await p.isHidden("#pm-body") && await p.getAttribute("#pm-head button", "aria-expanded") === "false");
+  await p.click("#pm-head button"); await p.waitForTimeout(200);
+  // The vault has no postmaster.
+  await p.evaluate(() => document.querySelector('#owner-grid [data-owner="vault"]').click()); await p.waitForTimeout(1200);
+  check("postmaster: not shown on the vault", (await lay()).pm.length === 0 && (await p.textContent('[data-ptab="inventory"] .pt-n')) === "");
+  await p.evaluate(id => document.querySelector('#owner-grid [data-owner="' + id + '"]').click(), TITAN); await p.waitForTimeout(1200);
+  const before = p.calls.length;
+  await p.click("#buckets .char-pm .pm-all"); await idle(p);
+  check("postmaster: Pull all pulls each item to the character", p.calls.slice(before).filter(c => c.ep === "PullFromPostmaster").length === 5, p.calls.slice(before).map(c => c.ep).join(","));
+  await p.context_.close();
+  // Nearly full (19 of 21): the tab's count turns red; on a tablet the slot goes first, with a warning.
+  fill = true;
+  const q = await open({ real: true, width: 390, profile: grow });
+  check("postmaster: nearly full turns the Inventory count red", await q.evaluate(() => document.querySelector('[data-ptab="inventory"] .pt-n').classList.contains("full")) && /almost full/.test(await q.textContent('[data-ptab="inventory"]')));
+  await q.setViewportSize({ width: 700, height: 900 }); await q.waitForTimeout(800);
+  const ql = await q.evaluate(() => ({ tabs: !document.getElementById("phone-tabs").hidden, first: (document.querySelector("#buckets > *") || {}).className, h: (document.querySelector("#pm-head") || {}).textContent }));
+  check("postmaster: on a tablet (no tabs), nearly full goes first, with a warning", !ql.tabs && /char-pm/.test(ql.first) && /nearly-full/.test(ql.first) && /19\/21, almost full/.test(ql.h), JSON.stringify(ql));
+  await q.context_.close();
+  // Desktop keeps the bar.
+  fill = false;
+  const w = await open({ real: true, profile: grow });
+  check("postmaster: the wide layout keeps the bar, no bottom tabs", await w.evaluate(() => !!document.querySelector("#buckets .postmaster:not(.char-pm)") && !document.querySelector(".char-pm") && document.getElementById("phone-tabs").hidden));
+  check("phone layout: no script errors", !p.errors.length && !q.errors.length && !w.errors.length, [...p.errors, ...q.errors, ...w.errors].join(" | "));
   await w.context_.close();
 });
 
@@ -944,7 +1012,8 @@ await section("Item popup layout", async () => {
   check("popup: the button shows the actions", await q.isVisible('#item-dialog [data-act="equip"]') && await q.getAttribute("#act-toggle", "aria-expanded") === "true");
   const w = await axe(q); check("popup layout passes axe (phone)", !w.length, w.join(", "));
   // An armor piece with a mod tapped: the whole sheet scrolls as one, no small inner scroll boxes.
-  await q.keyboard.press("Escape");
+  await q.keyboard.press("Escape"); await q.waitForTimeout(300);
+  await q.click('[data-ptab="armor"]'); // phones show armor in its own tab
   await q.click("#buckets .item-tile[data-id]:has(.tile-total)"); await q.click("#item-dialog .mod-sq:not(.empty)"); await q.waitForTimeout(600);
   const scrollers = await q.evaluate(() => [document.getElementById("item-dialog"), ...document.querySelectorAll("#item-dialog *")].filter(e => e.scrollHeight > e.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(e).overflowY)).map(e => e.id || e.className));
   check("popup: on a phone the popup itself is the only thing that scrolls (no box inside it)", scrollers.length === 1 && scrollers[0] === "item-dialog", scrollers.join(", "));

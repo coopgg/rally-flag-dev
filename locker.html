@@ -572,6 +572,17 @@
   .pm-grid .item-tile img.icon{ height:100%; } /* postmaster: small, the count sits on the icon */
   .pm-grid .tile-power{ background:rgba(0,0,0,0.78); }
   .pm-tile:not(.tier-5):not(.tier-6){ border-color:var(--panel-border); }
+  /* Narrow layouts: each character's postmaster is a slot in its inventory (DIM mobile) */
+  .bucket.postmaster.char-pm{ margin-top:30px; padding:0; border:0; border-radius:0; background:none; }
+  .bucket.postmaster.char-pm h2{ margin:0 0 12px; font-size:17px; }
+  .bucket.postmaster.char-pm.folded h2{ margin-bottom:0; }
+  .char-pm .pm-body{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-top:0; }
+  .char-pm .pm-body[hidden]{ display:none; }
+  .char-pm .pm-grid{ flex:1 1 100%; }
+  .bucket h2 .pm-warn, .bucket-toggle span.pm-warn{ color:#e5534b; font-weight:600; }
+  [data-mode="light"] .bucket h2 .pm-warn{ color:#b42318; }
+  .char-pm.nearly-full .pm-body{ padding:10px; border-radius:12px; background:rgba(217,83,79,0.14); box-shadow:inset 0 0 0 1px rgba(217,83,79,0.5); }
+  .char-pm .pm-all{ min-height:36px; padding:6px 16px; }
   /* Tags */
   .tile-badges{ position:absolute; top:2px; right:2px; display:flex; gap:2px; }
   .tile-badges .tile-badge{ position:static; }
@@ -1118,8 +1129,7 @@
     .hero-compact h1.title{ font-size:22px; }
     /* Phones: the gear comes first, as in DIM. The heading stays for screen
        readers; filters, sort and the actions fold behind "Filters" by the
-       search box; the postmaster bar is one line unless a character's is
-       nearly full. */
+       search box. The postmaster is in each character's inventory. */
     .hero-compact{ position:absolute; width:1px; height:1px; margin:0; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
     .locker-head{ margin-top:6px; padding:8px 0; }
     .view-tabs{ margin-top:8px; }
@@ -1129,7 +1139,6 @@
     .phone-only{ display:inline-flex; }
     .search-help-btn .fb-n{ display:inline-grid; place-items:center; min-width:20px; height:20px; margin-left:6px; padding:0 5px; border-radius:999px; background:var(--accent-fill); color:var(--on-accent); font-size:12px; font-weight:700; }
     .search-help-btn .fb-n:empty{ display:none; }
-    .postmaster.folded .pm-chip:not(.nearly-full){ display:none; }
     #buckets{ margin-top:12px; }
     /* Filter chips: one swipeable line instead of three rows. */
     .chip-row{ flex:1 0 100%; flex-wrap:nowrap; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; padding-bottom:2px; }
@@ -1152,6 +1161,26 @@
     .owner-grid.carousel::before, .owner-grid.carousel::after{ content:""; flex:none; width:calc((100% - 52%) / 2 - 8px); }
     .owner-grid.carousel .owner-card{ flex:none; width:52%; scroll-snap-align:center; }
     .owner-grid.carousel .owner-card[aria-pressed="false"]{ opacity:0.6; }
+    /* Short cards, as in DIM: name over power, one line each. */
+    .owner-grid.carousel .owner-card{ min-height:0; padding:5px 10px; justify-content:center; }
+    .owner-grid.carousel .owner-card .owner-name{ font-size:15px; line-height:1.25; }
+    .owner-grid.carousel .owner-card .owner-meta{ line-height:1.3; }
+    /* Weapons / Armor / Inventory along the bottom (DIM mobile). */
+    .phone-tabs:not([hidden]){ position:fixed; left:0; right:0; bottom:0; z-index:30; display:grid; grid-template-columns:repeat(3, 1fr);
+      padding-bottom:env(safe-area-inset-bottom); background:var(--bg); border-top:1px solid var(--edge); }
+    .phone-tabs button{ position:relative; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:52px; border:0; background:none; color:var(--text-dim);
+      font-family:'Oswald', sans-serif; font-weight:600; font-size:14px; letter-spacing:0.06em; text-transform:uppercase; cursor:pointer; }
+    .phone-tabs button[aria-pressed="true"]{ color:var(--accent-text); }
+    .phone-tabs button[aria-pressed="true"]::before{ content:""; position:absolute; top:-1px; left:22%; right:22%; height:2px; background:var(--accent-fill); }
+    .pt-n{ display:inline-grid; place-items:center; min-width:20px; height:20px; padding:0 5px; border-radius:999px; background:var(--panel); border:1px solid var(--edge); color:var(--text);
+      font-family:var(--font-sans); font-size:12px; font-weight:700; letter-spacing:0; }
+    .pt-n:empty{ display:none; }
+    .pt-n.full{ background:#d9534f; border-color:#d9534f; color:#fff; }
+    body.phone-tabbed{ padding-bottom:calc(53px + env(safe-area-inset-bottom)); }
+    body.phone-tabbed .locker-toast{ bottom:calc(68px + env(safe-area-inset-bottom)); }
+    .bucket{ margin-top:22px; }
+    .bucket h2{ font-size:15px; }
+    .inv-group .mat-list{ padding:4px 12px; border-radius:12px; border:1px solid var(--edge); background:var(--panel); }
     /* 5 across: 32px page gutters, 17px for the equipped divider, 4 gaps */
     .locker-root{ --tile-gap:6px; --bar:19px; --tile:clamp(56px, calc((100vw - 32px - 17px - 4 * 6px) / 5), 84px); }
     .char-slot{ gap:8px; }
@@ -1255,6 +1284,11 @@
     <div class="bulk-row" id="bulk-row" role="group" aria-label="Act on the items shown" hidden></div>
     <div id="buckets"></div>
     <div class="drop-bar" id="drop-bar" hidden></div>
+    <nav class="phone-tabs" id="phone-tabs" aria-label="Gear sections" hidden>
+      <button type="button" data-ptab="weapons" aria-pressed="true">Weapons</button>
+      <button type="button" data-ptab="armor" aria-pressed="false">Armor</button>
+      <button type="button" data-ptab="inventory" aria-pressed="false">Inventory<span class="pt-n"></span></button>
+    </nav>
     </div>
 
     <div id="view-loadouts" class="lo-view" role="tabpanel" aria-labelledby="tab-loadouts" hidden></div>
