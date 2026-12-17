@@ -529,7 +529,7 @@ Next promotion range starts at `ed12986`. Before promoting, run `SITE_ROOT=<prod
    - Item popup under 900px: `.quick-acts` pinned to the bottom of the sheet. One filled main button "Equip on <character shown>" (`state.focus`, else `ACTIVE_CHAR`; skipped when already equipped there or the class can't use it), then "To vault" (or "To <character>" for a vault item), then "More ▾" (the old `#act-toggle`, opens the full list at the top). Toasts inside the popup sit above the bar.
    - Instant feedback (Doherty): the tapped action button gets `.working` (spinner, aria-busy) and the item's tiles `.pending` (pulse; static under reduced motion) the moment `run()` starts. Feedback measured at ~45ms.
    - Views under 640px: one switcher (`#view-switch`, "Gear ▾") replaces the six-tab row; it opens the tabs as a list (`body.views-open`; Escape closes), and `showView` renames it and folds it. First screen: 36 tappable things, mostly tiles.
-   - Not changed (owner's call): the site header's Discord/Ko-fi buttons on the Locker, the sample-data banner.
+   - Not changed: the site header's Discord/Ko-fi buttons on the Locker (owner: "Leave them, they scroll and hide"), the sample-data banner.
    Tests: locker-check "Phone layout" (views, popup bar, one-tap equip, feedback); the God Rolls "six tabs fit on one line" check became "the switcher shows God Rolls".
 
 ## Rescan items (all done and live)
