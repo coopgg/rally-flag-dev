@@ -1174,6 +1174,9 @@
   .slot-body.side-row{ display:grid; grid-template-columns:auto minmax(0, 1fr); gap:20px; align-items:start; }
   .side-row .all-chars{ width:auto; grid-template-columns:repeat(var(--n), var(--col)); }
   .side-row .slot-inv{ grid-template-columns:repeat(3, var(--tile)); }
+  /* The character's inventory as a 3 x 3 grid beside the equipped item, as
+     in game and DIM (owner), on every layout wider than a phone. */
+  @media (min-width:641px){ .char-slot .slot-inv{ grid-template-columns:repeat(3, var(--tile)); } }
   .side-row .vault-all{ margin-top:0; padding-top:0; padding-left:20px; border-top:0; border-left:1px dashed var(--panel-border); }
   /* Postmaster row (wide): each character's in its column, red when nearly full. */
   /* Small tiles (DIM's size), wide screens only: more of the vault per row. */
