@@ -270,11 +270,14 @@ await section("Gear", async () => {
   check("tags: Has a note filter", await p.locator("#buckets .item-tile[data-id]").count() === 1);
   await p.selectOption("#tag-filter", "");
   await p.click(tile); await p.click('#item-dialog [data-tag="favorite"]'); await p.keyboard.press("Escape");
-  // Actions keep the popup open (redrawn), so its buttons can be pressed in turn.
-  await p.click(tile); await p.click('#item-dialog [data-act="move"][data-to="vault"]'); await idle(p);
-  check("gear: Move to vault", /vault/i.test(await toastText(p)) && /Vault/.test(await p.textContent("#item-dialog .dlg-sub")), await toastText(p));
-  await p.click('#item-dialog [data-act="equip"][data-to="' + TITAN + '"]'); await idle(p);
+  // Equip on / Move to (the emblem bar) close the popup, as DIM does; Lock keeps it open (redrawn).
+  await p.click(tile); await p.click('#item-dialog .quick-acts [data-act="move"][data-to="vault"]'); await idle(p);
+  const movedSay = await toastText(p);
+  await p.click(tile);
+  check("gear: Move to vault", /vault/i.test(movedSay) && /Vault/.test(await p.textContent("#item-dialog .dlg-sub")), movedSay);
+  await p.click('#item-dialog .quick-acts [data-act="equip"][data-to="' + TITAN + '"]'); await idle(p);
   check("gear: Equip from the vault onto the Titan", await p.evaluate(id => document.querySelector('#buckets .item-tile[data-id="' + id + '"]').classList.contains("equipped"), inv.itemInstanceId), await toastText(p));
+  await p.click(tile);
   const lockBefore = await p.getAttribute('#item-dialog [data-act="lock"]', "aria-label");
   await p.click('#item-dialog [data-act="lock"]'); await idle(p);
   check("gear: Lock toggles", (await p.getAttribute('#item-dialog [data-act="lock"]', "aria-label")) !== lockBefore);
@@ -691,9 +694,45 @@ await section("Phone layout", async () => {
   // Desktop keeps the bar.
   fill = false;
   const w = await open({ real: true, profile: grow });
-  check("postmaster: the wide layout keeps the bar, no bottom tabs", await w.evaluate(() => !!document.querySelector("#buckets .postmaster:not(.char-pm)") && !document.querySelector(".char-pm") && document.getElementById("phone-tabs").hidden));
+  check("postmaster: the wide layout shows a row with each character's in its column, no bottom tabs", await w.evaluate(() => document.querySelectorAll("#buckets .pm-wide .pm-cell").length === 3 && !document.querySelector(".char-pm") && document.getElementById("phone-tabs").hidden));
   check("phone layout: no script errors", !p.errors.length && !q.errors.length && !w.errors.length, [...p.errors, ...q.errors, ...w.errors].join(" | "));
   await w.context_.close();
+});
+
+await section("Desktop layout", async () => {
+  // DIM desktop: the whole window, the postmaster in each character's
+  // column, "Vault beside", packed vault groups and the popup beside the item.
+  const p = await open({ real: true, width: 1920 });
+  const box = s => p.evaluate(s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), w: Math.round(r.width) }; }, s);
+  check("desktop: the Locker uses the whole window", (await box("#locker-root")).w >= 1900, JSON.stringify(await box("#locker-root")));
+  const pm = await p.evaluate(() => [...document.querySelectorAll("#buckets .pm-wide .pm-cell")].map(c => ({ o: c.dataset.owner, l: Math.round(c.getBoundingClientRect().left), n: c.querySelectorAll(".pm-tile").length, all: !!c.querySelector("[data-pm-all]") })));
+  const cards = await p.evaluate(() => [...document.querySelectorAll("#owner-grid .owner-card")].map(c => ({ o: c.dataset.owner, l: Math.round(c.getBoundingClientRect().left) })));
+  check("desktop: each character's postmaster sits under its card, Pull all where there's mail", pm.length === 3 && pm.every(c => Math.abs(c.l - cards.find(x => x.o === c.o).l) <= 2) && pm.filter(c => c.n).every(c => c.all) && pm.some(c => c.n === 5), JSON.stringify({ pm, cards }));
+  check("desktop: Vault beside is off at first", await p.getAttribute("#side-toggle", "aria-pressed") === "false" && !(await p.$("#buckets .side-row")));
+  await p.click("#side-toggle"); await p.waitForTimeout(300);
+  const side = await p.evaluate(() => { const b = document.querySelector("#buckets .bucket:not(.postmaster) .side-row"); if (!b) return null; const a = b.querySelector(".all-chars").getBoundingClientRect(), v = b.querySelector(".vault-all").getBoundingClientRect(); return { a: Math.round(a.right), v: Math.round(v.left), vt: Math.round(v.top), at: Math.round(a.top) }; });
+  const cards2 = await p.evaluate(() => [...document.querySelectorAll("#owner-grid .owner-card")].map(c => Math.round(c.getBoundingClientRect().left)));
+  const cells = await p.evaluate(() => [...document.querySelector("#buckets .bucket:not(.postmaster) .side-row .all-chars").children].map(c => Math.round(c.getBoundingClientRect().left)));
+  check("desktop: Vault beside puts each slot's vault to the right of the characters", !!side && side.v > side.a && Math.abs(side.vt - side.at) < 30, JSON.stringify(side));
+  check("desktop: Vault beside keeps the cards over their columns", cells.every((l, k) => Math.abs(l - cards2[k]) <= 2), JSON.stringify({ cells, cards2 }));
+  check("desktop: Vault beside is remembered", await p.evaluate(() => localStorage.getItem("rallyflag_locker_side")) === "1");
+  const packed = await p.evaluate(() => { const tops = [...document.querySelectorAll("#buckets .vault-all > .vault-class:not(.flat)")].map(g => Math.round(g.getBoundingClientRect().top)); return tops.length - new Set(tops).size; });
+  check("desktop: vault type groups share rows", packed > 3, String(packed));
+  await p.click("#side-toggle"); await p.waitForTimeout(300);
+  // The popup opens beside the item, with Equip on / Move to emblems.
+  const id = await p.evaluate(() => document.querySelector('#buckets .vault-all .item-tile[data-id]').dataset.id);
+  const tile = await box('#buckets .item-tile[data-id="' + id + '"]');
+  await p.click('#buckets .item-tile[data-id="' + id + '"]'); await p.waitForTimeout(400);
+  const dlg = await box("#item-dialog");
+  check("desktop popup: opens beside the item, not over it", await p.evaluate(() => document.getElementById("item-dialog").classList.contains("pop")) && (dlg.l >= tile.r || dlg.r <= tile.l), JSON.stringify({ dlg, tile }));
+  check("desktop popup: Equip on / Move to as emblems, not repeated in the side column", await p.isVisible("#item-dialog .quick-acts .qa-icon") && await p.isHidden("#item-dialog .qa-more") && await p.isHidden("#item-dialog .dlg-actions .act-place") && await p.isVisible("#open-compare"));
+  const ax = await axe(p);
+  check("desktop popup: axe clean", !ax.length, ax.join(", "));
+  p.calls.length = 0;
+  await p.click('#item-dialog .quick-acts [data-act="move"][data-to="' + TITAN + '"]'); await idle(p);
+  check("desktop popup: Move to moves it and closes the popup", p.calls.some(c => c.ep === "TransferItem") && !(await p.evaluate(() => document.getElementById("item-dialog").open)), p.calls.map(c => c.ep).join(","));
+  check("desktop: no script errors", !p.errors.length, p.errors.join(" | "));
+  await p.context_.close();
 });
 
 await section("Make room", async () => {
@@ -718,7 +757,7 @@ await section("Make room", async () => {
   // One in from the item popup: the same.
   await q("id:" + vaultKin[2]);
   await p.click('#buckets .item-tile[data-id="' + vaultKin[2] + '"]');
-  await p.click('#item-dialog [data-act="move"][data-to="' + TITAN + '"]'); await idle(p);
+  await p.click('#item-dialog .quick-acts [data-act="move"][data-to="' + TITAN + '"]'); await idle(p);
   const said = await toastText(p);
   await p.keyboard.press("Escape");
   check("make room: Move in the popup makes room too and says what went", /to the vault to make room/.test(said) && (await q("in:titan slot:kinetic -is:equipped")).length === INV_CAP, said + " " + (await q("in:titan slot:kinetic -is:equipped")).length);
@@ -1031,7 +1070,7 @@ await section("Item popup layout", async () => {
   await p.waitForFunction(() => !document.getAnimations().some(a => a.playState === "running" && a.animationName === "rf-pop")); // the popup's entrance (it scales in)
   const box = sel => p.$eval(sel, e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
   const body = await box("#item-dialog .dlg-body"), side = await box("#item-dialog .dlg-side"), info = await box("#plug-info");
-  check("popup: on desktop the item is on the left, the actions and details panel on the right", side.x >= body.x + body.w - 2 && await p.isVisible('#item-dialog [data-act="equip"]') && await p.isHidden("#act-toggle"));
+  check("popup: on desktop the item is on the left, the actions and details panel on the right", side.x >= body.x + body.w - 2 && await p.isVisible('#item-dialog .quick-acts [data-act="equip"]') && await p.isHidden("#act-toggle"));
   const perks = p.locator("#item-dialog [data-plug]:not(.mod-sq)");
   await perks.nth(0).click(); const h1 = (await box("#plug-info")).h;
   await perks.nth((await perks.count()) - 1).click(); await p.waitForTimeout(300); const h2 = (await box("#plug-info")).h;
@@ -1099,7 +1138,7 @@ await section("Exotic swap", async () => {
   else {
     p.calls.length = 0;
     await p.click('#buckets .item-tile[data-id="' + next + '"]');
-    await p.click('#item-dialog [data-act="equip"][data-to="' + TITAN + '"]'); await idle(p);
+    await p.click('#item-dialog .quick-acts [data-act="equip"][data-to="' + TITAN + '"]'); await idle(p);
     const equips = p.calls.filter(c => c.ep === "EquipItem").map(c => c.body.itemId);
     const first = equips[0] && info(equips[0]);
     check("exotic swap: equipping a second Exotic first swaps the worn one for a Legendary in its slot, then equips the new one",

@@ -171,8 +171,8 @@
   // phone); remembered per browser, first time the last-played character.
   const FOCUS_KEY = "rallyflag_locker_focus", PAIR_KEY = "rallyflag_locker_pair";
   const PTAB_KEY = "rallyflag_locker_ptab";
-  const GROUP_KEY = "rallyflag_locker_group";
-  const state = { group: (() => { try { return localStorage.getItem(GROUP_KEY) === "none" ? "none" : "type"; } catch (e){ return "type"; } })(), ptab: (() => { try { return localStorage.getItem(PTAB_KEY) || "weapons"; } catch (e){ return "weapons"; } })(), type: null, flags: new Set(), tag: "", sort: (() => { try { return localStorage.getItem("rallyflag_locker_sort") || "power"; } catch (e){ return "power"; } })(), q: "", focus: (() => { try { return localStorage.getItem(FOCUS_KEY); } catch (e){ return null; } })(),
+  const GROUP_KEY = "rallyflag_locker_group", SIDE_KEY = "rallyflag_locker_side";
+  const state = { side: (() => { try { return localStorage.getItem(SIDE_KEY) === "1"; } catch (e){ return false; } })(), group: (() => { try { return localStorage.getItem(GROUP_KEY) === "none" ? "none" : "type"; } catch (e){ return "type"; } })(), ptab: (() => { try { return localStorage.getItem(PTAB_KEY) || "weapons"; } catch (e){ return "weapons"; } })(), type: null, flags: new Set(), tag: "", sort: (() => { try { return localStorage.getItem("rallyflag_locker_sort") || "power"; } catch (e){ return "power"; } })(), q: "", focus: (() => { try { return localStorage.getItem(FOCUS_KEY); } catch (e){ return null; } })(),
     pair: (() => { try { return localStorage.getItem(PAIR_KEY) === "1"; } catch (e){ return false; } })() };
   // The character played most recently (Bungie's dateLastPlayed). The Locker
   // opens on it and follows it: when another character becomes the newest
@@ -3838,6 +3838,11 @@
     // "Character + vault": one row per slot, the character on the left and
     // that slot's vault beside it.
     const pc = pairOn() ? pairChar() : null, cellOwners = pc ? OWNERS.filter(o => o.id === pc) : OWNERS;
+    // "Vault beside" (DIM's toggle): every character's column, then the
+    // slot's vault filling the rest of the row.
+    const side = !pc && state.side;
+    $("locker-root").classList.toggle("vault-side", side);
+    $("locker-root").style.setProperty("--chars", OWNERS.length);
     const slot = b => {
       const items = shown.filter(i => i.def.b === b.hash && (!pc || i.owner === pc || i.owner === "vault")).sort(byPower);
       if (filtering && !items.length) return "";
@@ -3861,10 +3866,10 @@
       return '<section class="bucket" aria-labelledby="b-' + b.hash + '">' +
         '<h2 id="b-' + b.hash + '"><button type="button" class="bucket-toggle" data-slot="' + b.hash + '" aria-expanded="' + !folded + '" aria-controls="bb-' + b.hash + '">' +
           '<span class="chev" aria-hidden="true"></span>' + b.label + ' <span class="vis-count">' + items.length + "</span></button></h2>" +
-        '<div class="slot-body' + (pc ? " pair-row" : "") + '" id="bb-' + b.hash + '"' + (folded ? " hidden" : "") + '><div class="all-chars" style="--n:' + cellOwners.length + '">' + cells + "</div>" + vaultHtml + "</div></section>";
+        '<div class="slot-body' + (pc ? " pair-row" : side ? " side-row" : "") + '" id="bb-' + b.hash + '"' + (folded ? " hidden" : "") + '><div class="all-chars" style="--n:' + cellOwners.length + '">' + cells + "</div>" + vaultHtml + "</div></section>";
     };
     const html = BUCKETS.filter(b => !state.type || state.type === b.kind).map(slot).join("");
-    $("buckets").innerHTML = postmasterHtml() + (html || '<p class="locker-empty">Nothing matches these filters.</p>') + SEARCH_EMPTY;
+    $("buckets").innerHTML = postmasterHtml(cellOwners) + (html || '<p class="locker-empty">Nothing matches these filters.</p>') + SEARCH_EMPTY;
     $("locker-count").dataset.total = ITEMS.length;
     applySearch();
     $("fold-all").textContent = BUCKETS.every(b => folds.slots.has(b.hash)) ? "Expand all" : "Collapse all";
@@ -3936,23 +3941,23 @@
     $("fold-all").textContent = BUCKETS.every(b => folds.slots.has(b.hash)) ? "Expand all" : "Collapse all";
   }
 
-  // Postmaster (wide layout): a slim foldable bar (closed by default) with a count and
-  // "Pull all" per character, red as it nears Bungie's 21-item limit
-  // (after that, new items are lost). Open, it shows small tiles.
-  function postmasterHtml(){
-    const groups = OWNERS.map(o => ({ o, items: POSTMASTER.filter(p => p.owner === o.id) })).filter(g => g.items.length);
-    if (!groups.length) return "";
-    const open = folds.pmOpen, total = groups.reduce((n, g) => n + g.items.length, 0);
-    const chips = groups.map(g => {
-      const full = g.items.length >= POSTMASTER_CAP - 3;
-      return '<span class="pm-chip' + (full ? " nearly-full" : "") + '"><span>' + esc(g.o.name) + " " + g.items.length + "/" + POSTMASTER_CAP + (full ? " · almost full" : "") + "</span>" +
-        '<button type="button" class="pm-all" data-pm-all="' + g.o.id + '" aria-label="Pull all ' + g.items.length + " items to your " + esc(g.o.name) + '">Pull all</button></span>';
+  // Postmaster (wide layout), as DIM desktop: a row above the gear with each
+  // character's postmaster in its column, n/21, red as it nears Bungie's
+  // 21-item limit (after that, new items are lost), and "Pull all".
+  function postmasterHtml(cellOwners){
+    const groups = cellOwners.map(o => ({ o, items: POSTMASTER.filter(p => p.owner === o.id) }));
+    if (!groups.some(g => g.items.length)) return "";
+    const folded = folds.slots.has("pm"), total = groups.reduce((n, g) => n + g.items.length, 0);
+    const cells = groups.map(g => {
+      const n = g.items.length, full = n >= POSTMASTER_CAP - 3;
+      return '<div class="owner-group pm-cell' + (full ? " nearly-full" : "") + '" data-owner="' + g.o.id + '" role="group" aria-label="' + esc(g.o.name + "'s postmaster, " + n + " of " + POSTMASTER_CAP + (full ? ", almost full" : "")) + '">' +
+        '<div class="pm-count" aria-hidden="true">' + n + "/" + POSTMASTER_CAP + (full ? '<span class="pm-warn"> · almost full</span>' : "") + "</div>" +
+        (n ? '<div class="item-grid pm-grid">' + g.items.map(p => pmTileHtml(p, g.o)).join("") + "</div>" +
+          '<button type="button" class="pm-all" data-pm-all="' + g.o.id + '" aria-label="Pull all ' + n + " items to your " + esc(g.o.name) + '">Pull all</button>' : "") + "</div>";
     }).join("");
-    const tiles = groups.map(g => '<div class="pm-group"><div class="group-label">' + esc(g.o.name) + '</div><div class="item-grid pm-grid">' +
-      g.items.map(p => pmTileHtml(p, g.o)).join("") + "</div></div>").join("");
-    return '<section class="bucket postmaster' + (open ? "" : " folded") + '" aria-labelledby="pm-head"><div class="pm-bar">' +
-      '<h2 id="pm-head"><button type="button" class="bucket-toggle" data-slot="pm" aria-expanded="' + open + '" aria-controls="pm-body"><span class="chev" aria-hidden="true"></span>Postmaster <span>' + total + "</span></button></h2>" +
-      chips + '</div><div class="pm-body" id="pm-body"' + (open ? "" : " hidden") + ">" + tiles + "</div></section>";
+    return '<section class="bucket postmaster pm-wide' + (folded ? " folded" : "") + '" aria-labelledby="pm-head">' +
+      '<h2 id="pm-head"><button type="button" class="bucket-toggle" data-slot="pm" aria-expanded="' + !folded + '" aria-controls="pm-body"><span class="chev" aria-hidden="true"></span>Postmaster <span class="vis-count">' + total + "</span></button></h2>" +
+      '<div class="slot-body' + (state.side && cellOwners.length > 1 ? " side-row" : "") + '" id="pm-body"' + (folded ? " hidden" : "") + '><div class="all-chars" style="--n:' + cellOwners.length + '">' + cells + "</div></div></section>";
   }
 
   const pmTileHtml = (p, o) => {
@@ -5048,6 +5053,24 @@
       }
     }));
     showDialog(dlg);
+    placeNear(dlg, item.id);
+  }
+
+  // Wide screens (DIM desktop): the popup opens beside the item you clicked,
+  // not over the middle of the page, with Equip on / Move to as emblems.
+  function placeNear(dlg, id){
+    const pop = isWide();
+    dlg.classList.toggle("pop", pop);
+    if (!pop) return;
+    const tile = [...document.querySelectorAll('#buckets .item-tile[data-id="' + id + '"]')].find(e => e.offsetParent);
+    const r = tile && tile.getBoundingClientRect(), w = dlg.offsetWidth, h = dlg.offsetHeight, vw = innerWidth, vh = innerHeight, m = 12;
+    let x = (vw - w) / 2, y = (vh - h) / 2;
+    if (r && r.bottom > 0 && r.top < vh){
+      x = r.right + m + w <= vw - m ? r.right + m : r.left - m - w >= m ? r.left - m - w : x;
+      y = r.top - 40;
+    }
+    dlg.style.setProperty("--pop-x", Math.round(Math.max(m, Math.min(x, vw - w - m))) + "px");
+    dlg.style.setProperty("--pop-y", Math.round(Math.max(m, Math.min(y, vh - h - m))) + "px");
   }
 
   // Materials and currencies (like Ishtar's): everything stackable you
@@ -5206,6 +5229,14 @@
     $("sort-by").value = state.sort;
     $("sort-by").addEventListener("change", e => { state.sort = e.target.value; try { localStorage.setItem(SORT_KEY, state.sort); } catch (err){} renderItems(); });
     $("group-by").value = state.group;
+    const vs = $("side-toggle");
+    vs.setAttribute("aria-pressed", String(state.side));
+    vs.addEventListener("click", () => {
+      state.side = !state.side;
+      try { localStorage.setItem(SIDE_KEY, state.side ? "1" : "0"); } catch (e){}
+      vs.setAttribute("aria-pressed", String(state.side));
+      renderItems();
+    });
     $("group-by").addEventListener("change", e => { state.group = e.target.value; try { localStorage.setItem(GROUP_KEY, state.group); } catch (err){} renderItems(); });
     $("locker-chips").addEventListener("click", e => {
       const b = e.target.closest(".chip");
@@ -5317,8 +5348,7 @@
       const btn = slot || more;
       if (!btn) return;
       if (slot && slot.dataset.slot === "pm"){
-        // The desktop bar opens on request; a character's postmaster (narrow) folds like a slot.
-        if (isWide() || tableState.on) folds.pmOpen = !folds.pmOpen; else folds.slots.has("pm") ? folds.slots.delete("pm") : folds.slots.add("pm");
+        folds.slots.has("pm") ? folds.slots.delete("pm") : folds.slots.add("pm");
         saveFolds(); renderItems(); return $("pm-head").querySelector("button").focus();
       }
       const set = slot ? folds.slots : folds.vaults, h = +btn.dataset.slot;

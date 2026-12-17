@@ -171,9 +171,12 @@ deleted again; if a promotion range spans them, their add+delete cancels out.)
   Junk cleanup sends vault Junk to a character's free spaces (and turns that
   character's farming off).
   Two layouts (`WIDE` = min-width 1100px, re-renders on change). Wide =
-  DIM desktop (`renderAll`): per slot, character cells aligned under their
-  cards (equipped | inventory, n/9 under the equipped item), then that
-  slot's vault items full width, armor one row per class; cards are plain
+  DIM desktop (`renderAll`, whole window, HANDOFF item 190): a postmaster
+  row with each character's under its card, then per slot, character cells
+  aligned under their cards (equipped | inventory, n/9 under the equipped
+  item), then that slot's vault (type/class groups packed side by side), or
+  beside the characters with "Vault beside" (`state.side`); the item popup
+  opens beside the tile (`placeNear`); cards are plain
   divs, pinned with the search box in `#locker-head` (sticky, solid, full
   width) so they stay over their columns while scrolling,
   with armor stat totals / vault space + currencies (worker DB `schema`:
