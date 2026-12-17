@@ -4010,14 +4010,27 @@
   // they landed (GSAP Flip, assets/Flip.min.js, loaded deferred by
   // locker.html). Tiles that didn't move are left alone (prune); a tile new
   // to the view fades in. Skipped with reduced motion, in the table view,
-  // in a background tab, or if GSAP hasn't loaded.
+  // in a background tab, or if GSAP hasn't loaded. A tile that leaves the
+  // view (the one-owner phone layout, where its new owner isn't shown) flies
+  // to that owner's card at the top instead of just vanishing.
   const REDUCE_MOTION = matchMedia("(prefers-reduced-motion: reduce)");
   function flipRender(draw){
     const F = window.Flip, g = window.gsap, TILES = "#buckets .item-tile[data-flip-id]:not([hidden])";
     if (!F || !g || REDUCE_MOTION.matches || tableState.on || document.hidden) return draw();
     if (!flipRender.ready){ g.registerPlugin(F); flipRender.ready = true; }
-    const before = F.getState(TILES);
+    const before = F.getState(TILES), old = new Map();
+    document.querySelectorAll(TILES).forEach(t => { const r = t.getBoundingClientRect(); if (r.width && r.bottom > 0 && r.top < innerHeight) old.set(t.dataset.flipId, { t, r }); });
     draw();
+    const now = new Set([...document.querySelectorAll(TILES)].map(t => t.dataset.flipId));
+    [...old].filter(([id]) => !now.has(id)).slice(0, 6).forEach(([id, { t, r }]) => {
+      const item = ITEMS.find(i => i.id === id), card = item && document.querySelector('#owner-grid .owner-card[data-owner="' + item.owner + '"]');
+      const c = card && card.getBoundingClientRect(), ghost = t.cloneNode(true);
+      ghost.removeAttribute("data-id"); ghost.removeAttribute("data-flip-id"); ghost.setAttribute("aria-hidden", "true"); ghost.tabIndex = -1;
+      Object.assign(ghost.style, { position: "fixed", left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", margin: 0, zIndex: 60, pointerEvents: "none" });
+      document.body.appendChild(ghost);
+      const to = c && c.height && c.bottom > 0 ? { x: c.left + c.width / 2 - (r.left + r.width / 2), y: c.top + c.height / 2 - (r.top + r.height / 2), scale: 0.35 } : { scale: 0.6 };
+      g.to(ghost, Object.assign(to, { opacity: 0, duration: 0.5, ease: "power2.in", onComplete: () => ghost.remove() }));
+    });
     F.from(before, {
       targets: TILES, duration: 0.45, ease: "power2.inOut", prune: true, zIndex: 5,
       onEnter: els => g.fromTo(els, { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.3, delay: 0.15, clearProps: "opacity,transform" })

@@ -296,9 +296,10 @@ also ours) is the voice guide for new guides, builds, God Rolls and page
 copy, with the Wikipedia AI-signs list and how to update it.
 Added 2026-12-17 (HANDOFF item 184): GreenSock's official `gsap-*` skills
 (core, timeline, scrolltrigger, plugins, performance, utils; `gsap-react`
-left out, no React here). The site doesn't load GSAP yet: if a page uses
-it, self-host the file in `assets/` (CSP is `'self'`), load it only on that
-page, and keep `prefers-reduced-motion` (gsap.matchMedia). ThreeUI (from
+left out, no React here). Only the Locker loads GSAP (`assets/gsap.min.js`
++ `Flip.min.js`, deferred; `flipRender` in locker.js, HANDOFF item 185).
+Another page that uses it: load the same self-hosted files (CSP is
+`'self'`) on that page only, and keep `prefers-reduced-motion`. ThreeUI (from
 the same video) was not added: React only, and its MCP needs Pro.
 Sources and hashes are in `skills-lock.json` (`npx skills update`).
 
