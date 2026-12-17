@@ -178,8 +178,14 @@ deleted again; if a promotion range spans them, their add+delete cancels out.)
   width) so they stay over their columns while scrolling,
   with armor stat totals / vault space + currencies (worker DB `schema`:
   bump SCHEMA in locker-worker.js whenever the stored shape changes).
-  Narrower = DIM mobile (`renderOne`): the cards pick `state.focus`
-  (localStorage `rallyflag_locker_focus`), one owner shown. Drag a tile
+  Narrower = DIM mobile (`renderOne`): the cards pick `state.focus`, one
+  owner shown; under 640px the cards are a scroll-snap carousel (the centred
+  card is shown, `settleCards`). The Locker opens on the character played
+  last (`ACTIVE_CHAR`, dateLastPlayed) and checks every minute while visible
+  (`checkActive`, components=200 only) to follow a switch in game. "Character
+  + vault" (`state.pair`, `#pair-toggle`): phone = each slot's vault under the
+  character; wide = one row per slot, character beside its vault, the cards
+  pick the character (HANDOFF item 186). Drag a tile
   onto a card, a character cell (wide) or the
   "Move to" bar (shown a tick after dragstart; changing the DOM inside
   dragstart cancels the drag in Chrome).

@@ -169,8 +169,18 @@
   // owners: the character/vault cards toggled on; none means everyone.
   // focus: whose gear is shown, one character or the vault (like DIM on a
   // phone); remembered per browser, first time the last-played character.
-  const FOCUS_KEY = "rallyflag_locker_focus";
-  const state = { type: null, flags: new Set(), tag: "", sort: (() => { try { return localStorage.getItem("rallyflag_locker_sort") || "power"; } catch (e){ return "power"; } })(), q: "", focus: (() => { try { return localStorage.getItem(FOCUS_KEY); } catch (e){ return null; } })() };
+  const FOCUS_KEY = "rallyflag_locker_focus", PAIR_KEY = "rallyflag_locker_pair";
+  const state = { type: null, flags: new Set(), tag: "", sort: (() => { try { return localStorage.getItem("rallyflag_locker_sort") || "power"; } catch (e){ return "power"; } })(), q: "", focus: (() => { try { return localStorage.getItem(FOCUS_KEY); } catch (e){ return null; } })(),
+    pair: (() => { try { return localStorage.getItem(PAIR_KEY) === "1"; } catch (e){ return false; } })() };
+  // The character played most recently (Bungie's dateLastPlayed). The Locker
+  // opens on it and follows it: when another character becomes the newest
+  // (checked every minute while the tab is open), the view switches to it.
+  let ACTIVE_CHAR, ACTIVE_SWITCHED = null;
+  // "Character + vault": one character and the vault together. On a phone
+  // it's the character in view; on a wide screen the cards pick which one
+  // (the active character until one is picked).
+  const pairOn = () => state.pair && (isWide() || state.focus !== "vault");
+  const pairChar = () => isWide() ? (OWNERS.some(o => o.id === state.focus) ? state.focus : ACTIVE_CHAR || (OWNERS[0] || {}).id) : state.focus;
   // Folded slots and opened vault lists, remembered per browser.
   const FOLD_KEY = "rallyflag_locker_folds";
   const folds = (() => { try { const f = JSON.parse(localStorage.getItem(FOLD_KEY) || "{}"); return { slots: new Set(f.slots || []), vaults: new Set(f.vaults || []), pmOpen: !!f.pmOpen }; } catch (e){ return { slots: new Set(), vaults: new Set(), pmOpen: false }; } })();
@@ -399,8 +409,13 @@
       });
       for (const it of ((eqs[o.id] && eqs[o.id].items) || [])) add(it, o.id, true);
     }
-    if (!OWNERS.some(o => o.id === state.focus) && state.focus !== "vault")
-      state.focus = (OWNERS.slice().sort((a, b) => b.played - a.played)[0] || {}).id || "vault";
+    const active = (OWNERS.slice().sort((a, b) => b.played - a.played)[0] || {}).id;
+    if (active && active !== ACTIVE_CHAR){
+      const later = ACTIVE_CHAR !== undefined;
+      ACTIVE_CHAR = active;
+      if (state.focus !== active){ state.focus = active; if (later) ACTIVE_SWITCHED = active; }
+    }
+    if (!OWNERS.some(o => o.id === state.focus) && state.focus !== "vault") state.focus = active || "vault";
     JOURNAL_APPLIED = applyJournal();
     computeSets();
     computeNew();
@@ -616,13 +631,37 @@
       new IntersectionObserver(([e]) => $("locker-head").classList.toggle("stuck", !e.isIntersecting && e.boundingClientRect.top < 0)).observe(mark);
     } else $("locker-head").classList.add("stuck");
   }
+  // Phones: the cards are a carousel, as in DIM. The card in the middle is
+  // the one shown; swiping the row snaps the next card into place.
+  const CAROUSEL = matchMedia("(max-width: 640px)"), REDUCE_MOTION = matchMedia("(prefers-reduced-motion: reduce)");
+  const carouselOn = () => CAROUSEL.matches && !isWide();
+  const cardLeft = (g, c) => c.offsetLeft - (g.clientWidth - c.offsetWidth) / 2;
+  function centerCard(behavior){
+    const g = $("owner-grid"), c = g.querySelector('.owner-card[data-owner="' + state.focus + '"]');
+    if (c) g.scrollTo({ left: cardLeft(g, c), behavior: behavior || (REDUCE_MOTION.matches ? "instant" : "smooth") });
+  }
+  function settleCards(){
+    if (!carouselOn()) return;
+    const g = $("owner-grid"), mid = g.scrollLeft + g.clientWidth / 2;
+    let best = null, dist = Infinity;
+    for (const c of g.querySelectorAll(".owner-card")){ const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < dist){ dist = d; best = c; } }
+    if (best && best.dataset.owner !== state.focus) pickOwner(best.dataset.owner);
+  }
+  function pickOwner(id){
+    state.focus = id;
+    try { localStorage.setItem(FOCUS_KEY, id); } catch (e){}
+    render();
+  }
+
   function renderOwners(){
     const counts = id => ITEMS.filter(i => i.owner === id).length;
     // Phones and tablets: the cards pick whose gear shows. Wide screens show
     // everyone, so the cards are plain panels (still drop targets).
     const wide = isWide();
-    const open = (cls, id) => wide ? '<div class="owner-card' + cls + '" data-owner="' + id + '"' : '<button type="button" class="owner-card' + cls + '" data-owner="' + id + '" aria-pressed="' + (id === state.focus) + '"';
-    const close = wide ? "</div>" : "</button>";
+    // Wide + "Character + vault": the character cards pick who's shown.
+    const plain = id => wide && (!state.pair || id === "vault"), picked = wide ? pairChar() : state.focus;
+    const open = (cls, id) => plain(id) ? '<div class="owner-card' + cls + '" data-owner="' + id + '"' : '<button type="button" class="owner-card' + cls + '" data-owner="' + id + '" aria-pressed="' + (id === picked) + '"';
+    const closeFor = id => plain(id) ? "</div>" : "</button>";
     const icon = (path, alt) => path ? '<img src="' + esc(img(path)) + '" alt="' + esc(alt) + '" width="14" height="14">' : esc(alt) + " ";
     const statRow = o => {
       const hs = ARMOR_STATS.filter(h => o.stats[h] != null);
@@ -643,14 +682,16 @@
       : counts("vault") + " items";
     const cards = OWNERS.map(o =>
       open("", o.id) + ' style="background-image:url(\'' + esc(img(o.bg)) + '\')">' +
-        '<span class="owner-name">' + esc(o.name) + '</span><span class="owner-meta"><span class="owner-pw">Power </span>' + esc(o.light) + '<span class="owner-items"> · Max ' + fmtPower(maxPowerPlan(o.id).power) + " · " + counts(o.id) + " items</span></span>" + statRow(o) + close
+        '<span class="owner-name">' + esc(o.name) + '</span><span class="owner-meta"><span class="owner-pw">Power </span>' + esc(o.light) + '<span class="owner-items"> · Max ' + fmtPower(maxPowerPlan(o.id).power) + " · " + counts(o.id) + " items</span></span>" + statRow(o) + closeFor(o.id)
     ).concat([
       open(" vault", "vault") + '><span class="owner-name">Vault</span><span class="owner-meta">' + vaultMeta + "</span>" +
-        (money ? '<span class="owner-stats">' + money + "</span>" : "") + close
+        (money ? '<span class="owner-stats">' + money + "</span>" : "") + closeFor("vault")
     ]);
     $("owner-grid").setAttribute("aria-label", wide ? "Your characters and vault" : "Show gear for");
     pinWatch();
     $("owner-grid").innerHTML = cards.join("");
+    $("owner-grid").classList.toggle("carousel", !wide);
+    if (carouselOn()) centerCard("instant");
     renderFarm();
     renderJunk();
     renderLoadoutCount();
@@ -3326,7 +3367,7 @@
       if (!dupeCount){ dupeCount = new Map(); for (const i of ITEMS) dupeCount.set(i.hash, (dupeCount.get(i.hash) || 0) + 1); }
       if (dupeCount.get(item.hash) < 2) return false;
     }
-    if (!ignoreFocus && !isWide() && item.owner !== state.focus) return false;
+    if (!ignoreFocus && !isWide() && item.owner !== state.focus && !(item.owner === "vault" && pairOn())) return false;
     const bucket = BUCKET_BY_HASH.get(item.def.b);
     if (state.type && !ignoreFocus && bucket.kind !== state.type) return false; // the table has its own Weapons/Armor switch
     if (state.flags.has("exotic") && item.def.r !== 6) return false;
@@ -3781,10 +3822,13 @@
     const shown = ITEMS.filter(i => matches(i));
     const byPower = tileOrder;
     const filtering = !!(state.type || state.flags.size || state.tag);
+    // "Character + vault": one row per slot, the character on the left and
+    // that slot's vault beside it.
+    const pc = pairOn() ? pairChar() : null, cellOwners = pc ? OWNERS.filter(o => o.id === pc) : OWNERS;
     const slot = b => {
-      const items = shown.filter(i => i.def.b === b.hash).sort(byPower);
+      const items = shown.filter(i => i.def.b === b.hash && (!pc || i.owner === pc || i.owner === "vault")).sort(byPower);
       if (filtering && !items.length) return "";
-      const cells = OWNERS.map(o => {
+      const cells = cellOwners.map(o => {
         const eq = items.filter(i => i.owner === o.id && i.equipped), inv = items.filter(i => i.owner === o.id && !i.equipped);
         const invTotal = ITEMS.filter(i => i.owner === o.id && !i.equipped && i.def.b === b.hash).length;
         const full = invTotal >= INVENTORY_CAP;
@@ -3804,7 +3848,7 @@
       return '<section class="bucket" aria-labelledby="b-' + b.hash + '">' +
         '<h2 id="b-' + b.hash + '"><button type="button" class="bucket-toggle" data-slot="' + b.hash + '" aria-expanded="' + !folded + '" aria-controls="bb-' + b.hash + '">' +
           '<span class="chev" aria-hidden="true"></span>' + b.label + ' <span class="vis-count">' + items.length + "</span></button></h2>" +
-        '<div class="slot-body" id="bb-' + b.hash + '"' + (folded ? " hidden" : "") + '><div class="all-chars" style="--n:' + OWNERS.length + '">' + cells + "</div>" + vaultHtml + "</div></section>";
+        '<div class="slot-body' + (pc ? " pair-row" : "") + '" id="bb-' + b.hash + '"' + (folded ? " hidden" : "") + '><div class="all-chars" style="--n:' + cellOwners.length + '">' + cells + "</div>" + vaultHtml + "</div></section>";
     };
     const html = BUCKETS.filter(b => !state.type || state.type === b.kind).map(slot).join("");
     $("buckets").innerHTML = postmasterHtml() + (html || '<p class="locker-empty">Nothing matches these filters.</p>') + SEARCH_EMPTY;
@@ -3827,24 +3871,29 @@
       const items = shown.filter(i => i.def.b === b.hash).sort(byPower);
       if (filtering && !items.length) return "";
       let count, full = false, body;
-      if (vault){
-        const rows = vaultRows(items, b.kind);
+      const vaultBody = (list, label) => {
+        const rows = vaultRows(list, b.kind);
         // "Show all" only when a row actually has more than its preview shows.
         const long = !filtering && rows.some(g => g.list.length > PHONE_ROW_PREVIEW), open = folds.vaults.has(b.hash);
-        count = '<span class="vis-count">' + items.length + "</span>";
-        body = '<div class="owner-group vault' + (long && !open ? " clipped" : "") + '" data-owner="vault">' +
+        return '<div class="owner-group vault' + (label ? " pair-vault" : "") + (long && !open ? " clipped" : "") + '" data-owner="vault">' +
+          (label ? '<div class="group-label">Vault · <span class="vis-count">' + list.length + "</span></div>" : "") +
           // One row per class (armor) or weapon type, highest Power first;
           // previews clip each row.
-          (!items.length ? '<div class="group-empty">Nothing here.</div>'
+          (!list.length ? '<div class="group-empty">Nothing here.</div>'
             : '<div id="vg-' + b.hash + '">' + rows.map(vaultRowHtml).join("") + "</div>") +
-          (long ? '<button type="button" class="vault-more" data-slot="' + b.hash + '" aria-expanded="' + open + '" aria-controls="vg-' + b.hash + '">' + (open ? "Show less" : "Show all " + items.length) + "</button>" : "") + "</div>";
+          (long ? '<button type="button" class="vault-more" data-slot="' + b.hash + '" aria-expanded="' + open + '" aria-controls="vg-' + b.hash + '">' + (open ? "Show less" : "Show all " + list.length) + "</button>" : "") + "</div>";
+      };
+      if (vault){
+        count = '<span class="vis-count">' + items.length + "</span>";
+        body = vaultBody(items);
       } else {
-        const eq = items.filter(i => i.equipped), inv = items.filter(i => !i.equipped);
+        const mine = items.filter(i => i.owner === owner), eq = mine.filter(i => i.equipped), inv = mine.filter(i => !i.equipped);
         const invTotal = ITEMS.filter(i => i.owner === owner && !i.equipped && i.def.b === b.hash).length; // filters don't change how full it is
         count = invTotal + "/" + INVENTORY_CAP; full = invTotal >= INVENTORY_CAP;
         body = '<div class="owner-group char-slot" data-owner="' + owner + '">' +
           '<div class="slot-equipped">' + (eq.length ? eq.map(tileHtml).join("") : '<span class="tile-empty" aria-hidden="true"></span>') + "</div>" +
-          '<div class="item-grid slot-inv">' + inv.map(tileHtml).join("") + "</div></div>";
+          '<div class="item-grid slot-inv">' + inv.map(tileHtml).join("") + "</div></div>" +
+          (pairOn() ? vaultBody(items.filter(i => i.owner === "vault"), true) : "");
       }
       const folded = folds.slots.has(b.hash);
       return '<section class="bucket' + (folded ? " folded" : "") + '" aria-labelledby="b-' + b.hash + '">' +
@@ -4013,7 +4062,6 @@
   // in a background tab, or if GSAP hasn't loaded. A tile that leaves the
   // view (the one-owner phone layout, where its new owner isn't shown) flies
   // to that owner's card at the top instead of just vanishing.
-  const REDUCE_MOTION = matchMedia("(prefers-reduced-motion: reduce)");
   function flipRender(draw){
     const F = window.Flip, g = window.gsap, TILES = "#buckets .item-tile[data-flip-id]:not([hidden])";
     if (!F || !g || REDUCE_MOTION.matches || tableState.on || document.hidden) return draw();
@@ -4093,6 +4141,14 @@
       }
     }
   }
+  async function checkActive(){
+    if (DEMO || SHARE_ID || !PROFILE_PATH || !ITEMS.length || document.hidden || isBusy()) return;
+    try {
+      const chars = data(await authedGet(PROFILE_PATH + "/?components=200"), "characters");
+      const newest = Object.keys(chars).sort((a, b) => (Date.parse(chars[b].dateLastPlayed) || 0) - (Date.parse(chars[a].dateLastPlayed) || 0))[0];
+      if (newest && newest !== ACTIVE_CHAR) await sync();
+    } catch (e){ /* try again next minute */ }
+  }
   let syncTimer = 0;
   function scheduleSync(){ clearTimeout(syncTimer); syncTimer = setTimeout(sync, 1500); }
   async function sync(){
@@ -4100,8 +4156,8 @@
     document.body.classList.add("locker-busy"); // actions wait for the fresh model
     try {
       PROFILE = await loadProfile(); buildModel(); render(); resolvePostmasterNames();
-      const dlg = $("item-dialog");
       refreshDialog();
+      if (ACTIVE_SWITCHED){ toast("Switched to your " + ownerLabel(ACTIVE_SWITCHED) + ", the character you're playing.", "ok"); ACTIVE_SWITCHED = null; }
     } catch (e){ /* a missed sync is harmless: the journal keeps the page right */ }
     finally {
       document.body.classList.remove("locker-busy");
@@ -5003,11 +5059,32 @@
     $("owner-grid").addEventListener("click", e => {
       const b = e.target.closest("[data-owner]");
       if (!b) return;
-      if (isWide()) return; // everyone is already shown
-      state.focus = b.dataset.owner;
-      try { localStorage.setItem(FOCUS_KEY, state.focus); } catch (e){}
+      if (isWide() && (!state.pair || b.dataset.owner === "vault")) return; // everyone is already shown
+      if (carouselOn() && b.dataset.owner !== state.focus){
+        // Glide it to the middle; settleCards picks it when the row stops.
+        const g = $("owner-grid");
+        g.scrollTo({ left: cardLeft(g, b), behavior: REDUCE_MOTION.matches ? "instant" : "smooth" });
+        clearTimeout(cardStill); cardStill = setTimeout(settleCards, 700); // in case no scroll event comes
+        return;
+      }
+      pickOwner(b.dataset.owner);
+    });
+    let cardStill = 0;
+    $("owner-grid").addEventListener("scroll", () => { clearTimeout(cardStill); cardStill = setTimeout(settleCards, "onscrollend" in window ? 700 : 150); }, { passive: true });
+    $("owner-grid").addEventListener("scrollend", () => { clearTimeout(cardStill); settleCards(); });
+    CAROUSEL.addEventListener("change", () => { if (ITEMS.length) render(); });
+    const pt = $("pair-toggle");
+    pt.setAttribute("aria-pressed", String(state.pair));
+    pt.addEventListener("click", () => {
+      state.pair = !state.pair;
+      try { localStorage.setItem(PAIR_KEY, state.pair ? "1" : "0"); } catch (e){}
+      pt.setAttribute("aria-pressed", String(state.pair));
+      if (state.pair && !isWide() && state.focus === "vault" && ACTIVE_CHAR) state.focus = ACTIVE_CHAR;
       render();
     });
+    // While playing: every minute, a small characters-only call; if another
+    // character became the newest, reload and switch to it.
+    setInterval(checkActive, 60000);
     $("tag-filter").addEventListener("change", e => { state.tag = e.target.value; renderItems(); });
     $("sort-by").value = state.sort;
     $("sort-by").addEventListener("change", e => { state.sort = e.target.value; try { localStorage.setItem(SORT_KEY, state.sort); } catch (err){} renderItems(); });

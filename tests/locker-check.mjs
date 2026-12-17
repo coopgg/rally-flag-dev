@@ -111,6 +111,7 @@ async function open(opts = {}){
       // Your Week's call (milestones, pursuits, seals).
       if (/components=[^&]*202/.test(r.request().url())){ calls.push({ ep: "Week profile", body: r.request().url() }); return r.fulfill(json({ ErrorCode: 1, Response: WEEK.progress })); }
       const p = JSON.parse(JSON.stringify(DEMO)); p.responseMintedTimestamp = new Date(Date.now() - 600000).toISOString();
+      if (opts.profile) opts.profile(p);
       r.fulfill(json({ ErrorCode: 1, Response: p }));
     });
     // Raid/dungeon activity history for Your Week (times relative to now, as in the sample).
@@ -141,6 +142,7 @@ async function open(opts = {}){
   const syncEnv = opts.env || { DB: fakeD1() }; // shared between pages = one account on two devices
   await context.route(SYNC + "**", r => viaWorker(SyncWorker, r, syncEnv));
   await context.route(RELAY + "**", r => opts.relay ? r.fulfill(json(opts.relay)) : viaWorker(RelayWorker, r, {}));
+  if (opts.clock) await context.clock.install();
   const page = await context.newPage();
   page.errors = []; page.on("pageerror", e => page.errors.push(process.env.DEBUG ? e.stack : e.message));
   // Something the Content-Security-Policy blocked is a broken feature too.
@@ -543,6 +545,55 @@ await section("Wish list", async () => {
 });
 
 // ---------- 2d1. Make room (a full slot sends a spare to the vault, as DIM does) ----------
+await section("Active character", async () => {
+  const [, HUNTER, WARLOCK] = DEMO.profile.data.characterIds;
+  // Real path: the Hunter was played last; the page was left on the vault.
+  let newest = HUNTER;
+  const played = p => { for (const id of Object.keys(p.characters.data)) p.characters.data[id].dateLastPlayed = id === newest ? "2026-12-17T20:00:00Z" : "2026-12-10T20:00:00Z"; };
+  const p = await open({ real: true, profile: played, clock: true, width: 390 });
+  const shown = () => p.evaluate(() => (document.querySelector('#owner-grid [aria-pressed="true"]') || {}).dataset.owner);
+  check("active: the Locker opens on the character played last", await shown() === HUNTER, await shown());
+  const centred = () => p.evaluate(() => { const g = document.getElementById("owner-grid"), c = g.querySelector('[aria-pressed="true"]'); return Math.abs(c.offsetLeft + c.offsetWidth / 2 - (g.scrollLeft + g.clientWidth / 2)) < 2; });
+  check("carousel: on a phone the cards scroll sideways with the shown one in the middle", await p.evaluate(() => getComputedStyle(document.getElementById("owner-grid")).display === "flex") && await centred());
+  // In game, the player switches to the Warlock: within a minute the Locker follows.
+  newest = WARLOCK; const before = p.calls.length;
+  await p.clock.fastForward(61000); await p.waitForTimeout(2500);
+  check("active: a minute later it checks with a characters-only call and follows the new character", p.calls.slice(before).some(c => /components=200$/.test(c.body)) && await shown() === WARLOCK && /Warlock, the character you're playing/.test(await toastText(p)), (await shown()) + " | " + await toastText(p));
+  const full = () => p.calls.filter(c => c.ep === "Profile" && !/components=200$/.test(c.body)).length, light = () => p.calls.filter(c => /components=200$/.test(c.body)).length;
+  const f0 = full(), l0 = light();
+  await p.clock.fastForward(61000); await p.waitForTimeout(1500);
+  check("active: no change, no reload", light() === l0 + 1 && full() === f0 && await shown() === WARLOCK, (light() - l0) + " light, " + (full() - f0) + " full");
+  // Swiping the row picks the card that lands in the middle.
+  await p.evaluate(() => { const g = document.getElementById("owner-grid"); g.scrollBy({ left: g.clientWidth * 0.55, behavior: "instant" }); });
+  await p.clock.fastForward(1000); await p.waitForTimeout(600);
+  check("carousel: swiping the cards picks the one that lands in the middle", await shown() === "vault" && await centred(), await shown());
+  // Tapping a card at the edge brings it to the middle and shows it.
+  await p.evaluate(id => document.querySelector('#owner-grid [data-owner="' + id + '"]').click(), HUNTER);
+  await p.clock.fastForward(1000); await p.waitForTimeout(800);
+  check("carousel: tapping a card at the edge brings it to the middle", await shown() === HUNTER && await centred(), await shown());
+  // Character + vault on a phone: each slot's vault under the character.
+  await p.click("#pair-toggle"); await p.waitForTimeout(400);
+  const ph = await p.evaluate(h => ({ vaults: document.querySelectorAll("#buckets .pair-vault").length, slots: document.querySelectorAll("#buckets .char-slot").length,
+    mine: [...document.querySelectorAll("#buckets .char-slot .item-tile[data-id]")].length, vaultTiles: document.querySelectorAll("#buckets .pair-vault .item-tile[data-id]").length }), HUNTER);
+  check("pair: Character + vault on a phone shows the character and each slot's vault together", await p.getAttribute("#pair-toggle", "aria-pressed") === "true" && ph.vaults === ph.slots && ph.vaults > 0 && ph.vaultTiles > 0 && ph.mine > 0, JSON.stringify(ph));
+  const a = await axe(p); check("pair: phone layout passes axe", !a.length, a.join(", "));
+  check("active: no script errors", !p.errors.length, p.errors.join(" | "));
+  await p.context_.close();
+  // Wide: one row per slot (the character, then the vault beside it); the cards pick the character.
+  const w = await open({});
+  await w.click("#pair-toggle"); await w.waitForTimeout(400);
+  const rows = await w.evaluate(() => ({ rows: document.querySelectorAll("#buckets .pair-row").length, cells: document.querySelectorAll("#buckets .pair-row .char-slot").length,
+    owner: (document.querySelector("#buckets .pair-row .char-slot") || {}).dataset.owner, side: (() => { const r = document.querySelector("#buckets .pair-row"); if (!r) return false; const c = r.querySelector(".all-chars").getBoundingClientRect(), v = r.querySelector(".vault-all").getBoundingClientRect(); return v.left >= c.right && Math.abs(v.top - c.top) < 20; })() }));
+  check("pair: wide Character + vault is one row per slot, the character beside its vault", rows.rows > 0 && rows.cells === rows.rows && rows.owner === TITAN && rows.side, JSON.stringify(rows));
+  await w.click('#owner-grid [data-owner="' + WARLOCK + '"]'); await w.waitForTimeout(400);
+  check("pair: clicking a character card shows that character", await w.evaluate(() => document.querySelector("#buckets .pair-row .char-slot").dataset.owner) === WARLOCK && await w.getAttribute('#owner-grid [data-owner="' + WARLOCK + '"]', "aria-pressed") === "true");
+  const wa = await axe(w); check("pair: wide layout passes axe", !wa.length, wa.join(", "));
+  await w.click("#pair-toggle"); await w.waitForTimeout(400);
+  check("pair: turning it off shows every character again", await w.evaluate(() => !document.querySelector("#buckets .pair-row") && document.querySelectorAll("#owner-grid button.owner-card").length === 0));
+  check("pair: no script errors (wide)", !w.errors.length, w.errors.join(" | "));
+  await w.context_.close();
+});
+
 await section("Make room", async () => {
   const p = await open({ real: true });
   const shownIds = async () => [...new Set(await p.$$eval("#buckets .item-tile[data-id]:not([hidden])", t => t.map(x => x.dataset.id)))];
