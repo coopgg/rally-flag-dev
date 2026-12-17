@@ -183,8 +183,10 @@ deleted again; if a promotion range spans them, their add+delete cancels out.)
   card is shown, `settleCards`), with DIM's Weapons / Armor / Inventory tabs
   along the bottom (Inventory = that character's postmaster + materials),
   filters folded behind "Filters" (HANDOFF item 187), the six view tabs
-  behind one switcher and the item popup's Equip / To vault / More pinned
-  to the bottom of the sheet (HANDOFF item 188). The Locker opens on the character played
+  behind one switcher (HANDOFF item 188), and DIM's item sheet: "Equip on" /
+  "Move to" emblem rows at its bottom, then a full-width transfer card
+  (`TOAST_ITEM`); vault "Grouped by type" or "One grid" (`#group-by`,
+  HANDOFF item 189). The Locker opens on the character played
   last (`ACTIVE_CHAR`, dateLastPlayed) and checks every minute while visible
   (`checkActive`, components=200 only) to follow a switch in game. "Character
   + vault" (`state.pair`, `#pair-toggle`): phone = each slot's vault under the

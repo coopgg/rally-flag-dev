@@ -624,17 +624,31 @@ await section("Phone layout", async () => {
   await p.click("#view-switch"); await p.click("#tab-loadouts"); await p.waitForTimeout(400);
   check("views: picking one shows it, names it and folds the list", await p.isVisible("#view-loadouts") && /Loadouts/.test(await p.textContent("#view-switch")) && await p.isHidden("#view-tabs"));
   await p.click("#view-switch"); await p.click("#tab-gear"); await p.waitForTimeout(400);
-  // Item popup: Equip / move / More at the bottom of the sheet, one tap each.
+  // Item popup (DIM mobile): "Equip on" and "Move to" rows of character emblems + the vault, then More, at the bottom of the sheet.
   await p.click("#buckets .item-tile[data-id]:not(.equipped)"); await p.waitForTimeout(500);
-  const qa = await p.evaluate(() => [...document.querySelectorAll("#item-dialog .quick-acts button")].map(b => ({ t: b.textContent, bottom: Math.round(innerHeight - b.getBoundingClientRect().bottom) })));
-  check("popup (phone): Equip, a move and More sit at the bottom of the sheet", qa.length === 3 && /^Equip on Titan$/.test(qa[0].t) && /^To vault$/.test(qa[1].t) && /More/.test(qa[2].t) && qa.every(b => b.bottom >= 0 && b.bottom < 40), JSON.stringify(qa));
-  check("popup (phone): the sheet passes axe", (await axe(p)).length === 0);
+  const qa = await p.evaluate(() => { const bar = document.querySelector("#item-dialog .quick-acts"), r = bar.getBoundingClientRect();
+    return { eq: bar.querySelectorAll('[data-act="equip"]').length, mv: bar.querySelectorAll('[data-act="move"]').length, vault: !!bar.querySelector('[data-to="vault"]'), more: !!bar.querySelector("#act-toggle"),
+      oneLine: new Set([...bar.querySelectorAll("button")].map(b => Math.round(b.getBoundingClientRect().top))).size === 1, bottom: Math.round(innerHeight - r.bottom), here: bar.querySelector('[data-act="move"][aria-disabled="true"]') && bar.querySelector('[data-act="move"][aria-disabled="true"]').dataset.to }; });
+  check("popup (phone): Equip on and Move to rows (each character + the vault) and More sit on one line at the bottom", qa.eq === 3 && qa.mv === 4 && qa.vault && qa.more && qa.oneLine && qa.bottom >= 0 && qa.bottom < 10 && qa.here === TITAN, JSON.stringify(qa));
+  // axe's target-size counts a button half under the pinned bar as too small; that depends on where the sheet is scrolled, so check it scrolled to the end.
+  await p.evaluate(() => { const d = document.getElementById("item-dialog"); d.scrollTop = d.scrollHeight; }); await p.waitForTimeout(200);
+  const pa = await axe(p); check("popup (phone): the sheet passes axe", !pa.length, pa.join(", "));
   const qBefore = p.calls.length;
-  await p.click("#item-dialog .quick-acts .qa-main");
-  check("popup (phone): the tapped button answers at once while Bungie works", await p.evaluate(() => { const b = document.querySelector("#item-dialog .quick-acts .qa-main"); return !b || b.classList.contains("working") || document.getElementById("locker-toast").classList.contains("show"); }));
+  await p.click('#item-dialog .quick-acts [data-act="equip"][data-to="' + TITAN + '"]');
+  const card = await p.evaluate(() => { const t = document.getElementById("locker-toast"), r = t.getBoundingClientRect(); return { open: document.getElementById("item-dialog").open, item: t.classList.contains("with-item"), busy: t.classList.contains("busy"), icon: !!t.querySelector(".toast-icon"), full: Math.round(r.width) === innerWidth }; });
+  check("popup (phone): a tap closes the sheet and a full-width card shows the item while Bungie works", !card.open && card.item && card.busy && card.icon && card.full, JSON.stringify(card));
   await idle(p);
-  check("popup (phone): Equip on Titan equips it with one tap", p.calls.slice(qBefore).some(c => c.ep === "EquipItem") && /Equipped .* on your Titan/.test(await toastText(p)), await toastText(p));
-  await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+  check("popup (phone): the card then says it's done", p.calls.slice(qBefore).some(c => c.ep === "EquipItem") && /Equipped .* on your Titan/.test(await toastText(p)) && await p.evaluate(() => document.getElementById("locker-toast").classList.contains("ok")), await toastText(p));
+  // Vault: grouped by type (default) or one grid, as in DIM.
+  await p.evaluate(() => document.querySelector('#owner-grid [data-owner="vault"]').click()); await p.waitForTimeout(1000);
+  const rows = () => p.evaluate(() => ({ labels: document.querySelectorAll("#buckets .vault-class-label").length, flat: document.querySelectorAll("#buckets .vault-class.flat").length, slots: document.querySelectorAll("#buckets .bucket:not(.postmaster)").length }));
+  const g1 = await rows();
+  await p.click("#search-help-btn"); await p.selectOption("#group-by", "none"); await p.click("#search-help-btn"); await p.waitForTimeout(400);
+  const g2 = await rows();
+  check("vault: grouped by type by default; One grid shows each slot's vault as one grid", g1.labels > g1.slots && !g1.flat && !g2.labels && g2.flat === g2.slots, JSON.stringify([g1, g2]));
+  check("vault: the choice is remembered", await p.evaluate(() => localStorage.getItem("rallyflag_locker_group")) === "none");
+  await p.click("#search-help-btn"); await p.selectOption("#group-by", "type"); await p.click("#search-help-btn"); await p.waitForTimeout(400);
+  await p.evaluate(id => document.querySelector('#owner-grid [data-owner="' + id + '"]').click(), TITAN); await p.waitForTimeout(1000);
   // Weapons / Armor / Inventory along the bottom, as DIM mobile.
   const kinds = () => p.evaluate(() => [...document.querySelectorAll("#buckets .bucket:not([hidden]) h2")].map(h => h.textContent));
   let k = await kinds();

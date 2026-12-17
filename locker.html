@@ -486,16 +486,24 @@
   /* While a popup is open the page behind it doesn't scroll. */
   html.dlg-lock, html.dlg-lock body{ overflow:hidden; }
   /* Phones: Equip / move / More pinned to the bottom of the sheet, at the thumb. */
-  .quick-acts{ position:sticky; bottom:0; z-index:3; display:flex; gap:8px; padding:10px 16px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid var(--panel-border); background:var(--panel); }
-  .quick-acts .act-btn{ flex:1 1 0; justify-content:center; min-height:46px; padding:6px 10px; border-radius:10px; font-size:15px; font-weight:600; }
-  .quick-acts .qa-main{ border-color:var(--accent-fill); background:var(--accent-fill); color:var(--on-accent); }
-  .quick-acts .act-toggle{ flex:none; width:auto; margin:0; min-height:46px; padding:6px 14px; border-radius:10px; text-align:center; }
+  .quick-acts{ position:sticky; bottom:0; z-index:3; display:flex; gap:8px; padding:8px 12px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid var(--panel-border); background:linear-gradient(var(--panel), var(--panel)), var(--bg); }
+  .quick-acts{ flex-wrap:wrap; justify-content:space-between; gap:8px 10px; }
+  .qa-group{ display:flex; flex-direction:column; gap:4px; }
+  .qa-label{ font-size:12px; font-weight:600; color:var(--text-dim); }
+  .qa-row{ display:flex; gap:4px; }
+  .qa-icon{ position:relative; display:grid; place-items:center; width:40px; height:40px; padding:0; overflow:hidden; border-radius:8px; border:1px solid var(--edge); background:var(--bg); color:var(--text); cursor:pointer; }
+  .qa-icon img{ width:100%; height:100%; object-fit:cover; }
+  .qa-icon:hover, .qa-icon:focus-visible{ border-color:var(--accent-text); }
+  .qa-icon[aria-disabled="true"]{ opacity:0.4; border-style:dashed; cursor:default; }
+  .qa-icon.working::after{ content:""; position:absolute; inset:0; margin:auto; width:18px; height:18px; border:2px solid #fff; border-right-color:transparent; border-radius:50%; background:none; animation:rf-spin 0.7s linear infinite; }
+  .qa-icon.working img{ opacity:0.5; }
+  .quick-acts .act-toggle{ flex:none; width:40px; height:40px; margin:0; padding:0; border-radius:8px; text-align:center; font-size:20px; line-height:1; }
   dialog.item-dialog[data-view="item"] .locker-toast{ bottom:calc(84px + env(safe-area-inset-bottom)); }
   .act-btn.working::after{ content:""; width:13px; height:13px; flex:none; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; animation:rf-spin 0.7s linear infinite; }
   @keyframes rf-spin{ to{ transform:rotate(360deg); } }
   .item-tile.pending{ animation:tile-pend 0.7s ease-in-out infinite alternate; }
   @keyframes tile-pend{ to{ opacity:0.45; } }
-  @media (prefers-reduced-motion:reduce){ .act-btn.working::after{ animation:none; } .item-tile.pending{ animation:none; opacity:0.6; } }
+  @media (prefers-reduced-motion:reduce){ .act-btn.working::after, .qa-icon.working::after{ animation:none; } .item-tile.pending{ animation:none; opacity:0.6; } }
   @media (min-width:900px){
     dialog.item-dialog[data-view="item"]{ width:min(980px, calc(100vw - 48px)); }
     .act-toggle, .quick-acts{ display:none; }
@@ -559,6 +567,11 @@
     dialog.item-dialog[open]:modal{ animation:rf-pop 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
     dialog.item-dialog.drawer[open]{ animation:rf-rise 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
   }
+  @media (prefers-reduced-motion:no-preference) and (max-width:640px){
+    dialog.item-dialog[open]:modal{ animation:rf-sheet 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes rf-sheet{ from{ transform:translateY(100%); } }
+  }
+  @media (prefers-reduced-motion:reduce){ .locker-toast.with-item.busy::after{ animation:none; } }
   .locker-toast.has-action{ pointer-events:auto; }
   .toast-code{ display:block; margin-top:4px; font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--text-dim); }
   .toast-action{ display:block; margin-top:8px; padding:6px 14px; border-radius:999px; border:1px solid var(--accent-fill); background:var(--accent-fill); color:var(--on-accent); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
@@ -1189,6 +1202,24 @@
     .pt-n:empty{ display:none; }
     .pt-n.full{ background:#d9534f; border-color:#d9534f; color:#fff; }
     body.phone-tabbed{ padding-bottom:calc(53px + env(safe-area-inset-bottom)); }
+    /* DIM's transfer card: full width at the bottom, the item's icon, its
+       name, what's happening, and a spinner that turns into a tick. */
+    .locker-toast.with-item{ left:0; right:0; max-width:none; transform:translateY(20px); display:grid; grid-template-columns:48px 1fr 28px; column-gap:12px; align-items:center;
+      padding:10px 16px calc(10px + env(safe-area-inset-bottom)); border-radius:14px 14px 0 0; border-width:1px 0 0; }
+    .locker-toast.with-item.show{ transform:none; }
+    .locker-toast.with-item::before{ display:none; }
+    .locker-toast.with-item .toast-icon{ grid-row:1 / span 3; width:48px; height:48px; border-radius:6px; }
+    .locker-toast.with-item .toast-name{ grid-column:2; font-size:15px; }
+    .locker-toast.with-item > :not(.toast-icon):not(.toast-name){ grid-column:2; }
+    .locker-toast.with-item::after{ content:""; grid-column:3; grid-row:1 / span 3; justify-self:end; width:22px; height:22px; border-radius:50%; }
+    .locker-toast.with-item.busy::after{ border:3px solid var(--accent-text); border-right-color:transparent; animation:rf-spin 0.8s linear infinite; }
+    .locker-toast.with-item.ok{ border-top:2px solid #3fb950; }
+    .locker-toast.with-item.ok::after{ background:#3fb950 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 16px no-repeat; }
+    .locker-toast.with-item.error{ border-top:2px solid #d9534f; }
+    .locker-toast.with-item.error::after{ background:#d9534f; }
+    body.phone-tabbed .locker-toast.with-item{ bottom:calc(53px + env(safe-area-inset-bottom)); padding-bottom:10px; }
+    /* The item card slides up from the bottom and leaves the grid in view above it. */
+    dialog.item-dialog[data-view="item"]{ max-height:80vh; }
     body.phone-tabbed .locker-toast{ bottom:calc(68px + env(safe-area-inset-bottom)); }
     .bucket{ margin-top:22px; }
     .bucket h2{ font-size:15px; }
@@ -1200,7 +1231,7 @@
     .tile-power{ font-size:13px; }
     /* Phone: count + Table, then Sort, then the actions. */
     .chip-meta #table-toggle{ order:1; }
-    .chip-meta .sort-label{ order:2; flex:1 0 100%; }
+    .chip-meta .sort-label{ order:2; flex:1 1 40%; }
     .chip-meta .sort-label select{ flex:1; }
     .chip-actions{ order:3; flex:1 0 100%; padding-left:0; border-left:0; }
     .vault-class{ flex-direction:column; align-items:stretch; gap:6px; }
@@ -1287,6 +1318,10 @@
             <option value="rarity">Rarity</option>
             <option value="newest">Newest</option>
             <option value="stats">Armor stat total</option>
+          </select></label>
+          <label class="sort-label"><span>Vault</span><select class="chip chip-select" id="group-by">
+            <option value="type">Grouped by type</option>
+            <option value="none">One grid</option>
           </select></label>
           <button type="button" class="chip" id="table-toggle" aria-pressed="false">Table</button>
           <button type="button" class="chip" id="pair-toggle" aria-pressed="false">Character + vault</button>

@@ -532,6 +532,14 @@ Next promotion range starts at `ed12986`. Before promoting, run `SITE_ROOT=<prod
    - Not changed: the site header's Discord/Ko-fi buttons on the Locker (owner: "Leave them, they scroll and hide"), the sample-data banner.
    Tests: locker-check "Phone layout" (views, popup bar, one-tap equip, feedback); the God Rolls "six tabs fit on one line" check became "the switcher shows God Rolls".
 
+189. **Locker: vault grouping as an option; DIM's item card and transfer card on phones (2026-12-17).** Owner (DIM mobile recording): "we auto sort and group. I want that to be an option like with DIM" (DIM's vault is one ungrouped grid, which looks messy, so we keep grouping as the default and offer the other); "I also like this card that pops up and slides on mobile... the characters are offered at the bottom and the popup is the full width showing that the transfer was successful."
+   - "Vault" select next to Sort (`#group-by`, `state.group`, localStorage `rallyflag_locker_group`): "Grouped by type" (default; weapon type rows, armor by class) or "One grid" (`vaultRows` returns one unlabelled row, `.vault-class.flat`, in the Sort order). Both layouts.
+   - Item sheet under 900px: the bottom bar (`.quick-acts`, replaces item 188's Equip / To vault / More) is DIM's "Equip on" (each character that can use it) and "Move to" (each character + the vault) as 40px emblem buttons (`.qa-icon`, aria-labels "Equip on your Titan" etc., the current place dashed and aria-disabled), plus a "⋯" More button. One line at 412px. A tap closes the sheet (`dlg.close()` for buttons inside `.quick-acts`).
+   - Under 640px the sheet slides up from the bottom (`rf-sheet`, reduced motion: none) and stops at 80vh so the grid stays in view.
+   - Transfer card: `run()` sets `TOAST_ITEM`; on phones `toast()` then draws a full-width card at the bottom (above the Weapons/Armor/Inventory tabs) with the item's icon and name, the message, a spinner while busy, a green tick when done, red on error.
+   - Not copied: DIM's Cancel button (moves run one at a time and Bungie can't take one back mid-way).
+   Tests: locker-check "Phone layout" (emblem rows on one line, tap closes the sheet and shows the full-width card, the card's done state, One grid vault).
+
 ## Rescan items (all done and live)
 
 5. Done — see table above.

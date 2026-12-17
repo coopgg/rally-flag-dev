@@ -171,7 +171,8 @@
   // phone); remembered per browser, first time the last-played character.
   const FOCUS_KEY = "rallyflag_locker_focus", PAIR_KEY = "rallyflag_locker_pair";
   const PTAB_KEY = "rallyflag_locker_ptab";
-  const state = { ptab: (() => { try { return localStorage.getItem(PTAB_KEY) || "weapons"; } catch (e){ return "weapons"; } })(), type: null, flags: new Set(), tag: "", sort: (() => { try { return localStorage.getItem("rallyflag_locker_sort") || "power"; } catch (e){ return "power"; } })(), q: "", focus: (() => { try { return localStorage.getItem(FOCUS_KEY); } catch (e){ return null; } })(),
+  const GROUP_KEY = "rallyflag_locker_group";
+  const state = { group: (() => { try { return localStorage.getItem(GROUP_KEY) === "none" ? "none" : "type"; } catch (e){ return "type"; } })(), ptab: (() => { try { return localStorage.getItem(PTAB_KEY) || "weapons"; } catch (e){ return "weapons"; } })(), type: null, flags: new Set(), tag: "", sort: (() => { try { return localStorage.getItem("rallyflag_locker_sort") || "power"; } catch (e){ return "power"; } })(), q: "", focus: (() => { try { return localStorage.getItem(FOCUS_KEY); } catch (e){ return null; } })(),
     pair: (() => { try { return localStorage.getItem(PAIR_KEY) === "1"; } catch (e){ return false; } })() };
   // The character played most recently (Bungie's dateLastPlayed). The Locker
   // opens on it and follows it: when another character becomes the newest
@@ -3813,6 +3814,8 @@
   // your characters' classes, then any other class you hold (once each).
   // Weapons: one row per weapon type (Auto Rifle, Bow, …), A to Z.
   function vaultRows(list, kind){
+    // "One grid" (DIM's look): no rows, the vault in the chosen sort order.
+    if (state.group === "none") return list.length ? [{ label: "", list }] : [];
     if (kind === "armor"){
       const order = [...new Set([3].concat(OWNERS.map(o => o.cls), [0, 1, 2]))];
       return order.map(c => ({ label: c === 3 ? "Any class" : CLASS_NAMES[c] || "", list: list.filter(i => i.def.c === c) })).filter(g => g.list.length);
@@ -3820,7 +3823,7 @@
     const type = i => i.def.y || "Other";
     return [...new Set(list.map(type))].sort((a, b) => a.localeCompare(b)).map(t => ({ label: t, list: list.filter(i => type(i) === t) }));
   }
-  const vaultRowHtml = g => '<div class="vault-class"><span class="vault-class-label">' + esc(g.label) + "</span>" +
+  const vaultRowHtml = g => '<div class="vault-class' + (g.label ? "" : " flat") + '">' + (g.label ? '<span class="vault-class-label">' + esc(g.label) + "</span>" : "") +
     '<div class="item-grid">' + g.list.map(tileHtml).join("") + "</div></div>";
   const PHONE_ROW_PREVIEW = 10; // tiles per vault row before "Show all" (CSS clips at 10)
   const SEARCH_EMPTY = '<p class="locker-empty" id="search-empty" hidden>Nothing matches this search.</p>';
@@ -4149,6 +4152,7 @@
 
   // Runs an action with a visible status, then re-renders.
   function run(busy, done, fn, after, item){
+    TOAST_ITEM = item || null;
     toast(busy + "…", "busy");
     document.body.classList.add("locker-busy");
     if (item) document.querySelectorAll('#buckets .item-tile[data-id="' + item.id + '"]').forEach(x => x.classList.add("pending"));
@@ -4164,10 +4168,12 @@
       flipRender(() => { computeSets(); render(); });
       if (after) after(); // redraws the popup first, so the message isn't wiped
       toast((typeof done === "function" ? done() : done) + roomNote(), "ok");
+      TOAST_ITEM = null;
     }, err => {
       flipRender(() => { computeSets(); render(); }); // partial progress (e.g. reached the vault) still shows
       if (after) after();
       toast(err.message || String(err), "error", err);
+      TOAST_ITEM = null;
     }).finally(() => { document.body.classList.remove("locker-busy"); scheduleSync(); });
   }
 
@@ -4293,6 +4299,9 @@
   }
   let toastTimer = 0;
   // action: { label, run } adds a button (e.g. Undo) and keeps the toast up longer.
+  // The item a running action is about: on phones its toasts become a
+  // full-width card at the bottom with the item's icon (DIM's transfer card).
+  let TOAST_ITEM = null;
   function toast(text, kind, err, action){
     const t = $("locker-toast");
     // A modal popup makes the rest of the page inert, so while it's open
@@ -4300,6 +4309,14 @@
     const dlg = $("item-dialog"), host = dlg.open && dlg.matches(":modal") ? dlg : document.body;
     if (t.parentNode !== host) host.appendChild(t);
     t.textContent = text;
+    const withItem = !!(TOAST_ITEM && TOAST_ITEM.def);
+    if (withItem){
+      const ic = document.createElement("img");
+      ic.className = "toast-icon"; ic.alt = ""; ic.width = ic.height = 48; ic.src = img(iconOf(TOAST_ITEM));
+      const name = document.createElement("b"); name.className = "toast-name"; name.textContent = TOAST_ITEM.def.n;
+      const line = document.createElement("span"); line.className = "toast-text"; line.textContent = text;
+      t.textContent = ""; t.append(ic, name, line);
+    }
     // Errors carry Bungie's code, and a permission error offers a fresh sign-in.
     if (err && err.code){ const c = document.createElement("small"); c.className = "toast-code"; c.textContent = "Bungie: " + err.code; t.appendChild(c); }
     if (err && err.scope && !DEMO){
@@ -4316,7 +4333,7 @@
     }
     // Restart the marker's one-beat confirm for each new message.
     if (t.classList.contains("show")){ t.classList.remove("ok", "error", "busy"); void t.offsetWidth; }
-    t.className = "locker-toast show " + kind + (t.querySelector("button") ? " has-action" : "");
+    t.className = "locker-toast show " + kind + (t.querySelector("button") ? " has-action" : "") + (withItem ? " with-item" : "");
     clearTimeout(toastTimer);
     if (kind !== "busy") toastTimer = setTimeout(() => { t.className = "locker-toast"; }, kind === "error" ? (err && err.scope ? 20000 : 9000) : action ? 8000 : 3500);
   }
@@ -4883,16 +4900,17 @@
       '<form class="act-row note-row" id="note-form"><label class="act-label" for="item-note">Note</label>' +
         '<input type="text" id="item-note" maxlength="120" value="' + esc(NOTES[item.id] || "") + '" placeholder="e.g. PvE roll, keep for Onslaught" autocomplete="off">' +
         '<button type="submit" class="act-btn">Save note</button></form></div>';
-    // Phones: the likely next step as one big button at the thumb (Equip on
-    // the character shown), then a move, then everything else behind More.
-    const cur = OWNERS.some(o => o.id === state.focus) ? state.focus : ACTIVE_CHAR || (OWNERS[0] || {}).id;
-    const curName = ownerLabel(cur);
-    const canEquip = cur && classOk(item, cur) && !(item.owner === cur && item.equipped);
-    const quickMove = item.owner === "vault" ? (cur ? ["move", cur, "To " + curName] : null) : ["move", "vault", "To vault"];
-    const quick = '<div class="quick-acts" role="group" aria-label="Actions">' +
-      (canEquip ? '<button type="button" class="act-btn qa qa-main" data-act="equip" data-to="' + cur + '">Equip on ' + esc(curName) + "</button>" : "") +
-      (quickMove ? '<button type="button" class="act-btn qa' + (canEquip ? "" : " qa-main") + '" data-act="' + quickMove[0] + '" data-to="' + quickMove[1] + '">' + esc(quickMove[2]) + "</button>" : "") +
-      '<button type="button" class="act-toggle" id="act-toggle" aria-expanded="false" aria-controls="dlg-actions">More<span aria-hidden="true"> ▾</span></button></div>';
+    // Phones (DIM mobile): "Equip on" and "Move to" as a row of character
+    // emblems (+ the vault) at the bottom of the sheet, then More.
+    const VAULT_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M12 8.5V7M12 17v-1.5M8.5 12H7M17 12h-1.5"/></svg>';
+    const qaBtn = (o, act, current) => '<button type="button" class="qa-icon" data-act="' + act + '" data-to="' + o.id + '"' + (current ? ' aria-disabled="true"' : "") +
+      ' aria-label="' + esc((act === "equip" ? "Equip on your " : o.id === "vault" ? "Move to the " : "Move to your ") + (o.id === "vault" ? "vault" : o.name) + (current ? " (it's there)" : "")) + '" title="' + esc(o.id === "vault" ? "Vault" : o.name) + '">' +
+      (o.id === "vault" ? VAULT_ICON : o.emblem ? '<img src="' + esc(img(o.emblem)) + '" alt="" width="40" height="40">' : '<span aria-hidden="true">' + esc(o.name.charAt(0)) + "</span>") + "</button>";
+    const equipOwners = OWNERS.filter(o => classOk(item, o.id));
+    const quick = '<div class="quick-acts">' +
+      (equipOwners.length ? '<div class="qa-group" role="group" aria-labelledby="qa-eq"><span class="qa-label" id="qa-eq">Equip on</span><div class="qa-row">' + equipOwners.map(o => qaBtn(o, "equip", item.owner === o.id && item.equipped)).join("") + "</div></div>" : "") +
+      '<div class="qa-group" role="group" aria-labelledby="qa-mv"><span class="qa-label" id="qa-mv">Move to</span><div class="qa-row">' + OWNERS.concat([{ id: "vault", name: "Vault" }]).map(o => qaBtn(o, "move", item.owner === o.id)).join("") + "</div></div>" +
+      '<div class="qa-group qa-more"><span class="qa-label" aria-hidden="true">More</span><button type="button" class="act-toggle" id="act-toggle" aria-expanded="false" aria-controls="dlg-actions" aria-label="More actions: tag, lock, compare, note"><span aria-hidden="true">⋯</span></button></div></div>';
     const orn = item.ornament && DB.items[item.ornament];
     const blocks = [
       notes ? '<div class="rf-notes">' + notes + "</div>" : "",
@@ -5018,6 +5036,8 @@
     dlg.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => {
       if (b.getAttribute("aria-disabled") === "true" || busyNotice()) return;
       b.classList.add("working"); b.setAttribute("aria-busy", "true"); // answers the tap at once; Bungie takes a moment
+      // From the phone row (DIM): the sheet slides away and the move shows in the card at the bottom.
+      if (b.closest(".quick-acts")) dlg.close();
       const to = b.dataset.to, where = ownerLabel(to), name = d.n;
       const reopen = () => { if (dlg.open && dlg.dataset.item === item.id) openItem(item.id); };
       if (b.dataset.act === "equip") run("Equipping " + name + " on your " + where, "Equipped " + name + " on your " + where + ".", () => equipOn(item, to), reopen, item);
@@ -5185,6 +5205,8 @@
     $("tag-filter").addEventListener("change", e => { state.tag = e.target.value; renderItems(); });
     $("sort-by").value = state.sort;
     $("sort-by").addEventListener("change", e => { state.sort = e.target.value; try { localStorage.setItem(SORT_KEY, state.sort); } catch (err){} renderItems(); });
+    $("group-by").value = state.group;
+    $("group-by").addEventListener("change", e => { state.group = e.target.value; try { localStorage.setItem(GROUP_KEY, state.group); } catch (err){} renderItems(); });
     $("locker-chips").addEventListener("click", e => {
       const b = e.target.closest(".chip");
       if (!b) return;
