@@ -139,6 +139,10 @@
   .view-toggles .chip[aria-pressed="true"]{ background:var(--accent-fill); color:var(--on-accent); }
   .view-toggles .chip:focus-visible{ outline:2px solid var(--accent-text); outline-offset:-2px; }
   .locker-controls .chip-actions{ gap:2px; margin-left:auto; padding-left:0; border-left:0; }
+  /* Two rows: filters + the count, then settings + layout + actions. */
+  .chip-line .locker-count{ margin-left:auto; }
+  @media (min-width:641px){ .locker-controls .phone-only{ display:none; } }
+  @media (max-width:640px){ .chip-line .locker-count{ margin-left:0; } } /* Search help: the Filters button opens it */
   .locker-controls .chip-actions .fold-all{ border-color:transparent; border-radius:8px; }
   .locker-controls .chip-actions .fold-all:hover{ border-color:transparent; background:var(--panel); }
   .locker-controls .chip-actions .fold-all[aria-expanded="true"]{ background:var(--accent-dim); border-color:transparent; }
@@ -1415,10 +1419,10 @@
           <option value="note">Has a note</option>
         </select>
       </div>
+      <span class="locker-count" id="locker-count" aria-live="polite"></span>
       </div>
-      <!-- Count on the left; how it's shown and what you can do on the right. -->
+      <!-- How it's shown on the left, what you can do on the right. -->
       <div class="chip-meta">
-          <span class="locker-count" id="locker-count" aria-live="polite"></span>
           <label class="sort-label"><span>Sort</span><select class="chip chip-select" id="sort-by">
             <option value="power">Power</option>
             <option value="name">Name</option>
