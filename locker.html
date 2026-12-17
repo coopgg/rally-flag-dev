@@ -488,6 +488,8 @@
   /* Phones: Equip / move / More pinned to the bottom of the sheet, at the thumb. */
   .quick-acts{ position:sticky; bottom:0; z-index:3; display:flex; gap:8px; padding:8px 12px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid var(--panel-border); background:linear-gradient(var(--panel), var(--panel)), var(--bg); }
   .quick-acts{ flex-wrap:wrap; justify-content:space-between; gap:8px 10px; }
+  /* Equip and Move live in that bar, so More doesn't repeat them. */
+  @media (max-width:899px){ .dlg-actions .act-place{ display:none; } }
   .qa-group{ display:flex; flex-direction:column; gap:4px; }
   .qa-label{ font-size:12px; font-weight:600; color:var(--text-dim); }
   .qa-row{ display:flex; gap:4px; }

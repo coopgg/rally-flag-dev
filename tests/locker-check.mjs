@@ -1043,7 +1043,7 @@ await section("Item popup layout", async () => {
   await q.click("#buckets .item-tile[data-id]");
   check("popup: on a phone the actions are folded behind a button, perks come first", await q.isVisible("#act-toggle") && await q.isHidden('#item-dialog [data-act="equip"]'));
   await q.click("#act-toggle");
-  check("popup: the button shows the actions", await q.isVisible('#item-dialog [data-act="equip"]') && await q.getAttribute("#act-toggle", "aria-expanded") === "true");
+  check("popup: the button shows the other actions, without repeating Equip and Move from the bar", await q.isVisible("#open-compare") && await q.isHidden("#dlg-actions .act-place") && await q.getAttribute("#act-toggle", "aria-expanded") === "true");
   const w = await axe(q); check("popup layout passes axe (phone)", !w.length, w.join(", "));
   // An armor piece with a mod tapped: the whole sheet scrolls as one, no small inner scroll boxes.
   await q.keyboard.press("Escape"); await q.waitForTimeout(300);

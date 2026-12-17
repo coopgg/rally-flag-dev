@@ -537,6 +537,7 @@ Next promotion range starts at `ed12986`. Before promoting, run `SITE_ROOT=<prod
    - Item sheet under 900px: the bottom bar (`.quick-acts`, replaces item 188's Equip / To vault / More) is DIM's "Equip on" (each character that can use it) and "Move to" (each character + the vault) as 40px emblem buttons (`.qa-icon`, aria-labels "Equip on your Titan" etc., the current place dashed and aria-disabled), plus a "⋯" More button. One line at 412px. A tap closes the sheet (`dlg.close()` for buttons inside `.quick-acts`).
    - Under 640px the sheet slides up from the bottom (`rf-sheet`, reduced motion: none) and stops at 80vh so the grid stays in view.
    - Transfer card: `run()` sets `TOAST_ITEM`; on phones `toast()` then draws a full-width card at the bottom (above the Weapons/Armor/Inventory tabs) with the item's icon and name, the message, a spinner while busy, a green tick when done, red on error.
+   - More (⋯) no longer repeats Equip and Move under 900px (`.act-place` rows hidden; owner: "feels redundant... makes it look sloppy"); it starts at Compare.
    - Not copied: DIM's Cancel button (moves run one at a time and Bungie can't take one back mid-way).
    Tests: locker-check "Phone layout" (emblem rows on one line, tap closes the sheet and shows the full-width card, the card's done state, One grid vault).
 
