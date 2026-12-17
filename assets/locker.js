@@ -171,7 +171,7 @@
   // phone); remembered per browser, first time the last-played character.
   const FOCUS_KEY = "rallyflag_locker_focus", PAIR_KEY = "rallyflag_locker_pair";
   const PTAB_KEY = "rallyflag_locker_ptab";
-  const GROUP_KEY = "rallyflag_locker_group", SIDE_KEY = "rallyflag_locker_side";
+  const GROUP_KEY = "rallyflag_locker_group", SIDE_KEY = "rallyflag_locker_side", TILE_KEY = "rallyflag_locker_tiles";
   const state = { side: (() => { try { return localStorage.getItem(SIDE_KEY) === "1"; } catch (e){ return false; } })(), group: (() => { try { return localStorage.getItem(GROUP_KEY) === "none" ? "none" : "type"; } catch (e){ return "type"; } })(), ptab: (() => { try { return localStorage.getItem(PTAB_KEY) || "weapons"; } catch (e){ return "weapons"; } })(), type: null, flags: new Set(), tag: "", sort: (() => { try { return localStorage.getItem("rallyflag_locker_sort") || "power"; } catch (e){ return "power"; } })(), q: "", focus: (() => { try { return localStorage.getItem(FOCUS_KEY); } catch (e){ return null; } })(),
     pair: (() => { try { return localStorage.getItem(PAIR_KEY) === "1"; } catch (e){ return false; } })() };
   // The character played most recently (Bungie's dateLastPlayed). The Locker
@@ -5308,6 +5308,14 @@
     $("sort-by").value = state.sort;
     $("sort-by").addEventListener("change", e => { state.sort = e.target.value; try { localStorage.setItem(SORT_KEY, state.sort); } catch (err){} renderItems(); });
     wireFeed();
+    // Tile size (wide screens): Large, or Small like DIM's.
+    const ts = $("tile-size"), small = (() => { try { return localStorage.getItem(TILE_KEY) === "small"; } catch (e){ return false; } })();
+    ts.value = small ? "small" : "large";
+    $("locker-root").classList.toggle("tiles-small", small);
+    ts.addEventListener("change", () => {
+      try { localStorage.setItem(TILE_KEY, ts.value); } catch (e){}
+      $("locker-root").classList.toggle("tiles-small", ts.value === "small");
+    });
     $("group-by").value = state.group;
     const vs = $("side-toggle");
     vs.setAttribute("aria-pressed", String(state.side));

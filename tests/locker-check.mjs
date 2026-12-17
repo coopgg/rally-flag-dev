@@ -731,6 +731,15 @@ await section("Desktop layout", async () => {
   p.calls.length = 0;
   await p.click('#item-dialog .quick-acts [data-act="move"][data-to="' + TITAN + '"]'); await idle(p);
   check("desktop popup: Move to moves it and closes the popup", p.calls.some(c => c.ep === "TransferItem") && !(await p.evaluate(() => document.getElementById("item-dialog").open)), p.calls.map(c => c.ep).join(","));
+  // Tile size: Large (default) or Small, DIM's size.
+  const tw = () => p.$eval("#buckets .bucket:not(.postmaster) .item-tile[data-id]", e => Math.round(e.getBoundingClientRect().width));
+  const big = await tw();
+  await p.selectOption("#tile-size", "small"); await p.waitForTimeout(200);
+  const small = await tw();
+  check("tiles: Small makes the tiles DIM's size and is remembered", big === 64 && small === 48 && await p.evaluate(() => localStorage.getItem("rallyflag_locker_tiles")) === "small", big + " → " + small);
+  const sax = await axe(p);
+  check("tiles: small tiles are axe clean", !sax.length, sax.join(", "));
+  await p.selectOption("#tile-size", "large"); await p.waitForTimeout(200);
   // Item feed (DIM's): newest first, tags, Hide tagged, Clear feed.
   await p.keyboard.press("Escape").catch(() => {});
   check("feed: a tab on the right edge, closed at first", await p.isVisible("#feed-tab") && await p.isHidden("#item-feed"));
@@ -761,6 +770,7 @@ await section("Desktop layout", async () => {
   await p.context_.close();
   const ph = await open({ real: true, width: 390 });
   check("feed: not on phones", await ph.isHidden("#feed-tab") && await ph.isHidden("#item-feed"));
+  check("tiles: the size choice is desktop only", await ph.isHidden("#tile-size"));
   await ph.context_.close();
 });
 

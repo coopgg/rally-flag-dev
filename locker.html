@@ -1152,6 +1152,18 @@
   .side-row .slot-inv{ grid-template-columns:repeat(3, var(--tile)); }
   .side-row .vault-all{ margin-top:0; padding-top:0; padding-left:20px; border-top:0; border-left:1px dashed var(--panel-border); }
   /* Postmaster row (wide): each character's in its column, red when nearly full. */
+  /* Small tiles (DIM's size), wide screens only: more of the vault per row. */
+  @media (min-width:1100px){
+    .locker-root.tiles-small{ --tile:48px; --tile-gap:4px; --bar:14px; }
+    .tiles-small .item-tile{ border-width:1px; }
+    .tiles-small .tile-power{ padding:0 2px; letter-spacing:-0.02em; }
+    .tiles-small .tile-power img{ width:10px; height:10px; margin-top:2px; }
+    .tiles-small .tile-total{ display:none; } /* "100 440" doesn't fit; Power only, as DIM's tiles */
+    .tiles-small .tile-badge{ min-width:15px; height:15px; line-height:15px; border-radius:8px; }
+    .tiles-small .char-slot{ gap:8px; }
+    .tiles-small .slot-equipped{ padding-right:8px; }
+    .locker-root.tiles-small{ --col:calc(var(--tile) * 4 + var(--tile-gap) * 2 + 17px); }
+  }
   /* Item feed (DIM's): newest gear first, in a panel on the right (wide screens). */
   .feed-tab, .item-feed{ display:none; }
   @media (min-width:1100px){
@@ -1397,6 +1409,10 @@
           <label class="sort-label"><span>Vault</span><select class="chip chip-select" id="group-by">
             <option value="type">Grouped by type</option>
             <option value="none">One grid</option>
+          </select></label>
+          <label class="sort-label wide-only"><span>Tiles</span><select class="chip chip-select" id="tile-size">
+            <option value="large">Large</option>
+            <option value="small">Small</option>
           </select></label>
           <button type="button" class="chip" id="table-toggle" aria-pressed="false">Table</button>
           <button type="button" class="chip" id="pair-toggle" aria-pressed="false">Character + vault</button>

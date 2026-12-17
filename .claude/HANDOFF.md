@@ -545,6 +545,8 @@ Next promotion range starts at `ed12986`. Before promoting, run `SITE_ROOT=<prod
 
 191. **Locker: Item Feed (2026-12-17).** Owner picked it next after item 190 (DIM's Item Feed from their recording). Wide screens only: an "Item feed" tab on the right edge (`#feed-tab`) opens a 340px panel (`#item-feed`, `renderFeed`, called from `renderItems`) with your gear newest first (Bungie's instance ids rise as items drop, which is how DIM orders it; `idCmp` compares them as digit strings), 40 at a time + "Show more". Each row: the tile (click opens the popup beside it via `popAnchor`/`placeNear`; not draggable), name, type and where it is, weapon perks or armor stats + total, and the five tag buttons. "Hide tagged" (`rallyflag_locker_feed_hide`) and "Clear feed" (stores the newest id per account, `rallyflag_locker_feedcut:<id>`; only newer gear shows after). Open/closed in `rallyflag_locker_feed`. The body gets `feed-ready` (36px right padding for the tab) or `feed-open` (340px) so neither covers the page or the site bar. Tests in "Desktop layout".
 
+192. **Locker: small tiles option (2026-12-17).** Owner asked for DIM-size tiles after item 191. "Tiles: Large / Small" (`#tile-size`, wide screens only, localStorage `rallyflag_locker_tiles`) puts `.tiles-small` on `#locker-root`: 48px tiles, 4px gaps, 14px Power bar, thinner border, smaller badges, tighter character columns (`--col`). Text stays 12px (the site checks' minimum), so the armor stat total is hidden on small tiles ("100 440" doesn't fit); it's still in the popup, the feed and `stat:total` search. Tests in "Desktop layout".
+
 ## Rescan items (all done and live)
 
 5. Done — see table above.

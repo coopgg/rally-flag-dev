@@ -177,7 +177,8 @@ deleted again; if a promotion range spans them, their add+delete cancels out.)
   item), then that slot's vault (type/class groups packed side by side), or
   beside the characters with "Vault beside" (`state.side`); the item popup
   opens beside the tile (`placeNear`); DIM's Item Feed on the right
-  (`renderFeed`, HANDOFF item 191); cards are plain
+  (`renderFeed`, HANDOFF item 191); Large/Small tiles (`#tile-size`,
+  item 192); cards are plain
   divs, pinned with the search box in `#locker-head` (sticky, solid, full
   width) so they stay over their columns while scrolling,
   with armor stat totals / vault space + currencies (worker DB `schema`:
