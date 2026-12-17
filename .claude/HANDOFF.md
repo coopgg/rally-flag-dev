@@ -511,6 +511,8 @@ Next promotion range starts at `ed12986`. Before promoting, run `SITE_ROOT=<prod
 
 183. **`rally-flag-writing` skill (2026-12-17).** Owner: check Wikipedia's Signs of AI writing for updates and make it a skill for new guides, builds, etc. No newer revision than 1391844861 (checked 2026-12-17 via the history page; Wikipedia's API returns 429 from the container, so use the web-fetch agent). `.claude/skills/rally-flag-writing/SKILL.md`: what each data field is for (summary, steps/wipe, tagline/loop/whyItWorks, God Roll note) with before/after pairs from item 182, the tells table, what isn't a tell, the regenerate steps, and how to apply a new Wikipedia revision (tells-check RULES/RATCHET, review skill, WIKI_SIGNS id). Linked from CLAUDE.md and rally-flag-review.
 
+184. **GSAP skills (2026-12-17).** Owner sent a video naming three free Claude skills (taste-skill, which we have; GSAP; ThreeUI): "add the others and see where anything might fit". Installed GreenSock's official `greensock/gsap-skills` with `npx skills add` (gsap-core, -timeline, -scrolltrigger, -plugins, -performance, -utils; not gsap-react), recorded in skills-lock.json; read first, they're docs only. ThreeUI not added: it's a React package (@designcodeio/threeui), and the Claude MCP is Pro-only ($199/yr, $299 lifetime). Nothing on the site uses GSAP yet; ideas offered to the owner: Locker tile moves with Flip, Wrapped's reveal and count-ups, and This Week reset countdowns.
+
 ## Rescan items (all done and live)
 
 5. Done — see table above.

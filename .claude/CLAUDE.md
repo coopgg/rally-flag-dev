@@ -294,6 +294,12 @@ call, not a bug.
 before promotions and on new pages. `rally-flag-writing` (HANDOFF item 183,
 also ours) is the voice guide for new guides, builds, God Rolls and page
 copy, with the Wikipedia AI-signs list and how to update it.
+Added 2026-12-17 (HANDOFF item 184): GreenSock's official `gsap-*` skills
+(core, timeline, scrolltrigger, plugins, performance, utils; `gsap-react`
+left out, no React here). The site doesn't load GSAP yet: if a page uses
+it, self-host the file in `assets/` (CSP is `'self'`), load it only on that
+page, and keep `prefers-reduced-motion` (gsap.matchMedia). ThreeUI (from
+the same video) was not added: React only, and its MCP needs Pro.
 Sources and hashes are in `skills-lock.json` (`npx skills update`).
 
 The taste inspector's house rules (no monospace labels, no eyebrows, no
