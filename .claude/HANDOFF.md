@@ -513,6 +513,8 @@ Next promotion range starts at `ed12986`. Before promoting, run `SITE_ROOT=<prod
 
 184. **GSAP skills (2026-12-17).** Owner sent a video naming three free Claude skills (taste-skill, which we have; GSAP; ThreeUI): "add the others and see where anything might fit". Installed GreenSock's official `greensock/gsap-skills` with `npx skills add` (gsap-core, -timeline, -scrolltrigger, -plugins, -performance, -utils; not gsap-react), recorded in skills-lock.json; read first, they're docs only. ThreeUI not added: it's a React package (@designcodeio/threeui), and the Claude MCP is Pro-only ($199/yr, $299 lifetime). Nothing on the site uses GSAP yet; ideas offered to the owner: Locker tile moves with Flip, Wrapped's reveal and count-ups, and This Week reset countdowns.
 
+185. **Locker: moved tiles slide into place (GSAP Flip, 2026-12-17).** Owner: "Build the Locker move animation and let me preview it" (from item 184's ideas). `assets/gsap.min.js` + `assets/Flip.min.js` (GSAP 3.15.1 from npm, GreenSock's no-charge license, self-hosted since the CSP is `'self'`), loaded `defer` on locker.html only. Tiles carry `data-flip-id`; `run()` re-renders through `flipRender()` (locker.js), which records tile positions, redraws, then `Flip.from` (0.45s, power2.inOut, `prune` so only tiles that moved animate; tiles new to the view fade in). That covers popup moves, drag and drop, bulk moves, Copies, make-room and postmaster pulls. Skipped with prefers-reduced-motion, in the table view, in a background tab (farming) or if GSAP didn't load. Checked: 1280 (9 tiles animate, none left offset, item lands in the vault), 390 (7 animate), reduced motion (none), no script errors.
+
 ## Rescan items (all done and live)
 
 5. Done — see table above.

@@ -3736,7 +3736,7 @@
       d.t === 2 ? "stat total " + statTotal(item) : "", NEW.has(item.id) ? "new" : "", community ? "community recommended roll" : "",
       wish ? (wish.full ? "matches your wish list" : "has " + wish.n + " of " + wish.total + " wish-list picks") : "", TAGS[item.id] ? "tagged " + TAGS[item.id] : "", USE[item.id] ? "for " + useText(item.id) : "", NOTES[item.id] ? "note: " + NOTES[item.id] : ""].filter(Boolean).join(", ");
     const tag = TAGS[item.id], use = USE[item.id];
-    return '<button type="button" class="item-tile ' + tierClass(d) + (mw ? " mw" : "") + (item.equipped ? " equipped" : "") + (tag ? " tag-" + tag : "") + '" data-id="' + item.id + '" draggable="' + !COARSE + '" aria-label="' + esc(label) + '">' +
+    return '<button type="button" class="item-tile ' + tierClass(d) + (mw ? " mw" : "") + (item.equipped ? " equipped" : "") + (tag ? " tag-" + tag : "") + '" data-id="' + item.id + '" data-flip-id="' + item.id + '" draggable="' + !COARSE + '" aria-label="' + esc(label) + '">' +
       '<img class="icon" src="' + esc(img(iconOf(item))) + '" alt="" loading="lazy" width="64" height="64">' +
       (d.w ? '<img class="wm" src="' + esc(img(d.w)) + '" alt="" loading="lazy" width="64" height="64">' : "") +
       (mw ? '<img class="ov" src="' + esc(img(MW_OVERLAY[d.r === 6 ? 6 : 5])) + '" alt="" loading="lazy" width="64" height="64">' : "") +
@@ -4006,6 +4006,24 @@
     return changed;
   }
 
+  // Re-renders with the moved tiles sliding from where they were to where
+  // they landed (GSAP Flip, assets/Flip.min.js, loaded deferred by
+  // locker.html). Tiles that didn't move are left alone (prune); a tile new
+  // to the view fades in. Skipped with reduced motion, in the table view,
+  // in a background tab, or if GSAP hasn't loaded.
+  const REDUCE_MOTION = matchMedia("(prefers-reduced-motion: reduce)");
+  function flipRender(draw){
+    const F = window.Flip, g = window.gsap, TILES = "#buckets .item-tile[data-flip-id]:not([hidden])";
+    if (!F || !g || REDUCE_MOTION.matches || tableState.on || document.hidden) return draw();
+    if (!flipRender.ready){ g.registerPlugin(F); flipRender.ready = true; }
+    const before = F.getState(TILES);
+    draw();
+    F.from(before, {
+      targets: TILES, duration: 0.45, ease: "power2.inOut", prune: true, zIndex: 5,
+      onEnter: els => g.fromTo(els, { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.3, delay: 0.15, clearProps: "opacity,transform" })
+    });
+  }
+
   // Runs an action with a visible status, then re-renders.
   function run(busy, done, fn, after, item){
     toast(busy + "…", "busy");
@@ -4019,11 +4037,11 @@
       }
     };
     return enqueue(attempt).then(() => {
-      computeSets(); render();
+      flipRender(() => { computeSets(); render(); });
       if (after) after(); // redraws the popup first, so the message isn't wiped
       toast((typeof done === "function" ? done() : done) + roomNote(), "ok");
     }, err => {
-      computeSets(); render(); // partial progress (e.g. reached the vault) still shows
+      flipRender(() => { computeSets(); render(); }); // partial progress (e.g. reached the vault) still shows
       if (after) after();
       toast(err.message || String(err), "error", err);
     }).finally(() => { document.body.classList.remove("locker-busy"); scheduleSync(); });
