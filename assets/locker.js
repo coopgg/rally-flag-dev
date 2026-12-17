@@ -3903,7 +3903,8 @@
   }
   const vaultRowHtml = g => '<div class="vault-class' + (g.label ? "" : " flat") + '">' + (g.label ? '<span class="vault-class-label">' + esc(g.label) + "</span>" : "") +
     '<div class="item-grid">' + g.list.map(tileHtml).join("") + "</div></div>";
-  const PHONE_ROW_PREVIEW = 10; // tiles per vault row before "Show all" (CSS clips at 10)
+  // Tiles per vault row before "Show all": two rows (phones: 4 across, so 8; CSS clips the same).
+  const rowPreview = () => CAROUSEL.matches ? 8 : 10;
   const SEARCH_EMPTY = '<p class="locker-empty" id="search-empty" hidden>Nothing matches this search.</p>';
 
   // Everyone (DIM desktop): per slot, a row of character cells lined up
@@ -3970,7 +3971,7 @@
       const vaultBody = (list, label) => {
         const rows = vaultRows(list, b.kind);
         // "Show all" only when a row actually has more than its preview shows.
-        const long = !filtering && rows.some(g => g.list.length > PHONE_ROW_PREVIEW), open = folds.vaults.has(b.hash);
+        const long = !filtering && rows.some(g => g.list.length > rowPreview()), open = folds.vaults.has(b.hash);
         return '<div class="owner-group vault' + (label ? " pair-vault" : "") + (long && !open ? " clipped" : "") + '" data-owner="vault">' +
           (label ? '<div class="group-label">Vault <span class="vis-count">' + list.length + "</span></div>" : "") +
           // One row per class (armor) or weapon type, highest Power first;

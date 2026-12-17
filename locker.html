@@ -372,7 +372,8 @@
   .bucket-toggle .chev{ width:8px; height:8px; border-right:2px solid var(--accent-text); border-bottom:2px solid var(--accent-text); transform:rotate(45deg) translate(-2px, -2px); transition:transform 0.15s ease; align-self:center; }
   .bucket.folded .bucket-toggle .chev{ transform:rotate(-45deg); }
   .bucket-toggle:hover{ color:var(--accent-text); }
-  .owner-group.clipped .item-tile:nth-child(n+11){ display:none; } /* PHONE_ROW_PREVIEW in locker.js */
+  .owner-group.clipped .item-tile:nth-child(n+11){ display:none; } /* rowPreview() in locker.js */
+  @media (max-width:640px){ .owner-group.clipped .item-tile:nth-child(n+9){ display:none; } }
   /* Searching (applySearch): vault previews open up, empty rows/slots hide */
   #buckets.searching .owner-group.clipped .item-tile:not([hidden]){ display:block; }
   #buckets.searching .vault-more{ display:none; }
@@ -1176,7 +1177,7 @@
   .side-row .slot-inv{ grid-template-columns:repeat(3, var(--tile)); }
   /* The character's inventory as a 3 x 3 grid beside the equipped item, as
      in game and DIM (owner), on every layout wider than a phone. */
-  @media (min-width:641px){ .char-slot .slot-inv{ grid-template-columns:repeat(3, var(--tile)); } }
+  .char-slot .slot-inv{ grid-template-columns:repeat(3, var(--tile)); }
   .side-row .vault-all{ margin-top:0; padding-top:0; padding-left:20px; border-top:0; border-left:1px dashed var(--panel-border); }
   /* Postmaster row (wide): each character's in its column, red when nearly full. */
   /* Small tiles (DIM's size), wide screens only: more of the vault per row. */
@@ -1339,7 +1340,9 @@
     .bucket h2{ font-size:15px; }
     .inv-group .mat-list{ padding:4px 12px; border-radius:12px; border:1px solid var(--edge); background:var(--panel); }
     /* 5 across: 32px page gutters, 17px for the equipped divider, 4 gaps */
-    .locker-root{ --tile-gap:6px; --bar:19px; --tile:clamp(56px, calc((100vw - 32px - 17px - 4 * 6px) / 5), 84px); }
+    .locker-root{ --tile-gap:6px; --bar:19px; --tile:clamp(56px, calc((100vw - 32px - 17px - 3 * 6px) / 4), 88px); }
+    /* Equipped + a 3 x 3 inventory (owner: like the game and DIM); the vault rows match, 4 across. */
+    .char-slot .slot-inv{ grid-template-columns:repeat(3, var(--tile)); }
     .char-slot{ gap:8px; }
     .slot-equipped{ padding-right:8px; }
     .tile-power{ font-size:13px; }
