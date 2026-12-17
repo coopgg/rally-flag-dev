@@ -182,7 +182,9 @@ deleted again; if a promotion range spans them, their add+delete cancels out.)
   owner shown; under 640px the cards are a scroll-snap carousel (the centred
   card is shown, `settleCards`), with DIM's Weapons / Armor / Inventory tabs
   along the bottom (Inventory = that character's postmaster + materials),
-  filters folded behind "Filters" (HANDOFF item 187). The Locker opens on the character played
+  filters folded behind "Filters" (HANDOFF item 187), the six view tabs
+  behind one switcher and the item popup's Equip / To vault / More pinned
+  to the bottom of the sheet (HANDOFF item 188). The Locker opens on the character played
   last (`ACTIVE_CHAR`, dateLastPlayed) and checks every minute while visible
   (`checkActive`, components=200 only) to follow a switch in game. "Character
   + vault" (`state.pair`, `#pair-toggle`): phone = each slot's vault under the

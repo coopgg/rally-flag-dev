@@ -240,6 +240,10 @@
       $("view-" + v).hidden = !on;
     }
     $("locker-search").parentElement.hidden = name !== "gear"; // search is for gear
+    // Phones: the switcher names the view shown and closes once one is picked.
+    const label = $("tab-" + name).cloneNode(true); label.querySelectorAll("span").forEach(s => s.remove());
+    $("view-switch-name").textContent = label.textContent.trim();
+    document.body.classList.remove("views-open"); $("view-switch").setAttribute("aria-expanded", "false");
     if (name === "loadouts" && DB) renderLoadouts();
     if (name === "builder" && DB) renderBuilder();
     if (name === "copies" && DB) renderCopies();
@@ -4147,6 +4151,7 @@
   function run(busy, done, fn, after, item){
     toast(busy + "…", "busy");
     document.body.classList.add("locker-busy");
+    if (item) document.querySelectorAll('#buckets .item-tile[data-id="' + item.id + '"]').forEach(x => x.classList.add("pending"));
     const attempt = async () => {
       ROOM_MADE = [];
       try { await fn(); }
@@ -4878,6 +4883,16 @@
       '<form class="act-row note-row" id="note-form"><label class="act-label" for="item-note">Note</label>' +
         '<input type="text" id="item-note" maxlength="120" value="' + esc(NOTES[item.id] || "") + '" placeholder="e.g. PvE roll, keep for Onslaught" autocomplete="off">' +
         '<button type="submit" class="act-btn">Save note</button></form></div>';
+    // Phones: the likely next step as one big button at the thumb (Equip on
+    // the character shown), then a move, then everything else behind More.
+    const cur = OWNERS.some(o => o.id === state.focus) ? state.focus : ACTIVE_CHAR || (OWNERS[0] || {}).id;
+    const curName = ownerLabel(cur);
+    const canEquip = cur && classOk(item, cur) && !(item.owner === cur && item.equipped);
+    const quickMove = item.owner === "vault" ? (cur ? ["move", cur, "To " + curName] : null) : ["move", "vault", "To vault"];
+    const quick = '<div class="quick-acts" role="group" aria-label="Actions">' +
+      (canEquip ? '<button type="button" class="act-btn qa qa-main" data-act="equip" data-to="' + cur + '">Equip on ' + esc(curName) + "</button>" : "") +
+      (quickMove ? '<button type="button" class="act-btn qa' + (canEquip ? "" : " qa-main") + '" data-act="' + quickMove[0] + '" data-to="' + quickMove[1] + '">' + esc(quickMove[2]) + "</button>" : "") +
+      '<button type="button" class="act-toggle" id="act-toggle" aria-expanded="false" aria-controls="dlg-actions">More<span aria-hidden="true"> ▾</span></button></div>';
     const orn = item.ornament && DB.items[item.ornament];
     const blocks = [
       notes ? '<div class="rf-notes">' + notes + "</div>" : "",
@@ -4905,14 +4920,17 @@
       // details panel (what a tapped perk or mod does, Clarity's text, its
       // swap list) above the actions, so nothing below it moves. Phones: one
       // column, perks first, the actions folded behind an Actions button.
-      '<button type="button" class="act-toggle" id="act-toggle" aria-expanded="false" aria-controls="dlg-actions">Equip, move, tag…<span aria-hidden="true"> ▾</span></button>' +
       '<div class="dlg-main"><div class="dlg-body">' + blocks.join("") + "</div>" +
         '<div class="dlg-side">' + (hasPlugs ? '<div class="plug-info" id="plug-info" aria-live="polite" tabindex="0" role="region" aria-label="Perk and mod details">Tap a perk or mod to see what it does' + (d.t === 3 ? ", or to switch to it" : "") + ".</div>" +
-          '<div class="plug-change" id="plug-change"></div>' : "") + actions + "</div></div>");
+          '<div class="plug-change" id="plug-change"></div>' : "") + actions + "</div></div>" + quick);
     const lore = $("item-lore");
     if (lore) lore.addEventListener("toggle", () => { if (lore.open) loreInto(lore.querySelector(".lore-text"), loreHashOf(item.hash)); });
     const actToggle = $("act-toggle");
-    actToggle.addEventListener("click", () => { const open = !dlg.classList.contains("acts-open"); dlg.classList.toggle("acts-open", open); actToggle.setAttribute("aria-expanded", String(open)); });
+    actToggle.addEventListener("click", () => {
+      const open = !dlg.classList.contains("acts-open");
+      dlg.classList.toggle("acts-open", open); actToggle.setAttribute("aria-expanded", String(open));
+      if (open) dlg.scrollTop = 0; // the full list opens at the top of the sheet
+    });
     dlg.querySelector(".dlg-close").addEventListener("click", () => dlg.close());
     // Switching perks and mods (DIM's popup): a perk you can switch to
     // gets "Use this perk"; a mod socket lists the mods you can put there.
@@ -4999,6 +5017,7 @@
     });
     dlg.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => {
       if (b.getAttribute("aria-disabled") === "true" || busyNotice()) return;
+      b.classList.add("working"); b.setAttribute("aria-busy", "true"); // answers the tap at once; Bungie takes a moment
       const to = b.dataset.to, where = ownerLabel(to), name = d.n;
       const reopen = () => { if (dlg.open && dlg.dataset.item === item.id) openItem(item.id); };
       if (b.dataset.act === "equip") run("Equipping " + name + " on your " + where, "Equipped " + name + " on your " + where + ".", () => equipOn(item, to), reopen, item);
@@ -5131,6 +5150,15 @@
     $("owner-grid").addEventListener("scroll", () => { clearTimeout(cardStill); cardStill = setTimeout(settleCards, "onscrollend" in window ? 700 : 150); }, { passive: true });
     $("owner-grid").addEventListener("scrollend", () => { clearTimeout(cardStill); settleCards(); });
     CAROUSEL.addEventListener("change", () => { if (ITEMS.length) render(); });
+    $("view-switch").addEventListener("click", () => {
+      const open = !document.body.classList.contains("views-open");
+      document.body.classList.toggle("views-open", open); $("view-switch").setAttribute("aria-expanded", String(open));
+      if (open) $("view-tabs").querySelector('[aria-selected="true"]').focus();
+    });
+    $("view-tabs").addEventListener("keydown", e => {
+      if (e.key !== "Escape" || !document.body.classList.contains("views-open")) return;
+      document.body.classList.remove("views-open"); $("view-switch").setAttribute("aria-expanded", "false"); $("view-switch").focus();
+    });
     $("phone-tabs").addEventListener("click", e => {
       const b = e.target.closest("[data-ptab]");
       if (!b) return;

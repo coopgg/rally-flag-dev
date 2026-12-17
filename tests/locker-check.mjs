@@ -615,6 +615,26 @@ await section("Phone layout", async () => {
   check("phone: the Filters button counts the filters that are on", /1/.test(await p.textContent("#search-help-btn .fb-n")) && /1 on/.test(await p.textContent("#search-help-btn")), await p.textContent("#search-help-btn"));
   await p.click('[data-value="exotic"]'); await p.click("#search-help-btn"); await p.waitForTimeout(300);
   check("phone: no filters on, no count", (await p.textContent("#search-help-btn .fb-n")) === "");
+  // Views: one switcher instead of six tabs (fewer choices on the first screen).
+  check("views: a phone shows one view switcher, the six tabs folded away", await p.isVisible("#view-switch") && await p.isHidden("#view-tabs") && /Gear/.test(await p.textContent("#view-switch")));
+  await p.click("#view-switch"); await p.waitForTimeout(200);
+  check("views: the switcher opens the views as a list, focus on the current one", await p.isVisible("#view-tabs") && await p.getAttribute("#view-switch", "aria-expanded") === "true" && await p.evaluate(() => document.activeElement.id) === "tab-gear");
+  await p.keyboard.press("Escape"); await p.waitForTimeout(200);
+  check("views: Escape folds the list and returns to the switcher", await p.isHidden("#view-tabs") && await p.evaluate(() => document.activeElement.id) === "view-switch");
+  await p.click("#view-switch"); await p.click("#tab-loadouts"); await p.waitForTimeout(400);
+  check("views: picking one shows it, names it and folds the list", await p.isVisible("#view-loadouts") && /Loadouts/.test(await p.textContent("#view-switch")) && await p.isHidden("#view-tabs"));
+  await p.click("#view-switch"); await p.click("#tab-gear"); await p.waitForTimeout(400);
+  // Item popup: Equip / move / More at the bottom of the sheet, one tap each.
+  await p.click("#buckets .item-tile[data-id]:not(.equipped)"); await p.waitForTimeout(500);
+  const qa = await p.evaluate(() => [...document.querySelectorAll("#item-dialog .quick-acts button")].map(b => ({ t: b.textContent, bottom: Math.round(innerHeight - b.getBoundingClientRect().bottom) })));
+  check("popup (phone): Equip, a move and More sit at the bottom of the sheet", qa.length === 3 && /^Equip on Titan$/.test(qa[0].t) && /^To vault$/.test(qa[1].t) && /More/.test(qa[2].t) && qa.every(b => b.bottom >= 0 && b.bottom < 40), JSON.stringify(qa));
+  check("popup (phone): the sheet passes axe", (await axe(p)).length === 0);
+  const qBefore = p.calls.length;
+  await p.click("#item-dialog .quick-acts .qa-main");
+  check("popup (phone): the tapped button answers at once while Bungie works", await p.evaluate(() => { const b = document.querySelector("#item-dialog .quick-acts .qa-main"); return !b || b.classList.contains("working") || document.getElementById("locker-toast").classList.contains("show"); }));
+  await idle(p);
+  check("popup (phone): Equip on Titan equips it with one tap", p.calls.slice(qBefore).some(c => c.ep === "EquipItem") && /Equipped .* on your Titan/.test(await toastText(p)), await toastText(p));
+  await p.keyboard.press("Escape"); await p.waitForTimeout(300);
   // Weapons / Armor / Inventory along the bottom, as DIM mobile.
   const kinds = () => p.evaluate(() => [...document.querySelectorAll("#buckets .bucket:not([hidden]) h2")].map(h => h.textContent));
   let k = await kinds();
@@ -2461,9 +2481,9 @@ await section("God Rolls", async () => {
   await prod.waitForTimeout(6000);
   check("god rolls (rallyflag.gg): the Locker line shows there too", await prod.evaluate(() => rallyFlagHasLocker()) === true && await prod.isVisible("#owned-auth-row") && !prod.errors.length, prod.errors.join("; "));
   await prod.context_.close();
-  // Phone: the six Locker tabs fit on one line; the page's Type row swipes instead of wrapping.
+  // Phone: the Locker's views sit behind one switcher that names this one; the page's Type row swipes instead of wrapping.
   const P = await open({ width: 360, touch: true, hash: "#godrolls" });
-  check("god rolls (phone): the Locker's six tabs fit on one line", await P.evaluate(() => { const t = document.querySelector(".view-tabs"); return t.scrollWidth <= t.clientWidth && [...t.children].every(c => c.getBoundingClientRect().height < 50); }));
+  check("god rolls (phone): the Locker's switcher shows God Rolls, the six tabs folded away", /God Rolls/.test(await P.textContent("#view-switch")) && await P.isHidden("#view-tabs"));
   await P.goto(BASE + "god-rolls.html"); await P.waitForSelector("#type-chips .chip", { timeout: 60000 }); await P.waitForTimeout(2500);
   check("god rolls (phone): Type is one swipeable row and the weapons start within two screens", await P.evaluate(() => { const c = document.getElementById("type-chips"); return c.scrollWidth > c.clientWidth && c.getBoundingClientRect().height < 50 && document.getElementById("weapon-grid").getBoundingClientRect().top < 1000 && document.documentElement.scrollWidth <= innerWidth; }));
   await P.context_.close();

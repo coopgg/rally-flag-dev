@@ -186,17 +186,18 @@
   .view-tab span{ font-family:var(--font-sans); font-weight:500; font-size:13px; letter-spacing:0; color:var(--text-dim); margin-left:4px; }
   .view-tab{ white-space:nowrap; }
   .view-tab .tab-long{ font:inherit; }
-  /* Six tabs: on a phone the row scrolls sideways on its own (the page never does). */
+  /* Phones: one switcher ("Gear ▾") instead of six tabs; it opens them as a list. */
+  .view-switch{ display:none; }
   @media (max-width:640px){
-    .view-tabs{ gap:0; overflow-x:auto; scrollbar-width:none; }
-    .view-tabs::-webkit-scrollbar{ display:none; }
-    .view-tab{ font-size:13.5px; letter-spacing:0.02em; padding:10px 6px; }
-    .view-tab span{ font-size:12px; margin-left:3px; }
-  }
-  /* Narrow phones: "Sets" and "Rolls", so all six tabs fit on one line. */
-  @media (max-width:420px){
-    .view-tab .tab-long{ display:none; }
-    .view-tab{ padding:10px 4px; letter-spacing:0; font-size:13px; }
+    .view-switch{ display:inline-flex; align-items:center; gap:8px; margin-top:8px; min-height:40px; padding:6px 2px; border:0; background:none; cursor:pointer;
+      font-family:'Oswald', sans-serif; font-weight:600; font-size:17px; letter-spacing:0.06em; text-transform:uppercase; color:var(--accent-text); }
+    .view-switch #view-switch-name span{ font-family:var(--font-sans); font-weight:500; font-size:13px; letter-spacing:0; color:var(--text-dim); margin-left:4px; }
+    .vs-chev{ width:8px; height:8px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg) translate(-2px, -2px); transition:transform 0.15s ease; }
+    .view-switch[aria-expanded="true"] .vs-chev{ transform:rotate(-135deg) translate(-2px, -2px); }
+    body:not(.views-open) .view-tabs{ display:none; }
+    .view-tabs{ flex-direction:column; gap:0; margin-top:4px; padding:4px; border:1px solid var(--edge); border-radius:12px; background:var(--panel); }
+    .view-tab{ display:block; min-height:44px; padding:11px 12px; text-align:left; border-bottom:0; border-radius:8px; margin:0; }
+    .view-tab[aria-selected="true"]{ background:var(--accent-dim); }
   }
   /* Copies: a weapon's copies split by the perks you want. */
   .cp-list{ list-style:none; margin:16px 0 0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap:8px 12px; }
@@ -452,7 +453,7 @@
   .mod-choice img{ width:32px; height:32px; flex:none; background:#1d2333; }
   .mod-sq[aria-pressed="true"]{ outline:2px solid var(--accent-text); outline-offset:2px; }
   /* Item popup layout. Phones: one scrolling column, perks first, then the
-     details panel; the actions open from the Equip, move, tag… button.
+     details panel; Equip / move / More sit at the bottom (.quick-acts).
      Wide screens (below): item left, details panel + actions right. */
   .act-toggle{ display:block; width:calc(100% - 32px); margin:10px 16px 0; padding:9px 12px; border-radius:8px; border:1px solid var(--panel-border); background:var(--panel); color:var(--text); font:inherit; font-size:14px; font-weight:600; text-align:left; cursor:pointer; }
   .dlg-main{ display:flex; flex-direction:column; flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
@@ -484,9 +485,21 @@
   html, body{ overflow-x:clip; }
   /* While a popup is open the page behind it doesn't scroll. */
   html.dlg-lock, html.dlg-lock body{ overflow:hidden; }
+  /* Phones: Equip / move / More pinned to the bottom of the sheet, at the thumb. */
+  .quick-acts{ position:sticky; bottom:0; z-index:3; display:flex; gap:8px; padding:10px 16px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid var(--panel-border); background:var(--panel); }
+  .quick-acts .act-btn{ flex:1 1 0; justify-content:center; min-height:46px; padding:6px 10px; border-radius:10px; font-size:15px; font-weight:600; }
+  .quick-acts .qa-main{ border-color:var(--accent-fill); background:var(--accent-fill); color:var(--on-accent); }
+  .quick-acts .act-toggle{ flex:none; width:auto; margin:0; min-height:46px; padding:6px 14px; border-radius:10px; text-align:center; }
+  dialog.item-dialog[data-view="item"] .locker-toast{ bottom:calc(84px + env(safe-area-inset-bottom)); }
+  .act-btn.working::after{ content:""; width:13px; height:13px; flex:none; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; animation:rf-spin 0.7s linear infinite; }
+  @keyframes rf-spin{ to{ transform:rotate(360deg); } }
+  .item-tile.pending{ animation:tile-pend 0.7s ease-in-out infinite alternate; }
+  @keyframes tile-pend{ to{ opacity:0.45; } }
+  @media (prefers-reduced-motion:reduce){ .act-btn.working::after{ animation:none; } .item-tile.pending{ animation:none; opacity:0.6; } }
   @media (min-width:900px){
     dialog.item-dialog[data-view="item"]{ width:min(980px, calc(100vw - 48px)); }
-    .act-toggle{ display:none; }
+    .act-toggle, .quick-acts{ display:none; }
+    dialog.item-dialog[data-view="item"] .locker-toast{ bottom:20px; }
     .dlg-main{ display:grid; grid-template-columns:minmax(0, 1fr) 400px; grid-template-rows:minmax(0, 1fr); overflow:hidden; }
     .dlg-main > .dlg-body{ overflow-y:auto; min-height:0; }
     .dlg-side{ display:flex; flex-direction:column; gap:12px; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:12px 14px 16px; border-left:1px solid var(--panel-border); background:var(--panel); }
@@ -1132,7 +1145,6 @@
        search box. The postmaster is in each character's inventory. */
     .hero-compact{ position:absolute; width:1px; height:1px; margin:0; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
     .locker-head{ margin-top:6px; padding:8px 0; }
-    .view-tabs{ margin-top:8px; }
     body:not(.controls-open) .locker-controls{ margin-top:0; gap:0; }
     body:not(.controls-open) .locker-controls > .chip-line, body:not(.controls-open) .locker-controls > .chip-meta, body:not(.controls-open) .bulk-row{ display:none; }
     .locker-controls{ margin-top:14px; }
@@ -1221,7 +1233,8 @@
     <!-- Outside the pinned header: its clip-path would cut the list off. -->
     <ul class="search-suggest" id="search-suggest" role="listbox" aria-label="Filter suggestions" hidden></ul>
 
-    <div class="view-tabs" role="tablist" aria-label="Locker views">
+    <button type="button" class="view-switch" id="view-switch" aria-expanded="false" aria-controls="view-tabs"><span class="sr-only">Locker view: </span><span id="view-switch-name">Gear</span><span class="vs-chev" aria-hidden="true"></span></button>
+    <div class="view-tabs" id="view-tabs" role="tablist" aria-label="Locker views">
       <button class="view-tab" type="button" role="tab" id="tab-gear" aria-controls="view-gear" aria-selected="true">Gear</button>
       <button class="view-tab" type="button" role="tab" id="tab-loadouts" aria-controls="view-loadouts" aria-selected="false" tabindex="-1">Loadouts <span id="lo-count"></span></button>
       <button class="view-tab" type="button" role="tab" id="tab-builder" aria-controls="view-builder" aria-selected="false" tabindex="-1">Builder</button>
