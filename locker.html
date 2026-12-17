@@ -132,6 +132,7 @@
   .search-box input{ flex:1; min-width:0; }
   .search-help-btn{ flex:none; padding:0 14px; border-radius:10px; border:1px solid var(--panel-border); background:var(--panel); color:var(--text); font:inherit; font-size:14px; cursor:pointer; }
   .search-help-btn:hover, .search-help-btn[aria-expanded="true"]{ border-color:var(--accent-text); }
+  .phone-only, .search-help-btn .fb-n{ display:none; }
   .search-suggest{ position:fixed; z-index:30; margin:0; padding:4px; list-style:none; background:var(--bg); border:1px solid var(--panel-border); border-radius:10px; box-shadow:0 10px 28px rgba(0,0,0,0.35); }
   .search-suggest[hidden]{ display:none; }
   .search-suggest li{ padding:8px 10px; border-radius:6px; font-size:14px; cursor:pointer; color:var(--text); }
@@ -1115,6 +1116,21 @@
     .locker-root{ padding:0 16px 80px; }
     .hero-compact{ padding:0 16px; margin-top:10px; }
     .hero-compact h1.title{ font-size:22px; }
+    /* Phones: the gear comes first, as in DIM. The heading stays for screen
+       readers; filters, sort and the actions fold behind "Filters" by the
+       search box; the postmaster bar is one line unless a character's is
+       nearly full. */
+    .hero-compact{ position:absolute; width:1px; height:1px; margin:0; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+    .locker-head{ margin-top:6px; padding:8px 0; }
+    .view-tabs{ margin-top:8px; }
+    body:not(.controls-open) .locker-controls{ margin-top:0; gap:0; }
+    body:not(.controls-open) .locker-controls > .chip-line, body:not(.controls-open) .locker-controls > .chip-meta, body:not(.controls-open) .bulk-row{ display:none; }
+    .locker-controls{ margin-top:14px; }
+    .phone-only{ display:inline-flex; }
+    .search-help-btn .fb-n{ display:inline-grid; place-items:center; min-width:20px; height:20px; margin-left:6px; padding:0 5px; border-radius:999px; background:var(--accent-fill); color:var(--on-accent); font-size:12px; font-weight:700; }
+    .search-help-btn .fb-n:empty{ display:none; }
+    .postmaster.folded .pm-chip:not(.nearly-full){ display:none; }
+    #buckets{ margin-top:12px; }
     /* Filter chips: one swipeable line instead of three rows. */
     .chip-row{ flex:1 0 100%; flex-wrap:nowrap; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; padding-bottom:2px; }
     .chip-row::-webkit-scrollbar{ display:none; }
@@ -1192,7 +1208,7 @@
       <div class="farm-row" id="community-row" role="group" aria-label="Community rolls"></div>
       <div class="farm-row" id="clarity-row" role="group" aria-label="Perk insights"></div>
     </div>
-    <div class="locker-controls">
+    <div class="locker-controls" id="locker-controls">
       <div id="search-help-slot"></div>
       <p class="search-hint" id="search-hint" role="status" hidden></p>
       <div class="chip-line">
@@ -1232,7 +1248,7 @@
           </select></label>
           <button type="button" class="chip" id="table-toggle" aria-pressed="false">Table</button>
           <button type="button" class="chip" id="pair-toggle" aria-pressed="false">Character + vault</button>
-          <span class="chip-actions"><button type="button" class="fold-all" id="new-clear" hidden></button><button type="button" class="fold-all" id="materials-btn">Materials</button><button type="button" class="fold-all" id="tools-btn" aria-expanded="false" aria-controls="tools-panel">Tools</button><button type="button" class="fold-all" id="locker-refresh">Refresh</button><button type="button" class="fold-all" id="fold-all">Collapse all</button></span>
+          <span class="chip-actions"><button type="button" class="fold-all phone-only" id="search-help-chip" aria-expanded="false" aria-controls="search-help">Search help</button><button type="button" class="fold-all" id="new-clear" hidden></button><button type="button" class="fold-all" id="materials-btn">Materials</button><button type="button" class="fold-all" id="tools-btn" aria-expanded="false" aria-controls="tools-panel">Tools</button><button type="button" class="fold-all" id="locker-refresh">Refresh</button><button type="button" class="fold-all" id="fold-all">Collapse all</button></span>
       </div>
     </div>
 

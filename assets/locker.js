@@ -3797,7 +3797,12 @@
   // one owner at a time, like DIM on a phone.
   const WIDE = window.matchMedia("(min-width: 1100px)");
   const isWide = () => WIDE.matches;
-  function renderItems(){ tableState.on ? renderTable() : isWide() ? renderAll() : renderOne(); }
+  function renderItems(){ tableState.on ? renderTable() : isWide() ? renderAll() : renderOne(); filterBadge(); }
+  // How many filters are on, shown on the phone's "Filters" button while they're folded away.
+  function filterBadge(){
+    const n = (state.type ? 1 : 0) + state.flags.size + (state.tag ? 1 : 0) + (state.pair ? 1 : 0), b = $("search-help-btn");
+    b.innerHTML = 'Filters<span class="fb-n">' + (n ? '<span class="sr-only"> (</span>' + n + '<span class="sr-only"> on)</span>' : "") + "</span>";
+  }
   // The vault in labelled rows, as DIM does, each keeping the list's order
   // (highest Power first). Armor: one row per class, any class first, then
   // your characters' classes, then any other class you hold (once each).
@@ -5146,12 +5151,28 @@
     list.addEventListener("mousedown", e => e.preventDefault()); // keep focus in the box
     list.addEventListener("click", e => { const o = e.target.closest("[data-k]"); if (o) pickSugg(+o.dataset.k); });
     $("search-help-slot").innerHTML = searchHelpHtml();
-    const helpBtn = $("search-help-btn");
-    helpBtn.addEventListener("click", () => {
+    const helpBtn = $("search-help-btn"), helpChip = $("search-help-chip");
+    const toggleHelp = btn => {
       const open = $("search-help").hidden;
-      $("search-help").hidden = !open; helpBtn.setAttribute("aria-expanded", String(open));
+      $("search-help").hidden = !open; btn.setAttribute("aria-expanded", String(open));
       if (open && !$("view-gear").hidden) $("search-help").scrollIntoView({ block: "nearest" });
+    };
+    // Phones: "Filters" opens the folded filters, sort and actions (the
+    // search help is a button inside them); wider screens: the search help.
+    const phoneControls = () => CAROUSEL.matches;
+    const setHelpBtn = () => {
+      helpBtn.setAttribute("aria-controls", phoneControls() ? "locker-controls" : "search-help");
+      helpBtn.setAttribute("aria-expanded", String(phoneControls() ? document.body.classList.contains("controls-open") : !$("search-help").hidden));
+    };
+    helpBtn.addEventListener("click", () => {
+      if (!phoneControls()) return toggleHelp(helpBtn);
+      document.body.classList.toggle("controls-open");
+      if (document.body.classList.contains("controls-open") && $("view-gear").hidden) showView("gear");
+      setHelpBtn();
     });
+    helpChip.addEventListener("click", () => toggleHelp(helpChip));
+    CAROUSEL.addEventListener("change", setHelpBtn);
+    setHelpBtn();
     $("search-help").addEventListener("click", e => {
       const b = e.target.closest("[data-search]");
       if (!b) return;
