@@ -76,9 +76,8 @@
     .block{ padding:22px 18px; }
   }
   .block-label{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.14em;
-    color:var(--accent-text); text-transform:uppercase; margin-bottom:14px;
-  }
+    font-family:var(--font-sans); font-size:13px;
+    color:var(--accent-text); margin-bottom:14px; font-weight:600; }
   .block-empty{ font-size:14px; color:var(--text-dimmer); font-style:italic; }
   .block p{ font-size:16px; max-width:62ch; color:var(--text-dim); line-height:1.6; }
 
@@ -92,9 +91,8 @@
   .encounter-title{ font-family:'Oswald', sans-serif; font-weight:600; font-size:21px; line-height:1.2; color:var(--text); margin:0; }
   .encounter-field{ margin-bottom:10px; font-size:16px; max-width:62ch; color:var(--text-dim); line-height:1.55; }
   .encounter-field-label{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.08em;
-    color:var(--accent-text); text-transform:uppercase; margin-right:6px;
-  }
+    font-family:var(--font-sans); font-size:13px;
+    color:var(--accent-text); margin-right:6px; font-weight:600; }
   .encounter-steps{ margin:8px 0 12px; padding-left:20px; }
   .encounter-steps li{ font-size:16px; max-width:62ch; color:var(--text-dim); line-height:1.55; margin-bottom:6px; }
   .encounter-wipe{
@@ -103,9 +101,8 @@
     font-size:15px; color:var(--text-dim); line-height:1.55;
   }
   .encounter-wipe-label{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.08em;
-    color:var(--accent-bright); text-transform:uppercase; display:block; margin-bottom:4px;
-  }
+    font-family:var(--font-sans); font-size:13px;
+    color:var(--accent-bright); display:block; margin-bottom:4px; font-weight:600; }
 
   .encounter-row{ display:flex; gap:14px; }
   .encounter-num{
@@ -185,7 +182,7 @@
 <strong>Roles</strong> No fixed roles. Split attention between managing adds and focusing the Knights together.
 <ol><li>Chip away at all three Knights' health around the same time rather than killing them one at a time.</li><li>Destroy the protective crystal that spawns near a badly-hurt Knight to strip its shield back off. This also spawns a wave of Taken to deal with.</li><li>Finish off the Knights in close succession so their buffs stack together instead of running out individually.</li><li>With the buff active, unload on Dul Incaru, but return to the central point to cleanse the buff before its timer expires.</li><li>Keep clearing the enemy waves that spawn on the side ledges throughout, since they can overwhelm the team if ignored.</li><li>Repeat the whole Knight-buff-damage cycle until she's dead.</li></ol>
 <strong>What wipes you</strong> Letting the damage buff's timer run out kills whoever's holding it, so always know where the cleansing point is before you commit to a big damage push.</div>
-Armor Sets From This Dungeon
+Armor sets from this dungeon
 <a href="armor-set-bonuses.html?highlight=techeuns-regalia">Techeun's Regalia</a></section> <p>Stuck on an encounter, or think something here is wrong? <a href="https://discord.gg/9rp2QAfNZs">Ask us in the Rally Flag Discord</a> .</p>
 </noscript>
 </main>
@@ -290,7 +287,7 @@ Armor Sets From This Dungeon
     '<h2 class="block-label encounters-head">Encounters</h2>' +
     encountersHtml +
     '<div class="block panel-card">' +
-      '<div class="block-label">Armor Sets From This Dungeon</div>' +
+      '<div class="block-label">Armor sets from this dungeon</div>' +
       '<div class="set-links">' + setLinksHtml + '</div>' +
     '</div>';
 })();

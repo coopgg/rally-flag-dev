@@ -320,6 +320,8 @@ Another page that uses it: load the same self-hosted files (CSP is
 the same video) was not added: React only, and its MCP needs Pro.
 Sources and hashes are in `skills-lock.json` (`npx skills update`).
 
-The taste inspector's house rules (no monospace labels, no eyebrows, no
-hairlines, etc.) conflict with Rally Flag's deliberate HUD-style look; treat
-those findings as a design decision for the owner, not bugs.
+The taste inspector's house rules (no eyebrows, no hairlines, etc.) conflict
+with Rally Flag's deliberate HUD-style look; treat those findings as a design
+decision for the owner, not bugs. The exception is monospace labels: the owner
+called spaced mono caps an AI tell (HANDOFF item 197), so labels use the body
+font in sentence case and monospace stays for numbers, timers and codes.

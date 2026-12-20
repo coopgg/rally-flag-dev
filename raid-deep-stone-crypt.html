@@ -76,21 +76,19 @@
     .block{ padding:22px 18px; }
   }
   .block-label{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.14em;
-    color:var(--accent-text); text-transform:uppercase; margin-bottom:14px;
-  }
+    font-family:var(--font-sans); font-size:13px;
+    color:var(--accent-text); margin-bottom:14px; font-weight:600; }
   .block-empty{ font-size:14px; color:var(--text-dimmer); font-style:italic; }
-  .raid-difficulty{ font-size:12px; font-family:'JetBrains Mono', monospace; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-dim); margin-top:-4px; margin-bottom:4px; }
+  .raid-difficulty{ font-size:13px; font-family:var(--font-sans); color:var(--text-dim); margin-top:-4px; margin-bottom:4px; font-weight:600; }
   .block p{ font-size:16px; max-width:62ch; color:var(--text-dim); line-height:1.6; }
 
   .block-label-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
   .block-label-row .block-label{ margin-bottom:0; }
   .difficulty-toggle{ display:flex; gap:6px; }
   .difficulty-toggle-btn{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.06em; text-transform:uppercase;
+    font-family:var(--font-sans); font-size:13px;
     color:var(--text-dim); background:none; border:1px solid var(--panel-border); cursor:pointer;
-    padding:6px 14px; border-radius:999px; transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
-  }
+    padding:6px 14px; border-radius:999px; transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease; font-weight:600; }
   .difficulty-toggle-btn:hover{ color:var(--accent-bright); border-color:var(--accent); }
   .difficulty-toggle-btn.active{ color:var(--accent-bright); border-color:var(--accent); background:var(--accent-dim); }
 
@@ -104,9 +102,8 @@
   .encounter-title{ font-family:'Oswald', sans-serif; font-weight:600; font-size:21px; line-height:1.2; color:var(--text); margin:0; }
   .encounter-field{ margin-bottom:10px; font-size:16px; max-width:62ch; color:var(--text-dim); line-height:1.55; }
   .encounter-field-label{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.08em;
-    color:var(--accent-text); text-transform:uppercase; margin-right:6px;
-  }
+    font-family:var(--font-sans); font-size:13px;
+    color:var(--accent-text); margin-right:6px; font-weight:600; }
   .encounter-steps{ margin:8px 0 12px; padding-left:20px; }
   .encounter-steps li{ font-size:16px; max-width:62ch; color:var(--text-dim); line-height:1.55; margin-bottom:6px; }
   .encounter-wipe{
@@ -115,9 +112,8 @@
     font-size:15px; color:var(--text-dim); line-height:1.55;
   }
   .encounter-wipe-label{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.08em;
-    color:var(--accent-bright); text-transform:uppercase; display:block; margin-bottom:4px;
-  }
+    font-family:var(--font-sans); font-size:13px;
+    color:var(--accent-bright); display:block; margin-bottom:4px; font-weight:600; }
   .encounter-master, .raid-master-note{
     margin-top:12px; padding:12px 14px;
     background:var(--panel); border-left:3px solid var(--text-dimmer);
@@ -126,9 +122,8 @@
   .raid-lowman-note{ border-left-color:var(--accent); }
   .raid-lowman-note a{ color:var(--accent-text); }
   .encounter-master-label, .raid-master-note-label{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.08em;
-    color:var(--text); text-transform:uppercase; display:block; margin-bottom:4px;
-  }
+    font-family:var(--font-sans); font-size:13px;
+    color:var(--text); display:block; margin-bottom:4px; font-weight:600; }
   em.term-buff{ font-style:italic; color:#7fd8a8; }
   em.term-debuff{ font-style:italic; color:#e88a95; }
   [data-mode="light"] em.term-buff{ color:#166b42; }
@@ -140,11 +135,10 @@
   .encounter-advanced{ margin-top:12px; }
   .encounter-advanced-toggle{
     display:inline-flex; align-items:center; gap:6px; cursor:pointer; user-select:none;
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.06em;
+    font-family:var(--font-sans); font-size:13px;
     color:var(--text-dim); background:none; border:1px dashed var(--panel-border);
-    padding:6px 12px; border-radius:999px; text-transform:uppercase;
-    transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
-  }
+    padding:6px 12px; border-radius:999px;
+    transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease; font-weight:600; }
   .encounter-advanced-toggle:hover{ color:var(--accent-bright); border-color:var(--accent); }
   .encounter-advanced-toggle .caret{ display:inline-block; transition: transform 0.18s ease; }
   .encounter-advanced.open .encounter-advanced-toggle .caret{ transform:rotate(90deg); }
@@ -159,9 +153,8 @@
   .encounter-map-credit a{ color:var(--text-dim); }
   .encounter-map-credit a:hover{ color:var(--accent-bright); }
   .encounter-map-label{
-    margin-top:6px; font-size:12px; font-family:'JetBrains Mono', monospace;
-    color:var(--accent-text); text-transform:uppercase; letter-spacing:0.06em;
-  }
+    margin-top:6px; font-size:13px; font-family:var(--font-sans);
+    color:var(--accent-text); font-weight:600; }
 
   .puzzle-helper-link{
     display:flex; align-items:center; justify-content:space-between; gap:12px;
@@ -270,7 +263,7 @@
 <strong>Roles</strong> Three pairs, one per zone; one Scanner calls out active buckets, one Operator frees trapped players, one Suppressor stuns Taniks.
 <ol><li>Split into three pairs and send one to each of the three zones around the arena.</li><li>Defeat enemies to claim the Scanner, Operator, and Suppressor buffs.</li><li>The Scanner calls out which two Nuclear Core buckets are currently active.</li><li>Everyone focuses Taniks' wings to knock loose Nuclear Cores, then two players carry them toward the correct buckets.</li><li>Swap a Nuclear Core to a fresh carrier before the radiation debuff maxes out on whoever's holding it.</li><li>The Suppressor moves under three drones in sequence, stunning Taniks each time so the cores can actually be deposited.</li><li>The Operator frees any core carrier who gets trapped in a barrier during this process. The third time the Suppressor stuns Taniks, a buff gets disabled at random. Swap it to a new player using the terminal.</li><li>Repeat until four cores are deposited, at which point Taniks moves to the center for a damage phase: jump past the outer ring but stay inside the inner one to deal damage.</li><li>Repeat the whole core-and-damage cycle until his final health chunk, when he starts teleporting around the arena, then chase him down and finish the fight.</li></ol>
 <strong>What wipes you</strong> This fight punishes indecision: letting radiation max out on a core carrier kills them, and running out of time in the final teleporting phase is a hard wipe with no second chances, so keep pushing damage even when things feel chaotic.</div></div>
-Armor Sets From This Raid
+Armor sets from this raid
 <a href="armor-set-bonuses.html?highlight=legacys-oath">Legacy's Oath</a></section> <p>Stuck on an encounter, or think something here is wrong? <a href="https://discord.gg/9rp2QAfNZs">Ask us in the Rally Flag Discord</a> .</p>
 </noscript>
 </main>
@@ -437,7 +430,7 @@ Armor Sets From This Raid
     : '';
 
   const raidMasterNoteHtml = (raid.difficulties && raid.difficulties.includes("Master"))
-    ? '<div class="raid-master-note"><span class="raid-master-note-label">Master Difficulty</span>' +
+    ? '<div class="raid-master-note"><span class="raid-master-note-label">Master difficulty</span>' +
         "Master raises enemies well above the raid's Normal Power level (expect a Power deficit unless you're specifically geared for it), and every hit lands harder across the board. Several encounters also add Champions (Barrier, Overload, or Unstoppable) that don't appear on Normal; check the callout under an affected encounter below for which ones and where." +
       '</div>'
     : '';
@@ -464,7 +457,7 @@ Armor Sets From This Raid
     '<div id="encounters-body">' + buildEncountersHtml(currentEncounters()) + '</div>' +
     puzzleHelperHtml +
     '<div class="block panel-card">' +
-      '<div class="block-label">Armor Sets From This Raid</div>' +
+      '<div class="block-label">Armor sets from this raid</div>' +
       '<div class="set-links">' + setLinksHtml + '</div>' +
     '</div>';
 

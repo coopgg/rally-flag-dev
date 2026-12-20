@@ -67,16 +67,14 @@
   .mixer{ max-width:1180px; margin:40px auto 0; padding:0 24px; }
   .mixer-card{ padding:26px 26px 22px; }
   .mixer-label{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.12em;
-    color:var(--accent-text); text-transform:uppercase; margin-bottom:6px;
-  }
+    font-family:var(--font-sans); font-size:13px;
+    color:var(--accent-text); margin-bottom:6px; font-weight:600; }
   .mixer-sub{ font-size:13px; color:var(--text-dim); margin-bottom:18px; line-height:1.5; }
   .mixer-slots{ display:flex; flex-wrap:wrap; gap:16px; margin-bottom:18px; }
   .mixer-slot{ flex:1 1 260px; min-width:240px; }
   .mixer-slot-label{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.08em;
-    display:block; color:var(--text-dimmer); text-transform:uppercase; margin-bottom:8px;
-  }
+    font-family:var(--font-sans); font-size:13px;
+    display:block; color:var(--text-dimmer); margin-bottom:8px; font-weight:600; }
   .mixer-select{
     width:100%; background:var(--panel); border:1px solid var(--panel-border);
     color:var(--text); font-family:var(--font-sans); font-size:13.5px;
@@ -107,9 +105,8 @@
     margin-top:14px; padding-top:14px; border-top:1px solid var(--panel-border);
   }
   .mixer-keywords-label{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.08em;
-    color:var(--accent-text); text-transform:uppercase; margin-bottom:8px;
-  }
+    font-family:var(--font-sans); font-size:13px;
+    color:var(--accent-text); margin-bottom:8px; font-weight:600; }
   .mixer-keyword-row{ font-size:12.5px; color:var(--text-dim); line-height:1.5; margin-bottom:6px; }
   .mixer-keyword-row:last-child{ margin-bottom:0; }
   .mixer-keyword-arrow{ color:var(--accent-bright); }
@@ -124,9 +121,8 @@
   .mixer-suggestions-card[open] .mixer-suggestions-summary{ margin-bottom:4px; }
   .mixer-suggestions-card[open] .mixer-category-chevron{ transform:rotate(90deg); }
   .mixer-suggestions-label{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.12em;
-    color:var(--accent-text); text-transform:uppercase;
-  }
+    font-family:var(--font-sans); font-size:13px;
+    color:var(--accent-text); font-weight:600; }
   .mixer-category-chevron{ font-size:12px; color:var(--accent-text); transition:transform 0.15s ease; }
   .mixer-suggestions-sub{ font-size:12px; color:var(--text-dimmer); margin:10px 0 16px; line-height:1.5; }
 
@@ -135,10 +131,9 @@
   .mixer-suggestion-group-label{
     display:flex; align-items:center; justify-content:space-between; gap:8px;
     cursor:pointer; list-style:none; user-select:none;
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.06em;
-    color:var(--text-dimmer); text-transform:uppercase;
-    padding:8px 2px;
-  }
+    font-family:var(--font-sans); font-size:13px;
+    color:var(--text-dimmer);
+    padding:8px 2px; font-weight:600; }
   .mixer-suggestion-group-label::-webkit-details-marker{ display:none; }
   .mixer-suggestion-group[open] > .mixer-suggestion-group-label{ color:var(--accent-text); }
   .mixer-suggestion-group[open] > .mixer-suggestion-group-label .mixer-category-chevron{ transform:rotate(90deg); }
@@ -187,9 +182,8 @@
   }
   .filter-row:last-child{ border-bottom:1px solid var(--panel-border); }
   .filter-label{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.1em;
-    color:var(--text-dimmer); text-transform:uppercase; min-width:78px;
-  }
+    font-family:var(--font-sans); font-size:13px;
+    color:var(--text-dimmer); min-width:78px; font-weight:600; }
   .chip-group{ display:flex; flex-wrap:wrap; gap:8px; }
   .chip{
     font-family:var(--font-sans); font-size:12.5px; font-weight:500;
@@ -273,7 +267,7 @@
   .how-row .pairs-label{ display:block; margin-bottom:4px; }
   .how-text{ font-size:14px; line-height:1.5; color:var(--text-dim); }
   .how-link{ color:var(--accent-text); white-space:nowrap; }
-  .pairs-label{ font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--text-dimmer); text-transform:uppercase; letter-spacing:0.08em; margin-right:4px; }
+  .pairs-label{ font-family:var(--font-sans); font-size:13px; color:var(--text-dimmer); margin-right:4px; font-weight:600; }
   .pair-tag{
     font-size:12px; font-family:'JetBrains Mono', monospace; color:var(--accent-bright);
     background:var(--accent-dim); border:1px solid var(--panel-border);
@@ -339,7 +333,7 @@
 
 <div class="mixer">
   <div class="mixer-card panel-card">
-    <div class="mixer-label">Mix & Match</div>
+    <div class="mixer-label">Mix & match</div>
     <div class="mixer-sub">Pick two 2-piece bonuses from different sets (4 of your 5 armor slots) to see them side by side, plus any keyword overlap between them.</div>
     <div class="mixer-slots">
       <div class="mixer-slot">
@@ -357,7 +351,7 @@
 
   <details class="mixer-suggestions-card panel-card">
     <summary class="mixer-suggestions-summary">
-      <span class="mixer-suggestions-label">Suggested Combos</span>
+      <span class="mixer-suggestions-label">Suggested combos</span>
       <span class="mixer-category-chevron">&#9656;</span>
     </summary>
     <div class="mixer-suggestions-sub">Every 2-piece pairing our own keyword tags flag, grouped by what they share. Tap one to load it into the picker above.</div>
@@ -404,33 +398,33 @@
 <noscript id="prerendered">
 <!-- A static copy of this page's content for readers and crawlers without JavaScript. GENERATED by tools/prerender.js; don't edit. -->
 <h1>Armor Set Bonuses</h1> <p>Every 2-piece and 4-piece armor set perk in one place. Filter by source, subclass, weapon pairing, or artifact synergy, or search for a build piece by name.</p>
-Mix &amp; Match
+Mix &amp; match
 Pick two 2-piece bonuses from different sets (4 of your 5 armor slots) to see them side by side, plus any keyword overlap between them.
 <div id="mixer-results">Pick a 2-piece bonus above to see it.</div>
-<strong>Suggested Combos</strong>
+<strong>Suggested combos</strong>
 ▸
 Every 2-piece pairing our own keyword tags flag, grouped by what they share. Tap one to load it into the picker above.
-<div id="mixer-suggestions"><strong>Damage Resistance (36)
+<div id="mixer-suggestions"><strong>Damage resistance (36)
 ▸</strong>
 <strong>Healing (21)
 ▸</strong>
-<strong>Ammo Pickups (9)
+<strong>Ammo pickups (9)
 ▸</strong>
 <strong>Orb of Power (8)
 ▸</strong>
-<strong>Reload Speed (6)
+<strong>Reload speed (6)
 ▸</strong>
-<strong>Weapon Damage (6)
+<strong>Weapon damage (6)
 ▸</strong>
 <strong>Disorient (2)
 ▸</strong>
-<strong>Movement Speed (1)
+<strong>Movement speed (1)
 ▸</strong>
-<strong>Health Regen (1)
+<strong>Health regen (1)
 ▸</strong>
-<strong>Orb of Power + Ammo Pickups (1)
+<strong>Orb of Power + Ammo pickups (1)
 ▸</strong>
-<strong>Elemental Pickup (1)
+<strong>Elemental pickup (1)
 ▸</strong></div>
 <strong>56</strong> sets
 Source
@@ -1221,17 +1215,17 @@ While you have stacks of Untold Greed, Orbs of Power and Elemental pickups provi
   const ALL_ARTIFACTS = [...new Set(SETS.flatMap(s => matchingArtifacts(s).map(a => a.name)))].sort();
   const ALL_SUBCLASSES = ELEMENT_ORDER.filter(e => SETS.some(s => (s.elementPairs || []).includes(e)));
 
-  // Shared with the Mix & Match section below (see Suggested Combos):
+  // Shared with the Mix & Match section below (see Suggested combos):
   // the only tags that can ever appear on both sides of the produces/
   // triggers overlap, i.e. the exact keywords that actually drive a
   // suggested pairing. Same label text used for both the filter chips
   // here and the group headings down there.
   const KEYWORD_TAG_LABELS = {
     "orb-of-power": "Orb of Power",
-    "pickup-ammo": "Ammo Pickups",
+    "pickup-ammo": "Ammo pickups",
     "healing": "Healing",
     "disorient": "Disorient",
-    "elemental-pickup": "Elemental Pickup"
+    "elemental-pickup": "Elemental pickup"
   };
   const ALL_KEYWORDS = Object.keys(KEYWORD_TAG_LABELS).filter(tag =>
     SETS.some(s => (s.twoTriggers || []).includes(tag) || (s.twoProduces || []).includes(tag))
@@ -1549,12 +1543,12 @@ While you have stacks of Untold Greed, Orbs of Power and Elemental pickups provi
   // is actually worth surfacing.
   const SHARED_EFFECT_TAGS = ["damage-resistance", "healing", "weapon-damage-buff", "reload-speed-buff", "health-regen", "speed-booster"];
   const SHARED_EFFECT_LABELS = {
-    "damage-resistance": "Damage Resistance",
+    "damage-resistance": "Damage resistance",
     "healing": "Healing",
-    "weapon-damage-buff": "Weapon Damage",
-    "reload-speed-buff": "Reload Speed",
-    "health-regen": "Health Regen",
-    "speed-booster": "Movement Speed"
+    "weapon-damage-buff": "Weapon damage",
+    "reload-speed-buff": "Reload speed",
+    "health-regen": "Health regen",
+    "speed-booster": "Movement speed"
   };
   function tagLabel(tag){
     return KEYWORD_TAG_LABELS[tag] || SHARED_EFFECT_LABELS[tag] || tag;
@@ -1590,7 +1584,7 @@ While you have stacks of Untold Greed, Orbs of Power and Elemental pickups provi
     const rows = chainRows.concat(sharedRows);
     return (
       '<div class="mixer-keywords">' +
-        '<div class="mixer-keywords-label">Shared Keywords</div>' +
+        '<div class="mixer-keywords-label">Shared keywords</div>' +
         (rows.length
           ? rows.join("")
           : '<div class="mixer-keyword-row mixer-keyword-none">No direct keyword overlap between these two. Nothing stops you running them together, they just don’t feed into each other.</div>') +

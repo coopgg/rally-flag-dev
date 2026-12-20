@@ -76,21 +76,19 @@
     .block{ padding:22px 18px; }
   }
   .block-label{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.14em;
-    color:var(--accent-text); text-transform:uppercase; margin-bottom:14px;
-  }
+    font-family:var(--font-sans); font-size:13px;
+    color:var(--accent-text); margin-bottom:14px; font-weight:600; }
   .block-empty{ font-size:14px; color:var(--text-dimmer); font-style:italic; }
-  .raid-difficulty{ font-size:12px; font-family:'JetBrains Mono', monospace; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-dim); margin-top:-4px; margin-bottom:4px; }
+  .raid-difficulty{ font-size:13px; font-family:var(--font-sans); color:var(--text-dim); margin-top:-4px; margin-bottom:4px; font-weight:600; }
   .block p{ font-size:16px; max-width:62ch; color:var(--text-dim); line-height:1.6; }
 
   .block-label-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
   .block-label-row .block-label{ margin-bottom:0; }
   .difficulty-toggle{ display:flex; gap:6px; }
   .difficulty-toggle-btn{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.06em; text-transform:uppercase;
+    font-family:var(--font-sans); font-size:13px;
     color:var(--text-dim); background:none; border:1px solid var(--panel-border); cursor:pointer;
-    padding:6px 14px; border-radius:999px; transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
-  }
+    padding:6px 14px; border-radius:999px; transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease; font-weight:600; }
   .difficulty-toggle-btn:hover{ color:var(--accent-bright); border-color:var(--accent); }
   .difficulty-toggle-btn.active{ color:var(--accent-bright); border-color:var(--accent); background:var(--accent-dim); }
 
@@ -104,9 +102,8 @@
   .encounter-title{ font-family:'Oswald', sans-serif; font-weight:600; font-size:21px; line-height:1.2; color:var(--text); margin:0; }
   .encounter-field{ margin-bottom:10px; font-size:16px; max-width:62ch; color:var(--text-dim); line-height:1.55; }
   .encounter-field-label{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.08em;
-    color:var(--accent-text); text-transform:uppercase; margin-right:6px;
-  }
+    font-family:var(--font-sans); font-size:13px;
+    color:var(--accent-text); margin-right:6px; font-weight:600; }
   .encounter-steps{ margin:8px 0 12px; padding-left:20px; }
   .encounter-steps li{ font-size:16px; max-width:62ch; color:var(--text-dim); line-height:1.55; margin-bottom:6px; }
   .encounter-wipe{
@@ -115,9 +112,8 @@
     font-size:15px; color:var(--text-dim); line-height:1.55;
   }
   .encounter-wipe-label{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.08em;
-    color:var(--accent-bright); text-transform:uppercase; display:block; margin-bottom:4px;
-  }
+    font-family:var(--font-sans); font-size:13px;
+    color:var(--accent-bright); display:block; margin-bottom:4px; font-weight:600; }
   .encounter-master, .raid-master-note{
     margin-top:12px; padding:12px 14px;
     background:var(--panel); border-left:3px solid var(--text-dimmer);
@@ -126,9 +122,8 @@
   .raid-lowman-note{ border-left-color:var(--accent); }
   .raid-lowman-note a{ color:var(--accent-text); }
   .encounter-master-label, .raid-master-note-label{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.08em;
-    color:var(--text); text-transform:uppercase; display:block; margin-bottom:4px;
-  }
+    font-family:var(--font-sans); font-size:13px;
+    color:var(--text); display:block; margin-bottom:4px; font-weight:600; }
   em.term-buff{ font-style:italic; color:#7fd8a8; }
   em.term-debuff{ font-style:italic; color:#e88a95; }
   [data-mode="light"] em.term-buff{ color:#166b42; }
@@ -140,11 +135,10 @@
   .encounter-advanced{ margin-top:12px; }
   .encounter-advanced-toggle{
     display:inline-flex; align-items:center; gap:6px; cursor:pointer; user-select:none;
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.06em;
+    font-family:var(--font-sans); font-size:13px;
     color:var(--text-dim); background:none; border:1px dashed var(--panel-border);
-    padding:6px 12px; border-radius:999px; text-transform:uppercase;
-    transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
-  }
+    padding:6px 12px; border-radius:999px;
+    transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease; font-weight:600; }
   .encounter-advanced-toggle:hover{ color:var(--accent-bright); border-color:var(--accent); }
   .encounter-advanced-toggle .caret{ display:inline-block; transition: transform 0.18s ease; }
   .encounter-advanced.open .encounter-advanced-toggle .caret{ transform:rotate(90deg); }
@@ -159,9 +153,8 @@
   .encounter-map-credit a{ color:var(--text-dim); }
   .encounter-map-credit a:hover{ color:var(--accent-bright); }
   .encounter-map-label{
-    margin-top:6px; font-size:12px; font-family:'JetBrains Mono', monospace;
-    color:var(--accent-text); text-transform:uppercase; letter-spacing:0.06em;
-  }
+    margin-top:6px; font-size:13px; font-family:var(--font-sans);
+    color:var(--accent-text); font-weight:600; }
 
   .puzzle-helper-link{
     display:flex; align-items:center; justify-content:space-between; gap:12px;
@@ -237,7 +230,7 @@
 <a href="guides.html">Overview</a> <a href="raids.html">Raids</a> <a href="dungeons.html">Dungeons</a> <a href="public-events.html">Public Events</a>
 <div id="encounter-subnav"><a href="#encounter-opening-the-vault-of-glass">Opening the Vault of Glass</a> <a href="#encounter-confluxes">Confluxes</a> <a href="#encounter-oracles">Oracles</a> <a href="#encounter-templar">Templar</a> <a href="#encounter-gorgon-s-labyrinth">Gorgon's Labyrinth</a> <a href="#encounter-gatekeeper">Gatekeeper</a> <a href="#encounter-atheon-time-s-conflux">Atheon, Time's Conflux</a></div></div> <section id="content">Overview
 <p>Vault of Glass is Destiny's oldest raid, brought back from the original game, and it's full of Vex time travel: if a portal pulls you through alone, that's meant to happen. In every encounter one player carries the Relic, which does something different each fight, and callouts count for more than damage. Almost every encounter also has one rule that wipes the raid if you break it, so learn those first.</p>
-<strong>Master Difficulty</strong> Master raises enemies well above the raid's Normal Power level (expect a Power deficit unless you're specifically geared for it), and every hit lands harder across the board. Several encounters also add Champions (Barrier, Overload, or Unstoppable) that don't appear on Normal; check the callout under an affected encounter below for which ones and where.
+<strong>Master difficulty</strong> Master raises enemies well above the raid's Normal Power level (expect a Power deficit unless you're specifically geared for it), and every hit lands harder across the board. Several encounters also add Champions (Barrier, Overload, or Unstoppable) that don't appear on Normal; check the callout under an affected encounter below for which ones and where.
 <strong>Going low-man?</strong> The Lowman Discord's community low-man guides for Vault of Glass are on <a href="https://d2lowman.report/guides?raid=vog">d2lowman.report</a> . See anyone's low-man clears in our <a href="report.html">Raid &amp; Dungeon Report</a> .
 <h2>Encounters</h2>
 <div id="encounters-body"><div id="encounter-opening-the-vault-of-glass">1
@@ -286,7 +279,7 @@ Map by SCA · <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=29
 Map by SCA, Mars/Venus portal variant · <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=2955271467">original post</a>
 <ol><li>Destroy the floating Vex cube to start the fight. This spawns Atheon along with waves of Harpies.</li><li>Clear Harpies until three players get randomly teleported away.</li><li>The teleported players immediately call out which side they're on.</li><li>The team left behind opens the matching portal and calls out the order Oracles are spawning above them, so the teleported group can destroy their own Oracles in the same order.</li><li>One teleported player grabs a Relic on their side to clear Praetorians and cleanse Marked by the Void from the group.</li><li>After nine Oracles are destroyed across three rounds, the teleported players escape back through the portal.</li><li>Everyone gets the Time's Vengeance buff, which opens a damage window on Atheon. Focus fire immediately since it doesn't last long, and if a player gets randomly detained during this window, have them move well away from the group while teammates shoot the detainment field to free them.</li><li>Repeat the whole cycle until Atheon is dead. There's no separate final stand phase.</li></ol>
 <strong>What wipes you</strong> Getting the Oracle order wrong on either side, or running out of time before the teleported players escape, ends the run, and dropping the Relic for more than about 10 seconds does too. Clean callouts between the inside and outside teams matter more here than anywhere else in the raid.</div></div>
-Armor Sets From This Raid
+Armor sets from this raid
 <a href="armor-set-bonuses.html?highlight=atheons-memory">Atheon's Memory</a></section> <p>Stuck on an encounter, or think something here is wrong? <a href="https://discord.gg/9rp2QAfNZs">Ask us in the Rally Flag Discord</a> .</p>
 </noscript>
 </main>
@@ -453,7 +446,7 @@ Armor Sets From This Raid
     : '';
 
   const raidMasterNoteHtml = (raid.difficulties && raid.difficulties.includes("Master"))
-    ? '<div class="raid-master-note"><span class="raid-master-note-label">Master Difficulty</span>' +
+    ? '<div class="raid-master-note"><span class="raid-master-note-label">Master difficulty</span>' +
         "Master raises enemies well above the raid's Normal Power level (expect a Power deficit unless you're specifically geared for it), and every hit lands harder across the board. Several encounters also add Champions (Barrier, Overload, or Unstoppable) that don't appear on Normal; check the callout under an affected encounter below for which ones and where." +
       '</div>'
     : '';
@@ -480,7 +473,7 @@ Armor Sets From This Raid
     '<div id="encounters-body">' + buildEncountersHtml(currentEncounters()) + '</div>' +
     puzzleHelperHtml +
     '<div class="block panel-card">' +
-      '<div class="block-label">Armor Sets From This Raid</div>' +
+      '<div class="block-label">Armor sets from this raid</div>' +
       '<div class="set-links">' + setLinksHtml + '</div>' +
     '</div>';
 

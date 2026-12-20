@@ -76,21 +76,19 @@
     .block{ padding:22px 18px; }
   }
   .block-label{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.14em;
-    color:var(--accent-text); text-transform:uppercase; margin-bottom:14px;
-  }
+    font-family:var(--font-sans); font-size:13px;
+    color:var(--accent-text); margin-bottom:14px; font-weight:600; }
   .block-empty{ font-size:14px; color:var(--text-dimmer); font-style:italic; }
-  .raid-difficulty{ font-size:12px; font-family:'JetBrains Mono', monospace; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-dim); margin-top:-4px; margin-bottom:4px; }
+  .raid-difficulty{ font-size:13px; font-family:var(--font-sans); color:var(--text-dim); margin-top:-4px; margin-bottom:4px; font-weight:600; }
   .block p{ font-size:16px; max-width:62ch; color:var(--text-dim); line-height:1.6; }
 
   .block-label-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
   .block-label-row .block-label{ margin-bottom:0; }
   .difficulty-toggle{ display:flex; gap:6px; }
   .difficulty-toggle-btn{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.06em; text-transform:uppercase;
+    font-family:var(--font-sans); font-size:13px;
     color:var(--text-dim); background:none; border:1px solid var(--panel-border); cursor:pointer;
-    padding:6px 14px; border-radius:999px; transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
-  }
+    padding:6px 14px; border-radius:999px; transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease; font-weight:600; }
   .difficulty-toggle-btn:hover{ color:var(--accent-bright); border-color:var(--accent); }
   .difficulty-toggle-btn.active{ color:var(--accent-bright); border-color:var(--accent); background:var(--accent-dim); }
 
@@ -104,9 +102,8 @@
   .encounter-title{ font-family:'Oswald', sans-serif; font-weight:600; font-size:21px; line-height:1.2; color:var(--text); margin:0; }
   .encounter-field{ margin-bottom:10px; font-size:16px; max-width:62ch; color:var(--text-dim); line-height:1.55; }
   .encounter-field-label{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.08em;
-    color:var(--accent-text); text-transform:uppercase; margin-right:6px;
-  }
+    font-family:var(--font-sans); font-size:13px;
+    color:var(--accent-text); margin-right:6px; font-weight:600; }
   .encounter-steps{ margin:8px 0 12px; padding-left:20px; }
   .encounter-steps li{ font-size:16px; max-width:62ch; color:var(--text-dim); line-height:1.55; margin-bottom:6px; }
   .encounter-wipe{
@@ -115,9 +112,8 @@
     font-size:15px; color:var(--text-dim); line-height:1.55;
   }
   .encounter-wipe-label{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.08em;
-    color:var(--accent-bright); text-transform:uppercase; display:block; margin-bottom:4px;
-  }
+    font-family:var(--font-sans); font-size:13px;
+    color:var(--accent-bright); display:block; margin-bottom:4px; font-weight:600; }
   .encounter-master, .raid-master-note{
     margin-top:12px; padding:12px 14px;
     background:var(--panel); border-left:3px solid var(--text-dimmer);
@@ -126,9 +122,8 @@
   .raid-lowman-note{ border-left-color:var(--accent); }
   .raid-lowman-note a{ color:var(--accent-text); }
   .encounter-master-label, .raid-master-note-label{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.08em;
-    color:var(--text); text-transform:uppercase; display:block; margin-bottom:4px;
-  }
+    font-family:var(--font-sans); font-size:13px;
+    color:var(--text); display:block; margin-bottom:4px; font-weight:600; }
   em.term-buff{ font-style:italic; color:#7fd8a8; }
   em.term-debuff{ font-style:italic; color:#e88a95; }
   [data-mode="light"] em.term-buff{ color:#166b42; }
@@ -140,11 +135,10 @@
   .encounter-advanced{ margin-top:12px; }
   .encounter-advanced-toggle{
     display:inline-flex; align-items:center; gap:6px; cursor:pointer; user-select:none;
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.06em;
+    font-family:var(--font-sans); font-size:13px;
     color:var(--text-dim); background:none; border:1px dashed var(--panel-border);
-    padding:6px 12px; border-radius:999px; text-transform:uppercase;
-    transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
-  }
+    padding:6px 12px; border-radius:999px;
+    transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease; font-weight:600; }
   .encounter-advanced-toggle:hover{ color:var(--accent-bright); border-color:var(--accent); }
   .encounter-advanced-toggle .caret{ display:inline-block; transition: transform 0.18s ease; }
   .encounter-advanced.open .encounter-advanced-toggle .caret{ transform:rotate(90deg); }
@@ -159,9 +153,8 @@
   .encounter-map-credit a{ color:var(--text-dim); }
   .encounter-map-credit a:hover{ color:var(--accent-bright); }
   .encounter-map-label{
-    margin-top:6px; font-size:12px; font-family:'JetBrains Mono', monospace;
-    color:var(--accent-text); text-transform:uppercase; letter-spacing:0.06em;
-  }
+    margin-top:6px; font-size:13px; font-family:var(--font-sans);
+    color:var(--accent-text); font-weight:600; }
 
   .puzzle-helper-link{
     display:flex; align-items:center; justify-content:space-between; gap:12px;
@@ -237,7 +230,7 @@
 <a href="guides.html">Overview</a> <a href="raids.html">Raids</a> <a href="dungeons.html">Dungeons</a> <a href="public-events.html">Public Events</a>
 <div id="encounter-subnav"><a href="#encounter-relics-opening-the-gate">Relics &amp; Opening the Gate</a> <a href="#encounter-annihilator-totems">Annihilator Totems</a> <a href="#encounter-the-warpriest">The Warpriest</a> <a href="#encounter-golgoroth">Golgoroth</a> <a href="#encounter-daughters-of-oryx">Daughters of Oryx</a> <a href="#encounter-oryx-the-taken-king">Oryx, The Taken King</a></div></div> <section id="content">Overview
 <p>King's Fall reintroduces a lot of ideas from Destiny's original raids: statues, totems, and boss fights that hinge on trading a single buff back and forth between a handful of players. If a role isn't covered, you'll know almost immediately.</p>
-<strong>Master Difficulty</strong> Master raises enemies well above the raid's Normal Power level (expect a Power deficit unless you're specifically geared for it), and every hit lands harder across the board. Several encounters also add Champions (Barrier, Overload, or Unstoppable) that don't appear on Normal; check the callout under an affected encounter below for which ones and where.
+<strong>Master difficulty</strong> Master raises enemies well above the raid's Normal Power level (expect a Power deficit unless you're specifically geared for it), and every hit lands harder across the board. Several encounters also add Champions (Barrier, Overload, or Unstoppable) that don't appear on Normal; check the callout under an affected encounter below for which ones and where.
 <strong>Going low-man?</strong> The Lowman Discord's community low-man guides for King's Fall are on <a href="https://d2lowman.report/guides?raid=kf">d2lowman.report</a> . See anyone's low-man clears in our <a href="report.html">Raid &amp; Dungeon Report</a> .
 <h2>Encounters</h2>
 <div id="encounters-body"><div id="encounter-relics-opening-the-gate">1
@@ -277,7 +270,7 @@
 <ol><li>Build the path and send the selected player across to collect a piece of the Blightguard, repeating this three times as in the earlier fight.</li><li>Defeat the Light-Eater Ogres that drop Corrupted Light bombs around the room, along with the Light-Eater Knights that try to disarm them.</li><li>On the third piece, use it to steal the Aura of Immortality from the Vessel of Oryx.</li><li>When the boss begins his wipe attack, each assigned player must walk fully into their Corrupted Light and wait for it to arm, then sprint back to the Aura of Immortality holder's position before it detonates. Anyone still outside the aura when it goes off is killed.</li><li>With Oryx stunned, unload damage on his exposed chest.</li><li>After the damage window ends, either survive a wave of extra attacks or fight through a side challenge, depending on which one triggers, then repeat the whole cycle until his health is low enough for the final stand.</li><li>In the final stand, two Light-Eater Ogres spawn and drop two more bombs instead of four. Trigger them one at a time rather than together, and finish him off before you run out of chances; failing here wipes the team even while standing in the aura.</li></ol>
 <strong>What wipes you</strong> Missing the bomb detonation window during his wipe attack is an instant wipe, though triggering even just one bomb is enough to stun him and avoid that. Triggering more just extends the damage window. Failing to get back into the aura before a triggered bomb detonates kills whoever's still outside it. This is one of the longest fights in the game, so pace your ammo and your patience accordingly.
 <strong>On Master</strong> On Master, the Knights standing on the plates become Overload Taken Hobgoblins.</div></div>
-Armor Sets From This Raid
+Armor sets from this raid
 <a href="armor-set-bonuses.html?highlight=oryxs-memory">Oryx's Memory</a></section> <p>Stuck on an encounter, or think something here is wrong? <a href="https://discord.gg/9rp2QAfNZs">Ask us in the Rally Flag Discord</a> .</p>
 </noscript>
 </main>
@@ -444,7 +437,7 @@ Armor Sets From This Raid
     : '';
 
   const raidMasterNoteHtml = (raid.difficulties && raid.difficulties.includes("Master"))
-    ? '<div class="raid-master-note"><span class="raid-master-note-label">Master Difficulty</span>' +
+    ? '<div class="raid-master-note"><span class="raid-master-note-label">Master difficulty</span>' +
         "Master raises enemies well above the raid's Normal Power level (expect a Power deficit unless you're specifically geared for it), and every hit lands harder across the board. Several encounters also add Champions (Barrier, Overload, or Unstoppable) that don't appear on Normal; check the callout under an affected encounter below for which ones and where." +
       '</div>'
     : '';
@@ -471,7 +464,7 @@ Armor Sets From This Raid
     '<div id="encounters-body">' + buildEncountersHtml(currentEncounters()) + '</div>' +
     puzzleHelperHtml +
     '<div class="block panel-card">' +
-      '<div class="block-label">Armor Sets From This Raid</div>' +
+      '<div class="block-label">Armor sets from this raid</div>' +
       '<div class="set-links">' + setLinksHtml + '</div>' +
     '</div>';
 

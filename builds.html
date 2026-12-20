@@ -94,9 +94,8 @@
   }
   .filter-row:last-child{ border-bottom:1px solid var(--panel-border); }
   .filter-label{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.1em;
-    color:var(--text-dimmer); text-transform:uppercase; min-width:78px;
-  }
+    font-family:var(--font-sans); font-size:13px;
+    color:var(--text-dimmer); min-width:78px; font-weight:600; }
   .chip-group{ display:flex; flex-wrap:wrap; gap:8px; }
   .chip{
     font-family:var(--font-sans); font-size:12.5px; font-weight:500;
@@ -120,10 +119,9 @@
   .grid-section{ max-width:1000px; margin:36px auto 0; padding:0 24px 90px; }
   .build-grid{ display:flex; flex-direction:column; gap:20px; }
   .build-class-label{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.12em;
-    color:var(--accent-text); text-transform:uppercase; margin:32px 0 4px;
-    padding-bottom:8px; border-bottom:1px solid var(--panel-border);
-  }
+    font-family:var(--font-sans); font-size:13px;
+    color:var(--accent-text); margin:32px 0 4px;
+    padding-bottom:8px; border-bottom:1px solid var(--panel-border); font-weight:600; }
   .build-class-label:first-child{ margin-top:0; }
   .build-card{ padding:26px; }
 
@@ -145,15 +143,14 @@
      anyway), so closed cards all match. */
   @media (max-width:560px){ .build-badges{ flex-basis:100%; } }
   .class-badge{
-    font-size:12px; font-family:'JetBrains Mono', monospace; font-weight:600;
+    font-size:13px; font-family:var(--font-sans); font-weight:600;
     color:var(--text-dim); background:var(--panel); border:1px solid var(--panel-border);
-    padding:4px 10px; border-radius:999px; text-transform:uppercase; letter-spacing:0.04em;
+    padding:4px 10px; border-radius:999px;
   }
   .subclass-badge{
     display:inline-flex; align-items:center; gap:5px;
-    font-size:12px; font-family:'JetBrains Mono', monospace; font-weight:600;
+    font-size:13px; font-family:var(--font-sans); font-weight:600;
     color:#0b0700; border:1px solid transparent; padding:4px 10px 4px 8px; border-radius:999px;
-    text-transform:uppercase; letter-spacing:0.04em;
   }
   .subclass-badge img{ width:12px; height:12px; object-fit:contain; }
   .subclass-solar{ background:#ff8f3f; }
@@ -172,9 +169,7 @@
   .build-card.expanded .build-body{ display:block; }
 
   .loadout-label, .section-label{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.1em;
-    text-transform:uppercase; color:var(--accent-text); margin-bottom:10px;
-  }
+    font-family:var(--font-sans); font-size:13px; color:var(--accent-text); margin-bottom:10px; font-weight:600; }
   .loadout-grid{
     display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr));
     gap:10px; margin-bottom:20px;
@@ -198,7 +193,7 @@
     object-fit:contain; pointer-events:none;
   }
   .loadout-body{ min-width:0; }
-  .loadout-role{ font-size:12px; font-family:'JetBrains Mono', monospace; color:var(--text-dimmer); text-transform:uppercase; letter-spacing:0.02em; }
+  .loadout-role{ font-size:13px; font-family:var(--font-sans); color:var(--text-dimmer); font-weight:600; }
   /* Names wrap rather than end in "…" (long exotics and artifacts were cut off). */
   .loadout-name{ font-family:'Oswald', sans-serif; font-weight:600; font-size:14px; line-height:1.25; color:var(--text); overflow-wrap:anywhere; }
   .loadout-perks{ font-size:12px; line-height:1.35; color:var(--text-dim); margin-top:2px; }
@@ -318,11 +313,11 @@ View bonuses</a> <a href="artifacts.html#artifact-hunters-journal"><div id="arti
 Artifact
 Hunter's Journal
 View perks</a>
-The Loop
+The loop
 <ol><li>Consecration launches you up and slams down, igniting the area: Knockout turns that same melee into instant healing on the kill.</li><li>Spirit of Severance turns every melee kill or finisher into a damaging explosion, and Spirit of Contact adds lightning that jolts nearby enemies on the same swing. Both trigger off Consecration and Frenzied Blade directly.</li><li>Khvostov handles ad clear between slams, and since it's Kinetic, CODA's 4-piece turns those kills into melee energy: the exact resource this build prioritizes first. Lotus-Eater and Commemoration are both Void, so their kills feed grenade energy through the same mechanic instead. Alternating between the two (Kinetic ad-clear, Void burst damage) also grants a window of damage resistance.</li><li>Elemental Siphon, Sustained Fire, and Targeting Autoloader (artifact) all key off Khvostov being an Auto Rifle too: Super energy, damage resistance, and reload/damage off the same ad-clear kills.</li><li>Solar Fulmination boosts the damage and radius of every Ignition Consecration causes, and Radiant Orbs applies to any Prismatic subclass, so any Orb pickup grants Radiant on top. Shieldcrush and Transference then pour more melee and grenade energy back in while Amplified/Radiant or Transcendent, which this build hits naturally by mixing a Solar melee with a Stasis grenade.</li><li>Thundercrash closes out boss damage phases once the loop has you topped off.</li></ol>
-Why It Works
+Why it works
 Everything here feeds melee and grenade energy. Consecration and Knockout form the core loop, and Spirit of Severance plus Spirit of Contact turn every one of those melee hits into an explosion and a lightning jolt on top of the healing Knockout already provides. CODA gives the same energy from weapon kills instead of ability use, and it fits the loadout: Khvostov (Kinetic) feeds melee energy off constant ad-clear, while Lotus-Eater and Commemoration (both Void) feed grenade energy. Hunter's Journal adds three Auto Rifle perks for Khvostov and more ability energy, so melee or grenade is nearly always ready.
-Artifact Perks To Slot
+Artifact perks to slot
 Elemental Siphon
 Sustained Fire
 Targeting Autoloader
@@ -352,11 +347,11 @@ View bonuses</a> <a href="artifacts.html#artifact-slayer-baron-apothecary-satche
 Artifact
 Slayer Baron Apothecary Satchel
 View perks</a>
-The Loop
+The loop
 <ol><li>Sliding into a charged melee (Howl of the Storm) launches a wave of Stasis energy that freezes targets and creates Stasis crystals all around you, refunding melee energy on the kill so you can do it again almost immediately.</li><li>Tectonic Harvest turns every Stasis shard you pick up into Frost Armor, and while you have Frost Armor, Stasis or Kinetic final blows have a chance to shatter the target outright, chaining through whatever's standing nearby.</li><li>Slayer Baron's Crystalline Converter stacks up off those same shards and empowers your next Stasis melee to drop multiple crystals at once instead of one, while Hail the Storm makes shattering crystals or frozen targets hit harder and throw damaging ice shards outward. Frost Renewal shares Frost Armor with nearby allies when you take a critical hit: the actual "team play" payoff Synthoceps is built around.</li><li>Seventh Seraph's 4-piece, Rasputin's Reprisal, triggers off (among other things) destroying a construct, and the game classifies Stasis crystals as constructs. Since you're already shattering crystals constantly, this fires a Solar detonation that damages nearby combatants and heals allies almost every time you break one.</li><li>Ice Breaker turns every frozen or shattered kill into an Ignition on top of the shatter, and No Backpack keeps it fed from every other kill you're getting: it's rarely empty when there's a crowd worth converting into one big explosion.</li><li>Synthoceps' Biotic Enhancements rewards being surrounded with bonus melee and Super damage plus faster handling and reload: exactly the situation teammates funneling adds toward you creates.</li></ol>
-Why It Works
+Why it works
 Seventh Seraph's 4-piece triggers on "destroying a construct," which sounds like Warmind Cells, but Stasis crystals count too. That makes it a second detonation source in a build already getting Frost Armor and shatters from three other places (Tectonic Harvest, Slayer Baron's mods, and your own slide-melee loop). Synthoceps' Biotic Enhancements pays off when you're surrounded, which this build puts you in all the time. Most of what you do is damage, healing and melee energy at once.
-Artifact Perks To Slot
+Artifact perks to slot
 Wind Chill
 Crystalline Converter
 Hail the Storm
@@ -387,11 +382,11 @@ View bonuses</a> <a href="artifacts.html#artifact-slayer-baron-apothecary-satche
 Artifact
 Slayer Baron Apothecary Satchel
 View perks</a>
-The Loop
+The loop
 <ol><li>Sliding into a charged melee (Howl of the Storm) launches a wave of Stasis energy that freezes targets and creates Stasis crystals, refunding melee energy on the kill: the chain that keeps Burning Fists topped off without needing anyone else's help.</li><li>Each melee kill stacks Burning Fists further, up to 5: escalating melee damage that can one-shot tanky yellow-bar targets at max stacks, plus a real weapon damage bonus once you're past 2 stacks.</li><li>Tectonic Harvest turns every Stasis shard into Frost Armor, and Frost Armor gives Stasis or Kinetic final blows a shatter chance, chaining through whatever's nearby and feeding the next round of shards.</li><li>Slayer Baron's Crystalline Converter and Hail the Storm add more crystals per melee and more damage per shatter; Served Cold and Brain Freeze (artifact) turn shard pickups into class ability energy and add slowing crowd control on top.</li><li>Seventh Seraph's 4-piece fires a Solar detonation off destroyed Stasis crystals (which the game classifies as "constructs"), so shattering crystals is simultaneously damage and healing.</li><li>Ice Breaker turns every frozen or shattered kill into an Ignition, and its self-sustaining ammo economy means it's rarely dry when there's a crowd worth converting into an explosion.</li></ol>
-Why It Works
+Why it works
 This is the same Stasis engine as Biotic Storm (Tectonic Harvest, Howl of the Storm, Seventh Seraph, Slayer Baron all work identically), with Wormgod Caress in the exotic slot instead. Synthoceps rewards a situation teammates create (being surrounded); Burning Fists rewards a situation you create yourself (consecutive melee kills), which fits a build that's already chaining slide-melees through Howl of the Storm's own melee-energy refund. The tradeoff: Synthoceps is an always-on buff, while Burning Fists has a much higher ceiling (enough to one-shot tanky yellow bars at max stacks) but decays fast if the kill chain breaks, and solo there's nobody else thinning the crowd.
-Artifact Perks To Slot
+Artifact perks to slot
 Wind Chill
 Crystalline Converter
 Hail the Storm
@@ -422,11 +417,11 @@ View bonuses</a> <a href="artifacts.html#artifact-slayer-baron-apothecary-satche
 Artifact
 Slayer Baron Apothecary Satchel
 View perks</a>
-The Loop
+The loop
 <ol><li>CODA's 2-piece and 4-piece turn weapon final blows into ability energy based on element: Light-weapon (Arc, Solar, Void) kills grant grenade energy and stats, Darkness-or-Kinetic kills grant melee energy and stats. Alternating between the two also grants a 40% damage resistance window for a few seconds.</li><li>Dead Messenger (Arc, a Light weapon) feeds the grenade side of that loop, while Blast Furnace (Kinetic) feeds the melee side: landing a kill with each keeps the CODA resist window refreshed on top of the stat bonuses.</li><li>Armamentarium's And Another Thing grants a second grenade charge and refunds grenade energy off weapon final blows with no cooldown on its built-in reload: a cleaner version of Demolitionist stacked on top of CODA's own grenade-energy-on-kill.</li><li>Dead Messenger's Fundamentals turns any elemental buff matching its Arc affinity into bonus damage: Amplified (from Spark of Frequency or general Arc uptime) qualifies, so the weapon is regularly hitting close to rocket launcher damage numbers from a Special slot. Running Demolitionist on it stacks a third source of grenade energy on top of Armamentarium and CODA.</li><li>Touch of Thunder upgrades Pulse Grenade to periodically create Ionic Traces as it damages targets, scaling up in damage over time; Spark of Discharge adds more traces off Arc weapon final blows. Between three different grenade-energy sources and a steady stream of Ionic Traces, getting only three kills is often enough to fully recharge a grenade.</li><li>Slayer Baron's Curative Orbs heals a real amount (40 HP, not the "small amount" the tooltip claims) off every Ionic Trace, Orb, or Tangle collected: with traces this frequent, that's the build's main sustain. Trace Evidence adds more traces off rapid hits against Jolted or Blinded targets, and Spark of Shock keeps targets Jolted in the first place.</li></ol>
-Why It Works
+Why it works
 Three systems feed ability energy: CODA generates grenade energy from weapon kills, Armamentarium generates it from weapon kills through a second, cooldown-free path, and Touch of Thunder generates a constant supply of Ionic Traces that refund ability energy across the board. Every kill with Dead Messenger or Blast Furnace feeds more than one of them. The other half is Dead Messenger's damage: The Fundamentals turns Amplified uptime into bonus damage, so a Special weapon hits close to a rocket launcher. Demolitionist (on the catalyst-style perk slot) adds one more grenade-energy source.
-Artifact Perks To Slot
+Artifact perks to slot
 Trace Evidence
 The Thick of It
 Total Carnage
@@ -458,11 +453,11 @@ View bonuses</a> <a href="artifacts.html#artifact-hunters-journal"><div id="arti
 Artifact
 Hunter's Journal
 View perks</a>
-The Loop
+The loop
 <ol><li>Still Hunt charges its own Golden Gun mode from precision hits or Orbs of Power, while your actual Super charges separately, so you effectively get two burst-damage windows instead of one.</li><li>Celestial Nighthawk collapses both into a single overpowered shot rather than a 3-round burst, and precision final blows from either one shave time off your Super's cooldown, so the cycle comes back sooner.</li><li>Lustrous's 2-piece grants Solar weapons flinch resistance and faster handling/reload right after you're healed (handy for a sniper in a damage phase), and its 4-piece heals you back on rapid Solar kills, so landing shots keeps you alive.</li><li>Hunter's Journal's Sniper's Meditation stacks bonus sniper damage, stability, and reload on hit, and Incendiary Rifle Rounds scorches targets on Solar sniper precision hits. Both stack directly onto the same shots this build already lives on. Sustained Fire and Targeting Autoloader cover Chroma Rush between those windows, Solar Fulmination and Radiant Orbs reinforce the Crackshot/scorch loop, and Shieldcrush turns the build's near-constant Radiant uptime into faster grenade and melee recharge.</li></ol>
-Why It Works
+Why it works
 Bungie built a direct interaction between these two: wearing Nighthawk changes what Still Hunt's built-in Golden Gun does, so the exotic weapon and helmet boost the same shot. Few exotic pairs work like that. Lustrous keeps you alive while you line up precision shots, and Hunter's Journal adds sniper stats.
-Artifact Perks To Slot
+Artifact perks to slot
 Incendiary Rifle Rounds
 Sustained Fire
 Radiant Orbs
@@ -492,11 +487,11 @@ View bonuses</a> <a href="artifacts.html#artifact-tablet-of-ruin"><div id="artif
 Artifact
 Tablet of Ruin
 View perks</a>
-The Loop
+The loop
 <ol><li>Blade Barrage throws a volley of solar knives; the Knock 'Em Down aspect adds even more knives to that volley and, while radiant, fully refunds melee energy on a Throwing Knife final blow.</li><li>Shards of Galanor's Sharp Edges shortens the Super's cooldown off Throwing Knife final blows, then hands back a chunk of that same Super's energy once Blade Barrage ends, so landing the volley on a crowd (or a boss) pays for a good portion of the next cast.</li><li>Crackshot, the newest Gunslinger aspect, fires up to three scorching shots off your class ability at marked targets and cures you for landing all three: more Scorch stacking and survivability to bridge the gap between Supers.</li><li>Iron Battalion's 4-piece, Supercyclical, refunds still more Super energy for any final blow scored while the Super is active (a second, independent source of the exact energy Shards of Galanor already returns), while its 2-piece boosts Primary weapon damage, which pairs well with a Solar auto rifle running Incandescent for its own Scorch explosions.</li><li>One Thousand Voices steps in for anything that survives: its beam superheats targets for a delayed scorch explosion, and Tablet of Ruin's Particle Reconstruction partially refills its magazine and adds bonus damage on sustained Fusion Rifle hits.</li><li>Ribbontail (Strand, Trace Rifle) runs a second loop alongside the Solar one: Unraveling Orbs grants it Unraveling Rounds off Orb pickups, Harsh Refraction adds bonus Trace Rifle damage against those Unraveled targets, and Horde Shuttle spawns Threadlings off the same Unraveled damage, which sever targets, and To Shreds turns sustained damage on Severed targets into more Unravel plus Woven Mail on the kill.</li></ol>
-Why It Works
+Why it works
 Three systems here all get Blade Barrage back faster. Shards of Galanor refunds Super energy on its own, Iron Battalion's set bonus refunds more from a different trigger (any final blow while the Super is active, not just knife or Blade Barrage hits), and Crackshot keeps the ability economy topped up in between. Elemental Siphon adds a fourth: rapid Ribbontail (Kinetic) kills create Solar elemental pickups since Blade Barrage is the equipped Super, and collecting them feeds Super energy directly. On top of that Solar engine, Ribbontail's Strand damage earns a second loop on the artifact: Unraveling Orbs turns Orb pickups into Unraveling Rounds, Harsh Refraction cashes that in for bonus Trace Rifle damage, and Horde Shuttle/To Shreds turn the same Unravel into Threadlings, Sever, and Woven Mail. With all of it running, you can throw Blade Barrage almost on demand, while Ribbontail runs its own loop on the side.
-Artifact Perks To Slot
+Artifact perks to slot
 Elemental Siphon
 Unraveling Orbs
 Horde Shuttle
@@ -526,11 +521,11 @@ View bonuses</a> <a href="artifacts.html#artifact-implement-of-curiosity"><div i
 Artifact
 Implement of Curiosity
 View perks</a>
-The Loop
+The loop
 <ol><li>Before damage, pick off a few precision kills with Hierarchy of Needs to build Guidance Ring energy passively, then stow it and clear the rest of the room with your other weapons.</li><li>When damage starts, hip-fire Hierarchy to deploy a Guidance Ring, then fire Moebius Quiver's first volley through it: tethering, weakening, and suppressing everything downrange.</li><li>Keep firing Hierarchy through that same ring: every arrow becomes a homing seeker that hits harder the farther it travels, and your own precision hits keep guiding those seekers home.</li><li>Orpheus Rig refunds Super energy for every target your tether caught and hands Moebius Quiver an extra volley plus longer duration, so the second tether comes back fast: fire it right before the first one's window closes to keep the weaken/suppress (and its damage bonus) covering the whole phase without a gap.</li><li>Atheon's Memory's 4-piece, Collective Power, turns sustained damage while you're holding a subclass buff (Invisible off a dodge is the easy one to keep up here) into an Orb of Power, so the same rotation of ring shots is also feeding the team's Super economy.</li><li>Hierarchy of Needs is Solar and its seekers scorch on impact, so Implement of Curiosity's Fever and Chill turns those same precision hits into Radiant, and Radiant Shrapnel then turns sustained damage while Radiant (or a scorched kill) into more Solar projectiles on top of the seekers themselves.</li><li>Keep firing Hierarchy through the ring until the damage phase ends.</li></ol>
-Why It Works
+Why it works
 Three multipliers stack on the same bow: Moebius Quiver's own damage bonus against tethered targets, the Guidance Ring's homing and distance-scaling seekers, and Orpheus Rig's extra volley and duration so the tether covers the whole damage phase. Implement of Curiosity has perks for each weapon in the loadout: Semi-Auto Striker and Fever and Chill both key off Hierarchy of Needs' Solar precision hits, Energy Acceleration and That Fresh Bullets Smell both key off Mint Retrograde (a Kinetic micro-missile weapon), and Argent Quiver plus Radiant Shrapnel both reinforce Hierarchy's own reload and scorch mechanics.
-Artifact Perks To Slot
+Artifact perks to slot
 Semi-Auto Striker
 Fever and Chill
 Elemental Coalescence
@@ -560,11 +555,11 @@ View bonuses</a> <a href="artifacts.html#artifact-hunters-journal"><div id="arti
 Artifact
 Hunter's Journal
 View perks</a>
-The Loop
+The loop
 <ol><li>Golden Gun on Prismatic fires precision rounds while Still Hunt charges its own built-in Golden Gun separately from precision hits and Orbs of Power: two burst-damage windows layered on top of each other instead of one.</li><li>Celestial Nighthawk collapses both into a single overpowered shot instead of a 3-round burst. Targets it kills explode and refund Super energy, and precision final blows shave more time off the cooldown on top of that.</li><li>Between those windows, Threaded Specter turns activating your class ability (Marksman's Dodge) into a Strand decoy that pulls enemy attention and then detonates into Threadlings, while Snare Bomb suppresses whatever it hits: crowd control that doesn't touch your Super economy at all.</li><li>Ascension lets you consume your class ability energy mid-air to summon Arc Staff, amplifying nearby allies and jolting targets: a second burst tool that doesn't compete with Golden Gun for the same resource.</li><li>Atheon's Memory's 4-piece, Collective Power, turns sustained damage while holding any subclass buff into an Orb of Power: exactly the kind of DPS-phase payoff this build wants, since it's rarely without a buff active between Ascension's amplify and the general Prismatic buff economy. The 2-piece, Radiolaria Breach, then turns your next broken shield after an Orb pickup into a Health boost and a radiolaria burst: survivability that comes directly out of the same Orb loop.</li><li>M-17 Fast-Talker (Stasis, Kinetic) handles the space between Super windows, and Elemental Siphon turns its rapid kills into Solar pickups, since Golden Gun is Solar, collecting them feeds Super energy directly.</li></ol>
-Why It Works
+Why it works
 The Nighthawk/Still Hunt core works as in the Solar version: wearing Nighthawk changes what Still Hunt's charged shot does. Running it on Prismatic instead of Solar Gunslinger adds two things a pure Solar build can't have at once: Threaded Specter's aggro-pulling decoy plus Snare Bomb's suppress for crowd control and safety between damage windows, and Ascension as a second, resource-independent burst tool. Atheon's Memory suits a DPS build: Collective Power turns the sustained damage of a boss phase directly into Orbs of Power, and Radiolaria Breach turns those same Orb pickups into survivability. Elemental Siphon feeds the Super: M-17's Kinetic kills become Solar pickups that feed Golden Gun directly, so the weapon doing your ad-clear is also charging the Super doing your boss damage.
-Artifact Perks To Slot
+Artifact perks to slot
 Energy Diffusion Substrate
 Incendiary Rifle Rounds
 Elemental Siphon
@@ -594,11 +589,11 @@ View bonuses</a> <a href="artifacts.html#artifact-slayer-baron-apothecary-satche
 Artifact
 Slayer Baron Apothecary Satchel
 View perks</a>
-The Loop
+The loop
 <ol><li>Throw a Skip Grenade into a group. Spark of Shock jolts everyone it touches, and the grenade damage starts stacking Bolt Charge on Shinobu's Vow.</li><li>Bolt Charge loops straight back into grenade energy: New Tricks refunds Skip Grenade energy as Bolt Charge builds, so you're rarely without a grenade to throw. Spark of Ions and Spark of Discharge convert jolted and Arc kills into Ionic Traces on top of that, so the tank stays topped off.</li><li>Every grenade cycle burns through Armor Charge fast. Exodus Down's Repurposed Charge triggers off gaining or spending it, so the constant churn heals you and adds damage resistance without any extra input.</li><li>When Bolt Charge is fully stacked, it heals nearby allies and pumps up your next Skip Grenade throw: useful to time right before you push into a new group.</li><li>Swap to Riskrunner for anything the grenades didn't clear. A little incoming Arc damage (or your own grenade splash) triggers Arc Conductor: damage resistance, chain lightning, and ammo return while it's active. Flow State keeps you Amplified off Jolted kills, so Riskrunner final blows during that window also blind the area via Spark of Beacons: a second free Blind source on top of Retinal Burn.</li><li>Retinal Burn (artifact) spends an Armor Charge on Arc precision hits to Blind targets, and Arc Compounding makes Arc damage hit Blinded targets harder. Both fire naturally while you're already cycling Armor Charge for Exodus Down, so the extra damage is close to free. Trace Evidence adds another Armor Charge source on top, off rapid hits against Jolted or Blinded targets.</li></ol>
-Why It Works
+Why it works
 Shinobu's Vow's New Tricks and the Spark of Ions/Discharge fragments both feed grenade energy from different triggers (grenade damage vs. Arc/Jolt kills), so Skip Grenade rarely goes on cooldown for long. That same grenade spam burns Armor Charge constantly, and Exodus Down turns that churn into passive healing and damage resistance instead of a resource you have to manage. The artifact perks lean on the exact same Armor Charge cycle: Retinal Burn spends it to Blind, Arc Compounding cashes that Blind in for bonus Arc damage, and Trace Evidence keeps the Armor Charge supply coming from kills you're already getting. Riskrunner handles whatever survives the grenades and jolts by turning incoming Arc damage into chain lightning.
-Artifact Perks To Slot
+Artifact perks to slot
 Trace Evidence
 The Thick of It
 Retinal Burn
@@ -628,11 +623,11 @@ View bonuses</a> <a href="artifacts.html#artifact-tablet-of-ruin"><div id="artif
 Artifact
 Tablet of Ruin
 View perks</a>
-The Loop
+The loop
 <ol><li>Slicewire Grenade bounces and releases whirling threads that Sever targets on contact: the same debuff Vile Weave, Horde Shuttle, and To Shreds (artifact) are all built around.</li><li>Ensnaring Slam consumes your class ability energy mid-air to suspend everything you land on, and Threaded Spike severs anything it bounces between on its way back to your hand.</li><li>Whirling Maelstrom turns every Tangle you destroy into a seeking mass of Strand fibers, and Moirai's Webcatcher lets Threaded Spike bounce to a Tangle, detonate it, and return instantly: rewoven and ready to throw again, refunding melee energy either way.</li><li>Unraveling Orbs (artifact) grants Unraveling Rounds off Orb pickups; Vile Weave severs anything your Tangles touch and cuts their cooldown when you pick one up; Horde Shuttle spawns Threadlings off Unraveled damage, and those Threadlings sever too. To Shreds turns sustained damage on a Severed target into more Unravel and grants nearby allies Woven Mail on the kill.</li><li>Thunderhead's 4-piece, Lethal Weave, grants grenade energy for defeating an Unraveled combatant: with Unraveling Orbs already applying Unravel constantly, Slicewire rarely sits on cooldown. The 2-piece adds point-blank damage resistance whenever a grenade goes off, which a bounce grenade triggers often.</li><li>Barrow-Dyad's Panic Response builds toward seeking Blight shots the whole time: fire in controlled bursts rather than holding the trigger, and let the meter fill before reloading to convert it. Qua-Vinctus IV and Lotus-Eater cover anything that survives the debuff chain, and Lotus-Eater's Special ammo pickups feed Gold From Lead a chance at extra Heavy ammo for Qua-Vinctus IV.</li></ol>
-Why It Works
+Why it works
 Sever, Unravel, Tangles and grenade energy all feed each other. Slicewire severs on its own; Threaded Spike severs on its bounce and detonates Tangles for Whirling Maelstrom; the artifact rewards both Sever (To Shreds) and Unravel (Unraveling Orbs) directly; and Thunderhead turns Unraveled kills into more grenade energy, which means more Slicewire throws and more Sever. Moirai adds a second layer on the same resources: Webcatcher's Tangle detonation and instant return both refund melee energy, so Threaded Spike (and Sever) comes back as fast as Ensnaring Slam and Slicewire are generating Tangles to feed it.
-Artifact Perks To Slot
+Artifact perks to slot
 Unraveling Orbs
 Elemental Siphon
 Vile Weave
@@ -665,11 +660,11 @@ View bonuses</a> <a href="artifacts.html#artifact-slayer-baron-apothecary-satche
 Artifact
 Slayer Baron Apothecary Satchel
 View perks</a>
-The Loop
+The loop
 <ol><li>Turncoat builds Latent Power just from shooting. Precision hits and final blows fill it fastest. Once it's full, hold the alt weapon action to trigger Unleashed Power: faster rate of fire, better hip-fire, and every shot Weakens whatever it hits (a real 15% PvE damage debuff that also blinds the target).</li><li>Power from Pain (artifact) turns those Weakened kills into Devour and a Void breach at the same time, so the moment Turncoat starts weakening a room, kills start feeding both your survivability and Eutechnology's breach economy automatically.</li><li>Devour final blows restore half your health and extend Devour's own duration, and Feed the Void doubles that strength for Warlocks, so once it's rolling, staying aggressive keeps you alive.</li><li>Actual Grandeur ties Super regen directly to Devour: Nova Bomb and weapon final blows while Devoured grant Super energy, and after casting Nova Bomb: Cataclysm you get a free follow-up Nova Bomb: Lance. Landing kills while Devoured is what gets Nova Bomb back faster.</li><li>Void Renewal (artifact) keeps the breach supply going even after Power from Pain isn't the one triggering it: Void final blows while Devour is active have a chance to drop another breach. Supernova (artifact) then makes picking one of those breaches up empower your next Void hit into a wide weakening pulse, which loops straight back into the start of this whole chain.</li><li>Eutechnology isn't the centerpiece, but it's along for the same ride: Gift of the Ley Lines spawns a breach off rapid Void kills, and Techeun's Foresight triggers a detonation off your next Void weapon final blow after grabbing one, and both fire constantly once Turncoat has a room weakened. Served Cold (artifact) turns every one of those breach pickups into melee energy on top.</li><li>Watch the Overwhelming Power timer: reload or stow Turncoat before it starts damaging you, then swap back in once Latent Power refills.</li></ol>
-Why It Works
+Why it works
 Turncoat's Weaken doesn't keep you alive by itself. Power from Pain fixes that by turning Weakened kills straight into Devour, and Devour's own 50% heal (doubled by Feed the Void) lets you play aggressively with Turncoat without dying. Actual Grandeur then ties your Super regen to the exact thing Devour already has you doing (getting final blows), so Nova Bomb keeps coming back without a separate ability rotation to manage. The artifact and Eutechnology both run on Void breaches, and between Power from Pain, Void Renewal, and Eutechnology's own Gift of the Ley Lines, breaches show up constantly once the loop is moving. Supernova then spends each one on a weakening pulse that sets up the next kill. Weaken, Devour, Super regen and breaches all come from the same kills.
-Artifact Perks To Slot
+Artifact perks to slot
 Power from Pain
 The Thick of It
 Void Renewal
@@ -700,11 +695,11 @@ View bonuses</a> <a href="artifacts.html#artifact-npa-repulsion-regulator"><div 
 Artifact
 NPA Repulsion Regulator
 View perks</a>
-The Loop
+The loop
 <ol><li>Delicate Tomb's final blows drop Ionic Traces on their own, and every trace you pick up overcharges its next shot to jolt whatever you hit.</li><li>Jolting something (or finishing off an already-jolted target) triggers Luminopotent's 4-piece, Shock and Clear, which drops another Ionic Trace right back on the ground.</li><li>Every trace you collect also feeds Geomag Stabilizers' Close Enough, charging Chaos Reach faster, and Luminopotent's 2-piece speeds up Delicate Tomb's handling, reload, and vent while you're amplified so you're rarely not shooting.</li><li>Slot the artifact's Amped Up and Shock and Awe mods and the loop reinforces itself: staying amplified longer means more jolts, and Arc final blows while amplified throw out an extra lightning burst that jolts even more targets.</li></ol>
-Why It Works
+Why it works
 Every piece either makes an Ionic Trace or spends one: Delicate Tomb seeds traces, Luminopotent's 4-piece refunds them on a jolt kill, and Geomag Stabilizers turns every trace you pick up into Chaos Reach energy. Thunderous Retort from the artifact then adds bonus Super damage on top, since staying amplified (which Amped Up extends) qualifies for the buff, so the Super also hits harder when you cast it.
-Artifact Perks To Slot
+Artifact perks to slot
 Amped Up
 Thunderous Retort
 Shatter Orbs
@@ -734,11 +729,11 @@ View bonuses</a> <a href="artifacts.html#artifact-tablet-of-ruin"><div id="artif
 Artifact
 Tablet of Ruin
 View perks</a>
-The Loop
+The loop
 <ol><li>Necrotic Grip poisons whatever you melee, and killing a poisoned target spreads the poison again to anyone standing near it.</li><li>Osteo Striga does the same thing at range: precision hits or a final blow trigger its own poison burst, and thanks to Necrotic Grip, those kills spread the poison too, so melee and gunfire feed the same chain instead of two separate effects.</li><li>Run this on Strand (Arcane Needle melee, three charges) or the Prismatic exotic class item route with Spirit of Necrotic, and every melee charge is another chain started.</li><li>Flain's 2-piece (Sinew Stitching) turns the damage you take while brawling at melee range into free Threadlings, and its 4-piece (Knit Together) makes the next several Threadling hits heal you once your shield breaks: solid survivability for a build that wants you standing in the middle of a poisoned crowd.</li><li>Tablet of Ruin's Unraveling Orbs and Horde Shuttle mods add Strand Unraveling Rounds and Threadling generation on top, so the artifact is clearing adds through the same Strand debuffs the build is already applying.</li></ol>
-Why It Works
+Why it works
 Necrotic Grip and Osteo Striga are the same mechanic twice: one poisons at melee range, the other at range, and each one's kills re-trigger the other's spread. A couple of poisoned enemies can clear a room. Flain converts the damage you're already taking at melee range into Threadlings, then heals you off those Threadlings once your shield breaks, which suits a build that stands in the crowd. Tablet of Ruin's Strand mods clear adds through the same debuffs the build is already applying.
-Artifact Perks To Slot
+Artifact perks to slot
 Unraveling Orbs
 Elemental Siphon
 Vile Weave
@@ -768,11 +763,11 @@ View bonuses</a> <a href="artifacts.html#artifact-hunters-journal"><div id="arti
 Artifact
 Hunter's Journal
 View perks</a>
-The Loop
+The loop
 <ol><li>Daybreak's projectiles already scorch on impact for any Solar Warlock, but Dawn Chorus's Rites of Ember upgrades that to a full Ignition on hit, and ramps Scorch damage up further on top of it.</li><li>Every tick of Scorch and every Ignition you cause hands back melee energy through Rites of Ember, so letting Scorch cook (or landing an Incinerator Snap) keeps your melee coming back almost as fast as you spend it.</li><li>Hellion's Solar Soul fires on its own during that window, scorching more targets and building toward more Ignitions without any extra input from you.</li><li>Lustrous's 4-piece, Cauterize, heals you off rapid Solar final blows, and Ignitions chaining through a crowd count as exactly that, so the same Scorch spread that's refunding melee energy is also keeping you topped up on health.</li><li>That healing then triggers Lustrous's 2-piece, Photogalvanic, which gives your Solar weapons increased flinch resistance, handling, and reload (One Thousand Voices and The Summoner both included), right when you need to stay locked on target through a damage phase.</li><li>Hunter's Journal's Auto Rifle perks (Sustained Fire, Targeting Autoloader) key directly off The Summoner, Solar Fulmination boosts every Ignition's damage and radius, and Radiant Orbs turns any Orb pickup into Radiant, which then feeds Shieldcrush's faster grenade and melee recharge on top of everything else.</li><li>One Thousand Voices handles whatever survives the ad clear: its beam superheats targets for a delayed scorching explosion that plugs directly into the same Scorch/Ignition economy everything else in the build already runs on.</li></ol>
-Why It Works
+Why it works
 Ignitions are also what brings the melee back, and with it more Scorch and more Ignitions. Dawn Chorus ties the damage and the ability energy together, Hellion adds a second, passive Ignition source on top of it, and Lustrous closes the loop: rapid Solar kills from that same Ignition spread heal you (Cauterize), and that healing buffs the Solar weapons you're using to keep the spread going (Photogalvanic). The Summoner being an Auto Rifle gets more from Hunter's Journal than Radiant Orbs and Solar Fulmination: Sustained Fire and Targeting Autoloader both key off it directly, and Shieldcrush turns the build's near-constant Radiant uptime into faster grenade and melee recharge. Press the Advantage fills the last slot (a Tier 1 perk can go there, and no Tier 3 perk fit this build).
-Artifact Perks To Slot
+Artifact perks to slot
 Elemental Siphon
 Sustained Fire
 Radiant Orbs
@@ -1072,13 +1067,13 @@ Solar
         '<div class="build-body">' +
           '<div class="loadout-label">Loadout</div>' +
           '<div class="loadout-grid">' + loadoutHtml + '</div>' +
-          '<div class="section-label">The Loop</div>' +
+          '<div class="section-label">The loop</div>' +
           '<ol class="loop-list">' + loopHtml + '</ol>' +
           '<div class="why-block">' +
-            '<div class="section-label">Why It Works</div>' +
+            '<div class="section-label">Why it works</div>' +
             '<div class="why-text">' + build.whyItWorks + '</div>' +
           '</div>' +
-          (perksHtml ? '<div class="section-label">Artifact Perks To Slot</div><div class="perks-row">' + perksHtml + '</div>' : "") +
+          (perksHtml ? '<div class="section-label">Artifact perks to slot</div><div class="perks-row">' + perksHtml + '</div>' : "") +
           (tagsHtml ? '<div class="tags-row">' + tagsHtml + '</div>' : "") +
           mobalyticsHtml +
         '</div>';

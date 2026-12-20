@@ -76,9 +76,8 @@
     .block{ padding:22px 18px; }
   }
   .block-label{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.14em;
-    color:var(--accent-text); text-transform:uppercase; margin-bottom:14px;
-  }
+    font-family:var(--font-sans); font-size:13px;
+    color:var(--accent-text); margin-bottom:14px; font-weight:600; }
   .block-empty{ font-size:14px; color:var(--text-dimmer); font-style:italic; }
   .block p{ font-size:16px; max-width:62ch; color:var(--text-dim); line-height:1.6; }
 
@@ -92,9 +91,8 @@
   .encounter-title{ font-family:'Oswald', sans-serif; font-weight:600; font-size:21px; line-height:1.2; color:var(--text); margin:0; }
   .encounter-field{ margin-bottom:10px; font-size:16px; max-width:62ch; color:var(--text-dim); line-height:1.55; }
   .encounter-field-label{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.08em;
-    color:var(--accent-text); text-transform:uppercase; margin-right:6px;
-  }
+    font-family:var(--font-sans); font-size:13px;
+    color:var(--accent-text); margin-right:6px; font-weight:600; }
   .encounter-steps{ margin:8px 0 12px; padding-left:20px; }
   .encounter-steps li{ font-size:16px; max-width:62ch; color:var(--text-dim); line-height:1.55; margin-bottom:6px; }
   .encounter-wipe{
@@ -103,9 +101,8 @@
     font-size:15px; color:var(--text-dim); line-height:1.55;
   }
   .encounter-wipe-label{
-    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.08em;
-    color:var(--accent-bright); text-transform:uppercase; display:block; margin-bottom:4px;
-  }
+    font-family:var(--font-sans); font-size:13px;
+    color:var(--accent-bright); display:block; margin-bottom:4px; font-weight:600; }
 
   .encounter-row{ display:flex; gap:14px; }
   .encounter-num{
@@ -200,7 +197,7 @@
 <strong>Roles</strong> No fixed roles. Clear enemies together and funnel buffs back to the crystal.
 <ol><li>Defeat the enemy carrying the special cannon and take it.</li><li>Fire it into one of the three generators around the stage to release the buff-granting engrams.</li><li>Collect as much of the buff as you safely can and deposit it at the central crystal.</li><li>Repeat activating generators and depositing the buff until enough has been banked to break the boss's shield.</li><li>Unload damage during the short window before the boss resists again and the shield returns.</li><li>Repeat the whole cycle until he's defeated.</li></ol>
 <strong>What wipes you</strong> There's no instant wipe here either, but letting your own Burdened by Riches timer expire mid-run still kills you, so don't hoard more than you can deliver in time.</div>
-Armor Sets From This Dungeon
+Armor sets from this dungeon
 <a href="armor-set-bonuses.html?highlight=yearning-echo">Yearning Echo</a></section> <p>Stuck on an encounter, or think something here is wrong? <a href="https://discord.gg/9rp2QAfNZs">Ask us in the Rally Flag Discord</a> .</p>
 </noscript>
 </main>
@@ -305,7 +302,7 @@ Armor Sets From This Dungeon
     '<h2 class="block-label encounters-head">Encounters</h2>' +
     encountersHtml +
     '<div class="block panel-card">' +
-      '<div class="block-label">Armor Sets From This Dungeon</div>' +
+      '<div class="block-label">Armor sets from this dungeon</div>' +
       '<div class="set-links">' + setLinksHtml + '</div>' +
     '</div>';
 })();

@@ -94,6 +94,20 @@ for (const [name, re, files] of RULES) {
   hits.length ? fail(name, hits.slice(0, 8).join("\n   ")) : pass(name);
 }
 
+// 2b. Spaced mono caps labels (owner, HANDOFF item 197): a CSS rule that sets the
+// monospace font and uppercase together. Labels use the body font in sentence case;
+// monospace stays for numbers, timers and codes.
+{
+  const hits = [];
+  for (const f of [...pages, "assets/theme.css"]) {
+    const src = read(f);
+    for (const m of src.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (/JetBrains Mono|\.mono\b/.test(m[2]) && /text-transform:\s*uppercase/.test(m[2])) hits.push(`${f}: ${m[1].trim().split("\n").pop().slice(0, 80)}`);
+    }
+  }
+  hits.length ? fail("no spaced mono caps labels (monospace + uppercase in one rule)", hits.slice(0, 8).join("\n   ")) : pass("no spaced mono caps labels (monospace + uppercase in one rule)");
+}
+
 // 3. Ratchet
 const all = [...pages.filter(f => !/^(raid|dungeon)-(?!guide)/.test(f)), ...scripts].map(read).join("\n");
 for (const [name, { re, max }] of Object.entries(RATCHET)) {

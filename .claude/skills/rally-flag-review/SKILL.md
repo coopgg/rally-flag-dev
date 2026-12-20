@@ -28,10 +28,11 @@ template-chrome ratchet. Then do the reading half below. For copy, use
   other theme.
 - **Barlow** body font at weight 500 (HANDOFF item 157), with Oswald headings.
 - **Squircle corners** where supported (HANDOFF item 156).
-- **HUD look on live data:** monospace numbers, timers and counts, and
-  small caps labels on live game data (resets, power, stats). The
-  taste-skill house rules against these are overruled here. Flag them only
-  on text that isn't data.
+- **HUD look on live data:** monospace numbers, timers and counts on live
+  game data (resets, power, stats). The taste-skill house rules against
+  these are overruled here. Labels are not data: since HANDOFF item 197
+  they use the body font in sentence case, never spaced mono caps (the
+  tells check fails on monospace + uppercase in one rule).
 - Anything `tests/tells-check.js` lists in `ALLOWED` with a reason. Two
   entries there are open questions for the owner, not settled: the themes'
   coloured glows (`dark-glow`) and Distortions' looping shine (`marquee`).
