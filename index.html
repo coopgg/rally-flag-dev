@@ -408,7 +408,7 @@
   }
   link.href = window.rallyFlagGuideHref("raid", raid.slug);
   link.textContent = "Open the " + raid.name + " guide";
-  document.getElementById("rh-meta").innerHTML = "Featured raid this week<strong>" + raid.name + "</strong>" + raid.encounterCount + " encounters, rotates in " + days + "d " + hours + "h" +
+  document.getElementById("rh-meta").innerHTML = "Featured raid this week<strong>" + raid.name + "</strong>Rotates in " + days + "d " + hours + "h" +
     (S.hasMaster(raid.slug) ? '<span class="surge-row rh-surges" data-surges="' + raid.slug + '" data-icons-only aria-busy="true"><span class="sr-only">Master surges: </span></span>' : '');
   hero.dataset.raid = raid.slug;
   document.getElementById("feature").innerHTML =
