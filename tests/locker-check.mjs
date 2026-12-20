@@ -1089,7 +1089,7 @@ await section("Master surges", async () => {
   check("surges: Home tiles show the icons, named for screen readers", /Master surges: Void surge\s*Strand surge/.test(await home.textContent('.tile-surges')) && await home.locator(".tile-surges").first().locator("img").count() === 2 && await home.locator(".tile-surges").first().getAttribute("title") === "Master surges: Void, Strand");
   await home.evaluate(() => { document.getElementById("rh-meta").insertAdjacentHTML("beforeend", '<span class="surge-row rh-surges" data-surges="vault-of-glass" data-icons-only aria-busy="true"></span>'); window.RallyFlagSurges.fill(); });
   await home.waitForSelector('.rh-surges .surge-chip');
-  check("surges: Home's hero shows them as icons too, no label", await home.locator(".rh-surges").first().locator(".surge-chip.icon-only img").count() === 2 && !/Master surges/i.test(await home.locator("#rh-meta").innerText()));
+  check("surges: Home's hero shows them as icons too, no label", await home.locator(".rh-surges").first().locator(".surge-chip.icon-only img").count() === 2 && await home.$eval(".rh-surges", e => { const c = e.cloneNode(true); c.querySelectorAll(".sr-only").forEach(x => x.remove()); return c.textContent.trim(); }) === "");
   await home.context_.close();
   const slot = p => p.evaluate(() => { document.querySelector("#featured-raids-content .featured-name").insertAdjacentHTML("afterend", '<div class="surge-row" id="t-surge" data-surges="kings-fall" aria-busy="true"></div>'); window.RallyFlagSurges.fill(); });
   const none = await open({ url: BASE + "this-week.html", ready: "#featured-raids-content .featured-card", milestones: {} });
