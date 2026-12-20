@@ -140,7 +140,9 @@ a{ color:inherit; }
 #site-nav{ min-height:86px; }
 nav.site-nav{
   display:flex; align-items:center; justify-content:space-between;
-  max-width:1180px; margin:0 auto; padding:26px 24px; flex-wrap:wrap; gap:16px;
+  /* The whole window on every page (as the Locker had since item 190):
+     brand at the left edge, buttons at the right. */
+  max-width:none; margin:0 auto; padding:26px 24px; flex-wrap:wrap; gap:16px;
 }
 .brand{
   display:flex; align-items:center; gap:10px;
