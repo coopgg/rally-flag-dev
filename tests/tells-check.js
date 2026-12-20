@@ -57,7 +57,7 @@ const WIKI_SIGNS = "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing"
 // the cleanup (HANDOFF items 11-12 of the 157-164 batch) takes them out.
 const RATCHET = {
   "→ arrows": { re: /→|&rarr;|\\u?2192/g, max: 12 },
-  "\" · \" meta separators": { re: / · | &middot; | \\u00b7 /g, max: 185 },
+  "\" · \" meta separators": { re: / · | &middot; | \\u00b7 /g, max: 184 },
   "em dashes": { re: /—|&mdash;|\\u2014/g, max: 162 },
   // Common words Wikipedia lists for 2026 models: fine one at a time, a tell in bulk.
   "2026 AI words (matters, steady, practical, prioritize, clearer, echoed)": { re: /\b(matters|steady|practical(ly)?|prioriti[sz](e|es|ed|ing)|clearer|echoed)\b/gi, max: 10 },

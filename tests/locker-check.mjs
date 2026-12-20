@@ -1087,9 +1087,9 @@ await section("Master surges", async () => {
   await home.evaluate(() => { document.querySelector(".feature-tile-name").insertAdjacentHTML("afterend", '<span class="surge-row tile-surges" data-surges="vault-of-glass" data-icons-only aria-busy="true"></span>'); window.RallyFlagSurges.fill(); });
   await home.waitForSelector('.tile-surges .surge-chip');
   check("surges: Home tiles show the icons, named for screen readers", /Master surges: Void surge\s*Strand surge/.test(await home.textContent('.tile-surges')) && await home.locator(".tile-surges").first().locator("img").count() === 2 && await home.locator(".tile-surges").first().getAttribute("title") === "Master surges: Void, Strand");
-  await home.evaluate(() => { document.querySelector(".feature-main").insertAdjacentHTML("afterbegin", '<span class="surge-row feature-surges" data-surges="vault-of-glass" data-icons-only aria-busy="true"></span>'); window.RallyFlagSurges.fill(); });
-  await home.waitForSelector('.feature-surges .surge-chip');
-  check("surges: Home's big card shows them as corner icons too, no label", await home.locator(".feature-surges").first().locator(".surge-chip.icon-only img").count() === 2 && !/Master surges/i.test(await home.locator(".feature-body").innerText()));
+  await home.evaluate(() => { document.getElementById("rh-meta").insertAdjacentHTML("beforeend", '<span class="surge-row rh-surges" data-surges="vault-of-glass" data-icons-only aria-busy="true"></span>'); window.RallyFlagSurges.fill(); });
+  await home.waitForSelector('.rh-surges .surge-chip');
+  check("surges: Home's hero shows them as icons too, no label", await home.locator(".rh-surges").first().locator(".surge-chip.icon-only img").count() === 2 && !/Master surges/i.test(await home.locator("#rh-meta").innerText()));
   await home.context_.close();
   const slot = p => p.evaluate(() => { document.querySelector("#featured-raids-content .featured-name").insertAdjacentHTML("afterend", '<div class="surge-row" id="t-surge" data-surges="kings-fall" aria-busy="true"></div>'); window.RallyFlagSurges.fill(); });
   const none = await open({ url: BASE + "this-week.html", ready: "#featured-raids-content .featured-card", milestones: {} });
@@ -2195,8 +2195,8 @@ await section("Report", async () => {
 await section("Wrapped banner", async () => {
   // A pinned clock upsets the home page's Twitch embed, so this checks the banner's state rather than
   // the page's errors (the site checks cover those on the real date).
-  const p = await open({ url: BASE + "index.html", ready: "#feature .feature-main" });
-  const at = async when => { await p.clock.install({ time: new Date(when) }); await p.reload(); await p.waitForSelector("#feature .feature-main", { state: "attached" });
+  const p = await open({ url: BASE + "index.html", ready: "#rh[data-raid]" });
+  const at = async when => { await p.clock.install({ time: new Date(when) }); await p.reload(); await p.waitForSelector("#rh[data-raid]", { state: "attached" });
     return p.evaluate(() => ({ hidden: document.getElementById("wrapped-banner").hidden, text: document.getElementById("wrapped-banner").textContent.replace(/\s+/g, " ").trim(), href: document.querySelector("#wrapped-banner a").getAttribute("href") })); };
   let b = await at("2026-12-10T12:00:00");
   check("home: the Wrapped banner shows in December, linking to Wrapped", !b.hidden && b.href === "wrapped.html" && /^Your 2026 Wrapped/.test(b.text), JSON.stringify(b));
