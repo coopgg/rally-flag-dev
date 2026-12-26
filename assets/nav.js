@@ -795,3 +795,9 @@
     RallyFlagAuth.onChange(renderAuthSection);
   }).catch(() => {});
 })();
+
+// The swaying flag (.rf-flag-loop) holds its first frame for reduced motion.
+(function(){
+  if (!window.matchMedia || !window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.querySelectorAll("video.rf-flag-loop").forEach(v => { v.removeAttribute("autoplay"); v.pause(); });
+})();

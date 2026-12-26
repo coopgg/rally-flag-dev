@@ -487,6 +487,9 @@ h1.title{
   font-size:clamp(34px, 6vw, 54px); line-height:1.05; font-weight:700;
   letter-spacing:0.01em; margin:0 0 18px; color:var(--text);
 }
+/* The flag, swaying (HANDOFF item 199): Home's Who makes this, 404, Wrapped. nav.js pauses it for reduced motion. */
+.rf-flag-loop{ width:96px; height:auto; aspect-ratio:400/626; border-radius:14px; border:1px solid var(--edge); background:#0d1626; }
+.hero .rf-flag-loop{ display:block; margin:0 auto 16px; }
 .subtitle{ color:var(--text-dim); font-size:16px; max-width:600px; margin:0 auto; }
 
 /* ---------- Section labels ---------- */

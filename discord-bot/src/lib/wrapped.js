@@ -90,6 +90,7 @@ function formatWrapped(player, r, t){
       url: link,
       description: `**${r.title.title}**${r.title.why ? ` · ${r.title.why}` : ""}`,
       color: 0x7aa2ff,
+      thumbnail: { url: `${SITE}assets/flag-loop.gif` },
       fields,
       footer: { text: "Rally Flag Wrapped · low-man, flawless, teammates and your share card on the site" + (t && t.n ? ` · ${n(t.n)} players so far` : "") }
     },

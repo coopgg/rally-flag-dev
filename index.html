@@ -170,7 +170,7 @@
   .info-body p{ margin:0 0 14px; }
   .info-body p:last-child{ margin-bottom:0; }
   /* The flag, swaying (owner's animation, HANDOFF item 199). Still for reduced motion. */
-  .about-flag{ float:right; width:170px; height:auto; aspect-ratio:400/626; margin:0 0 12px 28px; border-radius:16px; border:1px solid var(--edge); background:#0d1626; }
+  .about-flag{ float:right; width:170px; margin:0 0 12px 28px; border-radius:16px; }
   .info-body::after{ content:""; display:block; clear:both; }
   @media (max-width:640px){ .about-flag{ float:none; display:block; width:140px; margin:0 auto 18px; } }
   .info-body strong{ color:var(--text); }
@@ -289,7 +289,7 @@
   <div class="info-block">
     <h2 class="info-label">Who makes this</h2>
     <div class="info-body">
-      <video class="about-flag" id="about-flag" autoplay muted loop playsinline preload="metadata" poster="assets/flag-loop.jpg" width="400" height="626" aria-hidden="true" tabindex="-1">
+      <video class="rf-flag-loop about-flag" autoplay muted loop playsinline preload="metadata" poster="assets/flag-loop.jpg" width="400" height="626" aria-hidden="true" tabindex="-1">
         <source src="assets/flag-loop.webm" type="video/webm">
         <source src="assets/flag-loop.mp4" type="video/mp4">
       </video>
@@ -379,12 +379,6 @@
 <script src="assets/api-keys.js"></script>
 <script src="assets/master-surges.js"></script>
 <script>
-// The flag loop on Home stays on its first frame for reduced motion.
-(function(){
-  const v = document.getElementById("about-flag");
-  if (!v || !window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  v.removeAttribute("autoplay"); v.pause();
-})();
 // Wrapped's banner, all of December (the visitor's own calendar).
 (function(){
   const now = new Date();
